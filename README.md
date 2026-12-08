@@ -22,7 +22,8 @@ bigdata-homework/
 │   ├── mapreduce.html        # 概念学习资料：MapReduce（大数据四件套之二，含 Streaming 实跑）
 │   ├── python-运算符.html     # Python 语法地基：七类运算符
 │   ├── python-变量类型.html   # Python 语法地基：八种常用类型 + 可变/不可变
-│   └── python-流程控制.html   # Python 语法地基：分支 / 循环 / 跳转
+│   ├── python-流程控制.html   # Python 语法地基：分支 / 循环 / 跳转
+│   └── statistical-analysis.html # 《统计与数据分析》19–22 节：概率论 / 推论统计 / 单变量 / 双变量
 ├── python-4次学习地图.html  # 四次课学完 Python 的路线图
 ├── .workbuddy/skills/     # 【仓库级 Skill】随仓库走，克隆即可用
 │   ├── git-push-flow/
@@ -99,6 +100,8 @@ python scripts/_verify_chi2.py         # 用 scipy 复核卡方计算
 
 已生成：`learning-materials/hdfs.html`（HDFS）、`learning-materials/mapreduce.html`（MapReduce）。计划中的四件套：**HDFS → MapReduce → Spark → NoSQL**，最后用目录页 `index.html` 串起概念之间的联系。
 
+另有 `learning-materials/statistical-analysis.html`（《统计与数据分析》第 19–22 节：概率论基础 / 推论统计 / 单变量 / 双变量），与 `scripts/07_父母职业关联分析.py` 的列联表 / 卡方 / Cramér's V 流程互相对应。
+
 ## 开发环境
 
 - Python 3.12.10（`C:\Users\lxy20\AppData\Local\Programs\Python\Python312\`）
@@ -119,6 +122,7 @@ python scripts/_verify_chi2.py         # 用 scipy 复核卡方计算
 | `learning-materials/python-变量类型.html` | 起草正文、类型地图与练习 | **所有代码示例在本地 Python 3.13 实跑，输出逐条核对**；**4 条 python.org 来源 curl 验证 200**（访问日期 2026-10-10）；正文待本人复核 |
 | `learning-materials/python-流程控制.html` | 起草正文、执行路线图与练习答案 | **13 组代码示例 + 5 道练习答案在本地 Python 3.13.14 实跑**，输出取自真实运行结果；**5 条 python.org 来源 curl 验证 200**（访问日期 2026-10-15）；正文待本人复核 |
 | `learning-materials/mapreduce.html` | 起草正文、两张数据流图与练习答案 | **4 条 hadoop.apache.org 官方来源 curl 验证 200**（访问日期 2026-10-18）；**全部代码在本地 Python 3.13.12 实跑**，输出取自真实运行结果（词频统计 13→5 个键值对、Combiner 前后一致 True、平均值反例 4.0 vs 4.5、Streaming mapper/reducer 管道）；HTML 标签闭合与 2 张内联 SVG 的 XML 合法性已用解析器自检通过；**正文待本人复核**（原始论文链接因本机无法访问 research.google / usenix.org 未列入来源表） |
+| `learning-materials/statistical-analysis.html` | 起草《统计与数据分析》第 19–22 节正文、两张流程图与 4 道练习答案 | **6 条官方来源（NIST 统计手册 5 条 + Python 官方文档）curl 验证返回 200**（访问日期 2026-12-08）；**全部代码在本地 Python 3.13.14 实跑**，输出取自真实运行结果（均值 80.4、中位数 81.5、标准差 11.03、IQR 16.75；t=1.549、df=9、双侧 p=0.1559、95% CI 72.51–88.29；r=0.7746；χ²=9.0909、df=1、p=0.002569、Cramér's V=0.3015）；HTML 标签闭合与 2 张内联 SVG 已用解析器自检通过；**正文待本人复核**（原课程站点 sda.yangzch.cn 已无法访问，内容依据截图目录与专业知识重建，非照抄原稿） |
 | `scripts/06_类别变量清洗.py` | 起草清洗流程、8 类归类体系与关键词规则、编码实现 | **7 项一致性校验全部通过**（`_check.py`：无残留脏字符、编码与类别一一对应、独热每行唯一 1、原值无丢失、逐行对齐）；**53 行归类结果待本人逐条复核** |
 | `scripts/07_父母职业关联分析.py` | 起草列联表、卡方检验、Cramér's V、置换检验、残差分解 | **卡方值与 p 值经 scipy 独立复算一致**（差 1.8e-16）；置换检验 20000 次；**「体制内联姻」等解释性结论待本人复核** |
 | `scripts/_check.py`、`_verify_chi2.py` | 编写两个自检工具 | 曾因比对口径错误把「清洗生效」误报成「数据丢失」，已修正（见 `对话.md` 第五节） |

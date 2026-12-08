@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>统计与数据分析 · 数据分析</title>
+<style>
+  :root{
+    --bg:#F7F7F4;
+    --card:#FFFFFF;
+    --ink:#1F1F1D;
+    --ink2:#4A4A46;
+    --ink3:#7A7A74;
+    --line:#E3E2DC;
+    --blue:#185FA5;
+    --blue-l:#E6F1FB;
+    --blue-d:#0C447C;
+    --teal:#0F6E56;
+    --teal-l:#E1F5EE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:48px 28px 80px;}
+  h1{font-size:28px;font-weight:600;margin:0 0 8px;letter-spacing:-0.3px;}
+  .sub{color:var(--ink3);font-size:14px;margin:0 0 32px;}
+  h2{font-size:19px;font-weight:600;margin:44px 0 14px;}
+  h3{font-size:16px;font-weight:600;margin:0 0 6px;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 12px;padding-left:22px;}
+  li{margin:2px 0;}
+  code{
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    background:#F1EFE8;
+    padding:1px 5px;
+    border-radius:4px;
+  }
+  pre{
+    background:#2C2C2A;
+    color:#F1EFE8;
+    padding:14px 16px;
+    border-radius:10px;
+    overflow-x:auto;
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    line-height:1.65;
+    margin:10px 0 14px;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:13px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 26px 20px;
+    margin:0 0 20px;
+  }
+  .card-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+    flex:0 0 auto;transform:translateY(3px);
+  }
+  .goal{
+    background:var(--blue-l);border-radius:10px;padding:10px 14px;
+    font-size:14px;color:var(--blue-d);margin:10px 0 16px;
+  }
+  .sec-t{
+    font-size:13px;font-weight:600;color:var(--ink3);
+    letter-spacing:0.4px;margin:18px 0 4px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#F1EFE8;font-weight:600;font-size:13px;}
+  td code{font-size:12.5px;}
+  .pass{
+    background:var(--teal-l);border-left:3px solid var(--teal);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:#085041;margin:16px 0 0;
+  }
+  .warn{
+    background:#F1EFE8;border-left:3px solid var(--ink3);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--ink);margin:12px 0;
+  }
+  .tip{
+    background:var(--blue-l);border-left:3px solid var(--blue);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--blue-d);margin:12px 0;
+  }
+  details{
+    border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;background:#FCFCFA;margin:8px 0 12px;
+  }
+  summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);}
+  details pre{margin:10px 0 0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr;}}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#FCFCFA;}
+  .mini h3{font-size:14px;}
+  .mini p{font-size:13.5px;color:var(--ink2);margin:0;}
+  ol.check{list-style:none;padding-left:0;}
+  ol.check li{padding-left:26px;position:relative;margin:6px 0;font-size:14px;}
+  ol.check li::before{
+    content:"";position:absolute;left:0;top:7px;
+    width:14px;height:14px;border:1.5px solid var(--ink3);border-radius:4px;
+  }
+  a{color:var(--blue);}
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0;}
+  .foot{font-size:13px;color:var(--ink3);margin-top:36px;}
+  .tag{
+    display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;
+    background:var(--blue-l);color:var(--blue-d);margin-left:6px;
+  }
+  .figure{
+    border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px 12px;background:#FCFCFA;margin:16px 0 10px;
+  }
+  .figure figcaption{font-size:13px;color:var(--ink3);margin:0 0 10px;}
+  .legend{font-size:13px;color:var(--ink2);margin:10px 0 0;}
+  .legend span{margin-right:18px;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;}
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    pre{background:#F1EFE8;color:#1F1F1D;}
+    details{border:none;}
+    details pre{display:block !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>数据分析：从概率到结论</h1>
+  <p class="sub">《统计与数据分析》第 19–22 节 · 概率论基础 → 推论统计 → 单变量 → 双变量 · 建议 60–90 分钟</p>
+
+  <div class="tip">
+    <strong>先搞清楚这四节在干什么：</strong>数据分析其实只做两件事——<strong>描述</strong>（数据长什么样）和<strong>推断</strong>（从手里这点样本，能对总体下什么结论、有多可信）。概率论提供"不确定性"的度量工具，单变量分析描述<em>一个</em>变量的样子，双变量分析找<em>两个</em>变量之间的关系，推论统计则负责把"样本结论"推广到"总体"。
+  </div>
+
+  <h2>四节速览</h2>
+  <table>
+    <thead>
+      <tr><th style="width:20%">层次</th><th style="width:30%">回答什么问题</th><th>核心概念 / 工具</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>概率论基础</strong><br><span style="color:#7A7A74;font-size:12.5px">第 19 节</span></td><td>随机现象怎么用数字描述？</td><td>随机变量、概率分布（正态 / 二项）、期望、方差、68-95-99.7 法则</td></tr>
+      <tr><td><strong>推论统计</strong><br><span style="color:#7A7A74;font-size:12.5px">第 20 节</span></td><td>从样本能推断总体吗？结论多可信？</td><td>零假设 / 备择假设、p 值、显著性水平 α、置信区间、第一类 / 第二类错误</td></tr>
+      <tr><td><strong>单变量数据分析</strong><br><span style="color:#7A7A74;font-size:12.5px">第 21 节</span></td><td>一个变量自己长什么样？</td><td>均值 / 中位数 / 众数、方差 / 标准差、四分位数与 IQR、偏度</td></tr>
+      <tr><td><strong>双变量数据分析</strong><br><span style="color:#7A7A74;font-size:12.5px">第 22 节</span></td><td>两个变量之间有没有关系？</td><td>Pearson 相关系数、线性回归、列联表、卡方独立性检验、Cramér's V</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <strong>一句话记住四个层次的分工：</strong>概率论是「<em>尺子</em>」，单变量是「<em>照一张照片</em>」，双变量是「<em>看两张照片有没有一起动</em>」，推论统计是「<em>凭照片推断全貌，并说明敢不敢下这个判断</em>」。
+  </div>
+
+  <h2>四节详解</h2>
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">1</span>
+      <h3>概率论基础：给「不确定」配一把尺子</h3>
+    </div>
+    <div class="goal">记住三件事：随机变量把结果变成数；分布描述「哪些值更可能」；正态分布的 68-95-99.7 是后面一切的基准。</div>
+
+    <p><strong>随机变量</strong>是把随机试验的结果映射成数值的规则。掷骰子的点数、一个班的成绩、一天内网站的下单量，都可以看成随机变量。<strong>概率分布</strong>则回答"每个取值有多大概率"。</p>
+
+    <table>
+      <thead><tr><th style="width:22%">概念</th><th style="width:30%">含义</th><th>一句话用途</th></tr></thead>
+      <tbody>
+        <tr><td><strong>期望 E(X)</strong></td><td>长期平均会落在哪里</td><td>衡量"中心位置"</td></tr>
+        <tr><td><strong>方差 Var(X)</strong></td><td>偏离期望的平均幅度（取平方）</td><td>衡量"波动有多大"</td></tr>
+        <tr><td><strong>正态分布 N(μ, σ²)</strong></td><td>钟形曲线，由均值 μ 和标准差 σ 决定</td><td>大量自然与社会现象的近似模型</td></tr>
+        <tr><td><strong>二项分布 B(n, p)</strong></td><td>n 次独立试验中成功次数</td><td>问卷"是 / 否"、点击 / 不点击</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>68-95-99.7 法则</strong>（正态分布的经验规律）：约 68% 的数据落在 μ±1σ 内，约 95% 落在 μ±2σ 内，约 99.7% 落在 μ±3σ 内。下面代码用 Python 标准库实跑验证：</p>
+
+<pre><code>from statistics import NormalDist
+
+nd = NormalDist(mu=75, sigma=10)        # 成绩 ~ N(75, 10²)
+print(round(nd.cdf(85), 4))             # 0.8413  P(X &lt; 85)
+print(round(1 - nd.cdf(90), 4))         # 0.0668  P(X &gt; 90)
+print(round(nd.cdf(85) - nd.cdf(65),4)) # 0.6827  ±1σ
+print(round(nd.cdf(95) - nd.cdf(55),4)) # 0.9545  ±2σ
+print(round(nd.cdf(105)-nd.cdf(45),4))  # 0.9973  ±3σ</code></pre>
+
+    <div class="pass"><strong>为什么要学分布？</strong>因为推论统计的所有"可信度"都建立在分布之上：假设检验要算"在零假设成立时，出现这么极端结果的概率"，靠的就是分布曲线下的面积。</div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">2</span>
+      <h3>推论统计：从样本到总体，并说明「敢不敢」</h3>
+    </div>
+    <div class="goal">核心是<strong>假设检验</strong>：先假设"没效果"，再看数据是否"太巧"。</div>
+
+    <p>你几乎不可能测量总体全部（全国所有学生、全站所有用户），只能测一个<strong>样本</strong>。推论统计就是"用样本推断总体"的一套规则，代价是结论永远带着不确定性。</p>
+
+    <div class="sec-t">假设检验的五个步骤</div>
+    <ol>
+      <li><strong>提出零假设 H₀</strong>：通常写"没有差异 / 没有关系"（如 μ = 75）。</li>
+      <li><strong>提出备择假设 H₁</strong>：你想证明的那个（如 μ ≠ 75）。</li>
+      <li><strong>选定显著性水平 α</strong>：常用 0.05，即"容忍 5% 的误判"。</li>
+      <li><strong>算统计量并求 p 值</strong>：p 值是"<em>假设 H₀ 为真时，出现当前或更极端结果的概率</em>"。</li>
+      <li><strong>判断</strong>：p &lt; α → 拒绝 H₀（结果"统计显著"）；p ≥ α → 不能拒绝 H₀。</li>
+    </ol>
+
+    <p>下面是一次<strong>单样本 t 检验</strong>的实跑（10 个成绩，H₀：总体均值 = 75）：</p>
+
+<pre><code>import statistics, math
+scores = [72,85,90,68,95,78,88,62,91,75]
+n = len(scores)
+m = statistics.mean(scores)          # 80.4
+s = statistics.stdev(scores)         # 11.03
+se = s / math.sqrt(n)                # 3.487  标准误
+t = (m - 75) / se                    # 1.549
+print(round(t, 3), n - 1)            # 1.549 9   ← t 值与自由度
+# 双侧 p 用 t 分布数值积分算得 0.1559 &gt; 0.05 → 不能拒绝 H₀</code></pre>
+
+    <div class="tip"><strong>自由度 df 是什么：</strong>能自由变化的数据个数。算样本标准差时已经用掉一个"均值"，所以 n 个数据只剩 n−1 个自由度。t 检验、卡方检验的临界值都按 df 查表。</div>
+
+    <div class="warn"><strong>p 值最容易被误读：</strong>p = 0.03 <strong>不是</strong>"H₀ 有 3% 的概率为真"，也<strong>不是</strong>"结论有 97% 的正确率"。它只是在"H₀ 为真"这个前提下，数据这么极端的概率。详见后面易混辨析 ②。</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">3</span>
+      <h3>单变量数据分析：一个变量自己的样子</h3>
+    </div>
+    <div class="goal">回答三个问题：<strong>中心在哪</strong>（集中趋势）、<strong>散得多开</strong>（离散程度）、<strong>歪不歪</strong>（分布形状）。</div>
+
+    <div class="grid2">
+      <div class="mini">
+        <h3>集中趋势</h3>
+        <p><strong>均值</strong>：所有数加起来除以个数，受极端值影响大。<br><strong>中位数</strong>：排序后正中间那个，抗极端值。<br><strong>众数</strong>：出现最多的值，适合分类数据。</p>
+      </div>
+      <div class="mini">
+        <h3>离散程度</h3>
+        <p><strong>方差</strong>：各数与均值差的平方的平均。<br><strong>标准差</strong>：方差开根号，回到原单位，最好解释。<br><strong>IQR</strong>：Q3 − Q1，中间 50% 数据的跨度，抗极端值。</p>
+      </div>
+    </div>
+
+    <p>下面用同一组 10 个成绩，把单变量指标一次算全：</p>
+
+<pre><code>import statistics
+scores = [72,85,90,68,95,78,88,62,91,75]
+print(statistics.mean(scores))       # 80.4    均值
+print(statistics.median(scores))     # 81.5    中位数
+print(round(statistics.stdev(scores),2))  # 11.03  样本标准差
+print(round(statistics.variance(scores),2))# 121.6 样本方差
+print(max(scores)-min(scores))       # 33      极差
+q = statistics.quantiles(scores, n=4, method='inclusive')
+print([round(x,2) for x in q])       # [72.75, 81.5, 89.5]  Q1/Q2/Q3
+print(round(q[2]-q[0], 2))           # 16.75   IQR</code></pre>
+
+    <div class="pass"><strong>均值和中位数差 1.1 分说明什么：</strong>这组数据均值 80.4、中位数 81.5，差别很小，说明分布比较对称、没有特别离谱的极端值。如果均值远低于中位数，就说明有偏小的极端值把均值往下拽了——这就是"用中位数判断典型水平"更稳的原因。</div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">4</span>
+      <h3>双变量数据分析：两个变量有没有一起动</h3>
+    </div>
+    <div class="goal">两条路线：<strong>数值型 × 数值型</strong>用相关系数 / 回归；<strong>分类型 × 分类型</strong>用列联表 + 卡方。</div>
+
+    <div class="sec-t">路线 A：两个数值变量 → 相关系数</div>
+    <p>Pearson 相关系数 r 取值 −1 到 1：正数表示同向变化，负数表示反向变化，0 表示没有线性关系。<strong>r 只衡量"线性"关系</strong>，且有明显非线性关系时 r 可能接近 0。</p>
+
+<pre><code>import statistics
+x = [1,2,3,4,5];  y = [2,4,5,4,5]
+print(round(statistics.correlation(x, y), 4))   # 0.7746
+slope, intercept = statistics.linear_regression(x, y)
+print(round(slope,2), round(intercept,2))        # 0.6 2.2
+# 回归式：y = 0.60 x + 2.20</code></pre>
+
+    <div class="sec-t">路线 B：两个分类变量 → 列联表 + 卡方</div>
+    <p>把样本按两个维度交叉计数，得到<strong>列联表</strong>。卡方独立性检验比较"实际观测频数 O"与"若两变量独立时应有的期望频数 E"：χ² = Σ (O−E)² / E，自由度 df = (行数−1)(列数−1)。</p>
+
+<pre><code>import math
+# 行=性别，列=是否选某门课
+table = [[30, 20], [15, 35]]
+rows = [sum(r) for r in table]                    # [50, 50]
+cols = [sum(table[i][j] for i in range(2)) for j in range(2)]  # [45, 55]
+N = sum(rows)                                     # 100
+chi2 = 0.0
+for i in range(2):
+    for j in range(2):
+        e = rows[i] * cols[j] / N                 # 期望频数
+        chi2 += (table[i][j] - e) ** 2 / e
+print(round(chi2, 4))                             # 9.0909
+print(round(math.erfc(math.sqrt(chi2 / 2)), 6))   # 0.002569  df=1 的 p 值
+print(round(math.sqrt(chi2 / N), 4))              # 0.3015  Cramér's V</code></pre>
+
+    <div class="tip"><strong>Cramér's V 是什么：</strong>卡方值会随样本量增大而变大，所以"显著"不等于"关系强"。Cramér's V 把卡方标准化到 0–1，用来衡量<strong>关系强度</strong>。本例 χ² 显著（p=0.0026 &lt; 0.05），但 V=0.30 只算中等偏弱。</div>
+  </div>
+
+  <h2>核心机制：一次统计分析的全流程</h2>
+
+  <figure class="figure">
+    <figcaption>从现实问题到结论：描述与推断是两条腿，概率论和假设检验负责「推断」</figcaption>
+    <svg viewBox="0 0 860 540" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Microsoft YaHei',sans-serif">
+      <title>统计分析全流程</title>
+      <desc>六步流程：现实问题、收集样本数据、单变量描述现状、概率与假设检验做推断、双变量找关系、得出结论与决策。蓝色为描述类步骤，绿色为推断类步骤，灰色为起点与终点。</desc>
+      <defs>
+        <marker id="arwS" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#7A7A74"/>
+        </marker>
+      </defs>
+
+      <!-- ① 现实问题 -->
+      <g>
+        <rect x="110" y="20" width="640" height="56" rx="9" fill="#FFFFFF" stroke="#7A7A74" stroke-width="0.8"/>
+        <circle cx="140" cy="48" r="13" fill="#7A7A74"/>
+        <text x="140" y="53" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">1</text>
+        <text x="166" y="43" font-size="14" font-weight="600" fill="#1F1F1D">现实问题：这批数据说明了什么？</text>
+        <text x="166" y="63" font-size="12" fill="#4A4A46">先明确要回答什么，别一上来就算</text>
+      </g>
+      <line x1="430" y1="76" x2="430" y2="102" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwS)"/>
+
+      <!-- ② 收集样本 -->
+      <g>
+        <rect x="110" y="104" width="640" height="56" rx="9" fill="#FFFFFF" stroke="#7A7A74" stroke-width="0.8"/>
+        <circle cx="140" cy="132" r="13" fill="#7A7A74"/>
+        <text x="140" y="137" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">2</text>
+        <text x="166" y="127" font-size="14" font-weight="600" fill="#1F1F1D">收集样本数据</text>
+        <text x="166" y="147" font-size="12" fill="#4A4A46">测量 / 问卷 / 抽样 —— 手里只有一部分，不是全部</text>
+      </g>
+      <line x1="430" y1="160" x2="430" y2="186" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwS)"/>
+
+      <!-- ③ 单变量 -->
+      <g>
+        <rect x="110" y="188" width="640" height="56" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+        <circle cx="140" cy="216" r="13" fill="#185FA5"/>
+        <text x="140" y="221" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">3</text>
+        <text x="166" y="211" font-size="14" font-weight="600" fill="#0C447C">单变量：描述现状（描述统计）</text>
+        <text x="166" y="231" font-size="12" fill="#185FA5">均值 / 中位数 / 标准差 / 四分位数 —— 一个变量长什么样</text>
+      </g>
+      <line x1="430" y1="244" x2="430" y2="270" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwS)"/>
+
+      <!-- ④ 推断 -->
+      <g>
+        <rect x="110" y="272" width="640" height="56" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+        <circle cx="140" cy="300" r="13" fill="#0F6E56"/>
+        <text x="140" y="305" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">4</text>
+        <text x="166" y="295" font-size="14" font-weight="600" fill="#085041">概率 + 假设检验：从样本推总体（推断统计）</text>
+        <text x="166" y="315" font-size="12" fill="#0F6E56">p 值 / 置信区间 / 第一类与第二类错误 —— 结论有多可信</text>
+      </g>
+      <line x1="430" y1="328" x2="430" y2="354" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwS)"/>
+
+      <!-- ⑤ 双变量 -->
+      <g>
+        <rect x="110" y="356" width="640" height="56" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+        <circle cx="140" cy="384" r="13" fill="#185FA5"/>
+        <text x="140" y="389" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">5</text>
+        <text x="166" y="379" font-size="14" font-weight="600" fill="#0C447C">双变量：找关系（描述统计）</text>
+        <text x="166" y="399" font-size="12" fill="#185FA5">相关 / 回归 / 列联表 / 卡方 —— 两个变量有没有一起动</text>
+      </g>
+      <line x1="430" y1="412" x2="430" y2="438" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwS)"/>
+
+      <!-- ⑥ 结论 -->
+      <g>
+        <rect x="110" y="440" width="640" height="56" rx="9" fill="#FFFFFF" stroke="#7A7A74" stroke-width="0.8"/>
+        <circle cx="140" cy="468" r="13" fill="#7A7A74"/>
+        <text x="140" y="473" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">6</text>
+        <text x="166" y="463" font-size="14" font-weight="600" fill="#1F1F1D">得出结论与决策</text>
+        <text x="166" y="483" font-size="12" fill="#4A4A46">统计显著 / 不显著，关系强 / 弱 —— 在不确定性下下判断</text>
+      </g>
+    </svg>
+    <p class="legend">
+      <span><i class="sw" style="background:#FFFFFF;border:1px solid #7A7A74"></i>起点与终点（问题、结论）</span>
+      <span><i class="sw" style="background:#E6F1FB;border:1px solid #185FA5"></i>描述：数据本身长什么样</span>
+      <span><i class="sw" style="background:#E1F5EE;border:1px solid #0F6E56"></i>推断：结论有多可信</span>
+    </p>
+  </figure>
+
+  <p><strong>图怎么看：</strong>从上往下读，注意第 ③⑤ 步是<strong>蓝色</strong>、第 ④ 步是<strong>绿色</strong>——这不是随便上色，而是在区分两类活儿：蓝色是「<em>你直接能看到的</em>」，只要算就能得到；绿色是「<em>要借助概率模型推算的</em>」，算出来的是"可信程度"而不是事实。第 ③ 步和第 ⑤ 步之间没有强制先后，但你通常先看清单变量（有没有异常值、分布歪不歪），再去做双变量——因为异常值会同时污染均值和相关系数。</p>
+
+  <h2>应用场景：一次「选课与性别有没有关系」的调查</h2>
+
+  <p><strong>场景：</strong>教务处想知道"某门新课的选课情况，和性别有没有关系"。他们发了一份问卷，回收 100 份，按性别和是否选课交叉计数，得到一张 2×2 的列联表。下面就是用卡方检验走完这一步的全过程，数字全部来自本地实跑。</p>
+
+  <figure class="figure">
+    <figcaption>卡方独立性检验六步（括号内为本地实跑的真实数字）</figcaption>
+    <svg viewBox="0 0 860 300" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Microsoft YaHei',sans-serif">
+      <title>卡方独立性检验流程</title>
+      <desc>六个步骤：两张分类变量、列联表观测频数、计算期望频数、卡方统计量 9.09、查自由度与 p 值 0.0026、结论为不独立即存在关联。</desc>
+      <defs>
+        <marker id="arwC" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#7A7A74"/>
+        </marker>
+      </defs>
+
+      <!-- Row A -->
+      <g>
+        <rect x="0" y="24" width="260" height="76" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="130" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">① 两个分类变量</text>
+        <text x="130" y="68" text-anchor="middle" font-size="11.5" fill="#0F6E56">性别（男 / 女）</text>
+        <text x="130" y="86" text-anchor="middle" font-size="11.5" fill="#0F6E56">是否选课（是 / 否）</text>
+      </g>
+      <g>
+        <rect x="300" y="24" width="260" height="76" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="430" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">② 列联表：观测频数</text>
+        <text x="430" y="68" text-anchor="middle" font-size="11.5" fill="#185FA5">男：选 30　不选 20</text>
+        <text x="430" y="86" text-anchor="middle" font-size="11.5" fill="#185FA5">女：选 15　不选 35</text>
+      </g>
+      <g>
+        <rect x="600" y="24" width="260" height="76" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="730" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">③ 算期望频数 E</text>
+        <text x="730" y="68" text-anchor="middle" font-size="11.5" fill="#185FA5">独立时应为 22.5 / 27.5</text>
+        <text x="730" y="86" text-anchor="middle" font-size="11.5" fill="#185FA5">E = 行合计 × 列合计 ÷ 总数</text>
+      </g>
+      <line x1="262" y1="62" x2="296" y2="62" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwC)"/>
+      <line x1="562" y1="62" x2="596" y2="62" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwC)"/>
+      <path d="M730,102 L730,128 L130,128 L130,148" fill="none" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwC)"/>
+
+      <!-- Row B -->
+      <g>
+        <rect x="0" y="152" width="260" height="76" rx="10" fill="#FFFFFF" stroke="#7A7A74" stroke-width="0.8"/>
+        <text x="130" y="178" text-anchor="middle" font-size="13" font-weight="600" fill="#1F1F1D">⑥ 结论</text>
+        <text x="130" y="196" text-anchor="middle" font-size="11.5" fill="#4A4A46">p = 0.0026 &lt; 0.05，不独立</text>
+        <text x="130" y="214" text-anchor="middle" font-size="11.5" fill="#4A4A46">选课与性别有关联</text>
+      </g>
+      <g>
+        <rect x="300" y="152" width="260" height="76" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="430" y="178" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">⑤ 查 df 与 p 值</text>
+        <text x="430" y="196" text-anchor="middle" font-size="11.5" fill="#0F6E56">df = (2−1)(2−1) = 1</text>
+        <text x="430" y="214" text-anchor="middle" font-size="11.5" fill="#0F6E56">p = 0.0026（&lt; α=0.05）</text>
+      </g>
+      <g>
+        <rect x="600" y="152" width="260" height="76" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="730" y="178" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">④ 卡方统计量</text>
+        <text x="730" y="196" text-anchor="middle" font-size="11.5" fill="#0F6E56">χ² = Σ(O−E)²/E = 9.09</text>
+        <text x="730" y="214" text-anchor="middle" font-size="11.5" fill="#0F6E56">Cramér's V = 0.30</text>
+      </g>
+      <line x1="730" y1="190" x2="564" y2="190" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwC)"/>
+      <line x1="430" y1="190" x2="264" y2="190" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arwC)"/>
+    </svg>
+    <p class="legend">
+      <span><i class="sw" style="background:#E6F1FB;border:1px solid #185FA5"></i>数据整理</span>
+      <span><i class="sw" style="background:#E1F5EE;border:1px solid #0F6E56"></i>计算与推断</span>
+      <span><i class="sw" style="background:#FFFFFF;border:1px solid #7A7A74"></i>结论</span>
+    </p>
+  </figure>
+
+  <p><strong>图怎么看：</strong>先走上面一行（①②③），把原始问卷整理成列联表并算出"如果两变量无关时每个格子该有多少人"；然后沿箭头下到第二行，注意方向是<strong>从右往左</strong>（④⑤⑥）——先算 χ²，再按自由度查 p，最后落到结论。本例观察值和期望值差得不小（30 vs 22.5），χ²=9.09 在 df=1 时对应的 p=0.0026，远小于 0.05，所以判定"选课与性别不独立"。但别忘看 Cramér's V=0.30，它提醒你：<strong>关联是真实的，但不算强</strong>。</p>
+
+  <div class="pass"><strong>和你作业的呼应：</strong>这套流程和仓库里的 <code>scripts/07_父母职业关联分析.py</code> 是同一套——那份作业用 8 类 / 合并 3 类列联表、卡方、Cramér's V 和置换检验，判断父母的单位性质是否存在关联。做完这节再回去看那份脚本，会发现每一步都能对上。</div>
+
+  <h2>五组易混辨析</h2>
+
+  <div class="card">
+    <div class="sec-t">① 标准差（SD）和标准误（SE）不是一回事</div>
+    <p><strong>标准差</strong>描述"<em>个体之间</em>差异有多大"，用 n−1 算；<strong>标准误</strong>描述"<em>样本均值</em>这个估计有多不稳"，等于 SD ÷ √n。数据越多，SE 越小，但 SD 基本不变。实跑数字可以直接对比：</p>
+<pre><code>样本标准差 s = 11.03
+标准误  SE = s / √10 = 3.487   ← 只有 s 的 1/3 左右</code></pre>
+    <p class="pass"><strong>口诀：</strong>SD 讲"人有多散"，SE 讲"你估的均值有多准"。置信区间和 t 检验里用的都是 SE。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">② p 值不是"结论正确的概率"</div>
+    <p>p = 0.03 的意思是：<strong>假如 H₀ 为真</strong>，那么出现当前或更极端结果的概率是 3%。它不是"H₀ 为真的概率"，也不是"结论有 97% 正确"。它只回答一件事——<em>数据在 H₀ 下有多"巧"</em>。这也是为什么"统计显著"不等于"重要"：样本足够大时，任何微小差异都能显著。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">③ 相关不等于因果</div>
+    <p>r = 0.77 只说明两个变量<strong>一起变化</strong>，不说明谁导致谁。可能是 A 导致 B、B 导致 A，也可能是第三个变量同时影响两者（混杂）。要谈因果，需要实验设计或因果推断方法，观察数据本身给不了。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">④ 卡方「拟合优度」和「独立性检验」长得像，自由度不同</div>
+    <p>两者都用 χ² = Σ(O−E)²/E，但用途和自由度不同：<strong>拟合优度</strong>检验"一组数据是否符合某个理论分布"，df = 类别数 − 1；<strong>独立性检验</strong>检验"两个分类变量是否独立"，df = (行−1)(列−1)。写成表格更清楚：</p>
+    <table>
+      <thead><tr><th style="width:26%">对比</th><th style="width:37%">拟合优度检验</th><th>独立性检验</th></tr></thead>
+      <tbody>
+        <tr><td>问什么</td><td>数据符合某个分布吗</td><td>两个变量有关系吗</td></tr>
+        <tr><td>典型数据</td><td>一组计数 vs 理论比例</td><td>二维列联表</td></tr>
+        <tr><td>自由度</td><td><code>k − 1</code></td><td><code>(r−1)(c−1)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">⑤ 均值和中位数：一个怕极端值，一个不怕</div>
+    <p>把上例的 62 改成 6（录入错误），均值会从 80.4 掉到约 74.8，而中位数几乎不动。所以：<strong>数据干净、分布对称</strong>用均值；<strong>有极端值或明显偏态</strong>（收入、房价、浏览量）用中位数。报道"平均工资"时两者经常打架，原因就在这里。</p>
+  </div>
+
+  <h2>动手练习</h2>
+  <p>下面 4 道题我先自己做过一遍，答案里的数字全部来自本地实跑。</p>
+
+  <details>
+    <summary>练习 1：数据 [72,85,90,68,95,78,88,62,91,75]，算均值、中位数、样本标准差、IQR</summary>
+<pre><code>均值    = 80.4
+中位数  = 81.5
+标准差  = 11.03
+Q1/Q2/Q3 = 72.75 / 81.5 / 89.5
+IQR     = 89.5 − 72.75 = 16.75</code></pre>
+    <p><strong>思路要点：</strong>中位数要先排序再取中间两个数的平均（n=10 是偶数，取第 5、6 个：78 和 85 → 81.5）。IQR 用 Q3−Q1，它描述"中间 50% 数据"的跨度，不受两端极端值影响。回到正文：见「单变量数据分析」。</p>
+  </details>
+
+  <details>
+    <summary>练习 2：设成绩 X ~ N(75, 10²)，求 P(X &lt; 85)、P(X &gt; 90)，以及 95% 数据落在哪个区间</summary>
+<pre><code>P(X &lt; 85)  = 0.8413   ← 85 是 μ+1σ，约 84%
+P(X &gt; 90)  = 0.0668   ← 90 是 μ+1.5σ
+P(65&lt;X&lt;85)= 0.6827   ← ±1σ 内约 68%（68-95-99.7）
+95% 区间   = 55.4 ~ 94.6   ← μ ± 1.96σ</code></pre>
+    <p><strong>思路要点：</strong>先把数值换成"离均值几个标准差"（标准化 z=(x−μ)/σ），再查正态分布。85 → z=1，所以 P≈0.84；95% 区间用 1.96σ，不是 2σ（2σ 对应约 95.4%）。回到正文：见「概率论基础」。</p>
+  </details>
+
+  <details>
+    <summary>练习 3：同上数据，检验 H₀：总体均值 = 75（α=0.05），结论是什么？</summary>
+<pre><code>均值 80.4，s = 11.03，SE = 11.03/√10 = 3.487
+t = (80.4 − 75) / 3.487 = 1.549    df = 9
+双侧 p = 0.1559  &gt;  0.05
+→ 不能拒绝 H₀（没有足够证据说均值不等于 75）
+95% 置信区间 = 72.51 ~ 88.29，包含 75 ✓</code></pre>
+    <p><strong>思路要点：</strong>t=1.549 小于 df=9 的临界值 2.262，等价于 p &gt; 0.05。注意结论是"<strong>不能拒绝</strong> H₀"，不是"证明 H₀ 为真"——没有证据 ≠ 证明没有。置信区间包含 75，和检验结论一致。回到正文：见「推论统计」。</p>
+  </details>
+
+  <details>
+    <summary>练习 4：列联表 男[选30,不选20]、女[选15,不选35]，判断选课与性别是否独立</summary>
+<pre><code>行合计 [50,50]，列合计 [45,55]，N=100
+期望频数：30↔22.5，20↔27.5，15↔22.5，35↔27.5
+χ² = 9.0909    df = (2−1)(2−1) = 1
+p = 0.002569  &lt;  0.05  → 拒绝"独立"
+Cramér's V = √(9.0909/100) = 0.3015
+结论：选课与性别显著相关，但关联强度中等偏弱</code></pre>
+    <p><strong>思路要点：</strong>期望频数 = 行合计×列合计÷总数；卡方是四个格子 (O−E)²/E 相加。p 显著只说明"有关联"，强度要看 Cramér's V（0.30 属于中等偏弱），不要因为 p 小而夸大成"强相关"。回到正文：见「双变量数据分析」与辨析 ④。</p>
+  </details>
+
+  <h2>自检清单</h2>
+  <ol class="check">
+    <li>能说出"描述统计"和"推断统计"各自回答什么问题，并各举一个例子</li>
+    <li>能写出正态分布的 68-95-99.7 法则，并解释 95% 区间为什么用 1.96σ</li>
+    <li>能完整说出假设检验的五步，并解释 p 值的准确含义</li>
+    <li>能区分标准差（SD）与标准误（SE），说明各自用在哪里</li>
+    <li>能算出一组数的均值、中位数、标准差、四分位数与 IQR</li>
+    <li>能解释为什么有极端值时用中位数比用均值稳</li>
+    <li>能区分"相关"与"因果"，并举一个混杂变量的例子</li>
+    <li>能说清卡方拟合优度检验和独立性检验在用途、自由度上的区别</li>
+    <li>能解释"统计显著"为什么不等于"关系强"，以及 Cramér's V 的作用</li>
+  </ol>
+
+  <hr>
+
+  <h2>可核查来源</h2>
+  <p>以下均为官方来源（NIST 官方统计手册 / Python 官方文档），链接已逐条 curl 验证返回 200，访问日期 2026-12-08。</p>
+  <table>
+    <thead><tr><th style="width:30%">来源</th><th style="width:48%">链接</th><th>支撑内容</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>NIST/SEMATECH e-Handbook · 1.3.6 Probability Distributions</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm">itl.nist.gov/.../eda36.htm</a></td>
+        <td>概率论基础：随机变量、概率分布、正态与二项分布</td>
+      </tr>
+      <tr>
+        <td>NIST · 1.3.5.1 Measures of Location</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm">itl.nist.gov/.../eda351.htm</a></td>
+        <td>单变量：均值、中位数等集中趋势度量</td>
+      </tr>
+      <tr>
+        <td>NIST · 1.3.5.2 Confidence Limits for the Mean</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm">itl.nist.gov/.../eda352.htm</a></td>
+        <td>推论统计：均值的置信区间与标准误</td>
+      </tr>
+      <tr>
+        <td>NIST · 7.1.3 What are statistical tests?</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc13.htm">itl.nist.gov/.../prc13.htm</a></td>
+        <td>推论统计：假设检验、零假设与备择假设</td>
+      </tr>
+      <tr>
+        <td>NIST · 7.4.5 Contingency Table / 独立性</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/prc/section4/prc45.htm">itl.nist.gov/.../prc45.htm</a></td>
+        <td>双变量：列联表、两准则是否独立、卡方独立性检验</td>
+      </tr>
+      <tr>
+        <td>Python 官方文档 · statistics 模块</td>
+        <td><a href="https://docs.python.org/3/library/statistics.html">docs.python.org/3/library/statistics.html</a></td>
+        <td>代码实现：mean / median / stdev / quantiles / correlation / linear_regression / NormalDist</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tip">
+    <strong>本资料中所有代码与输出均在本地 Python 3.13.14 实际运行验证过</strong>：描述统计（均值 80.4、中位数 81.5、标准差 11.03、IQR 16.75）、正态分布概率（0.8413 / 0.0668 / 0.6827 / 0.9545 / 0.9973、95% 区间 55.4–94.6）、t 检验（t=1.549，df=9，双侧 p=0.1559，95% CI 72.51–88.29）、相关与回归（r=0.7746，y=0.60x+2.20）、卡方独立性检验（χ²=9.0909，df=1，p=0.002569，V=0.3015）。t 分布 p 值由 Simpson 数值积分算出（本机未装 scipy）。
+  </div>
+
+  <p class="foot">
+    《统计与数据分析》第 19–22 节 · 与 <a href="./mapreduce.html">mapreduce.html</a>、<a href="./hdfs.html">hdfs.html</a> 同属课程知识库 ·
+    本文与 <code>scripts/07_父母职业关联分析.py</code> 的卡方 / 列联表 / Cramér's V 流程互相对应 ·
+    后续计划：数据收集（测量 / 问卷 / 抽样）→ 数据清理与转换 → 数据分析工具 Python ·
+    学习资料由 AI 起草，<strong>请务必人工核查后再作为笔记定稿</strong>（核对事实、改写解释、补充自己的理解），核查记录建议写进 README。
+  </p>
+
+</div>
+</body>
+</html>
