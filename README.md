@@ -24,6 +24,7 @@ bigdata-homework/
 │   ├── python-变量类型.html   # Python 语法地基：八种常用类型 + 可变/不可变
 │   ├── python-流程控制.html   # Python 语法地基：分支 / 循环 / 跳转
 │   ├── statistical-analysis.html # 《统计与数据分析》19–22 节：概率论 / 推论统计 / 单变量 / 双变量
+│   ├── data-cleaning.html        # 《统计与数据分析》17–18 节：编码 / 清洗 / 缺失 / 归一 / 归类 / 编码转换
 │   └── data-visualization.html   # 数据可视化：图表选型 → 视觉编码 → matplotlib 实测出图
 ├── python-4次学习地图.html  # 四次课学完 Python 的路线图
 ├── .workbuddy/skills/     # 【仓库级 Skill】随仓库走，克隆即可用
@@ -105,6 +106,8 @@ python scripts/_verify_chi2.py         # 用 scipy 复核卡方计算
 
 再下一份是 `learning-materials/data-visualization.html`（数据可视化：图表选型 → 视觉编码 → matplotlib 三层对象模型 → 配色），图里的数据取自 `output/类别变量_类别汇总.csv`，是三份资料串成「算得出 → 画得出」的闭环：统计那份负责算，这份负责画。
 
+`learning-materials/data-cleaning.html`（第 17–18 节：编码识别 → 清洗杂质 → 标记缺失 → 别名归一 → 归入大类 → 数值编码）则和 `scripts/06_类别变量清洗.py` 一一对应，把「48 种写法 → 8 个类别」的全过程和两个规则顺序陷阱都写清楚了。
+
 ## 开发环境
 
 - Python 3.12.10（`C:\Users\lxy20\AppData\Local\Programs\Python\Python312\`）
@@ -127,6 +130,7 @@ python scripts/_verify_chi2.py         # 用 scipy 复核卡方计算
 | `learning-materials/mapreduce.html` | 起草正文、两张数据流图与练习答案 | **4 条 hadoop.apache.org 官方来源 curl 验证 200**（访问日期 2026-10-18）；**全部代码在本地 Python 3.13.12 实跑**，输出取自真实运行结果（词频统计 13→5 个键值对、Combiner 前后一致 True、平均值反例 4.0 vs 4.5、Streaming mapper/reducer 管道）；HTML 标签闭合与 2 张内联 SVG 的 XML 合法性已用解析器自检通过；**正文待本人复核**（原始论文链接因本机无法访问 research.google / usenix.org 未列入来源表） |
 | `learning-materials/statistical-analysis.html` | 起草《统计与数据分析》第 19–22 节正文、两张流程图与 4 道练习答案 | **6 条官方来源（NIST 统计手册 5 条 + Python 官方文档）curl 验证返回 200**（访问日期 2026-12-08）；**全部代码在本地 Python 3.13.14 实跑**，输出取自真实运行结果（均值 80.4、中位数 81.5、标准差 11.03、IQR 16.75；t=1.549、df=9、双侧 p=0.1559、95% CI 72.51–88.29；r=0.7746；χ²=9.0909、df=1、p=0.002569、Cramér's V=0.3015）；HTML 标签闭合与 2 张内联 SVG 已用解析器自检通过；**正文待本人复核**（原课程站点 sda.yangzch.cn 已无法访问，内容依据截图目录与专业知识重建，非照抄原稿） |
 | `learning-materials/data-visualization.html` | 起草图表选型决策树、matplotlib 对象模型图、易混辨析与 4 道练习答案 | **9 条官方来源（matplotlib 官方文档 5 条 + NIST 统计手册 4 条）curl 验证返回 200**（访问日期 2026-12-08）；**全部代码在项目 `.venv` 实跑**（matplotlib 3.11.2 / pandas 2.2.3 / numpy 2.5.4，Python 3.12.14），分组条形图由脚本直接输出 SVG 内嵌（非手绘示意），图内数字取自 `output/类别变量_类别汇总.csv` 真实结果（党政机关 21/13、家庭未就业 3/12、最大差值 9 人）；「中文字形缺失」警告文案取自真实运行输出；HTML 标签闭合、3 张内联 SVG 合法性、零外部资源引用均已用解析器自检通过，并用 Edge 无头渲染截图确认排版无重叠；**正文待本人复核** |
+| `learning-materials/data-cleaning.html` | 起草六步清理流水线、规则顺序陷阱图、易混辨析与 4 道练习答案 | **7 条官方来源（pandas 2 条 + scikit-learn 2 条 + Python 官方 3 条）curl 验证返回 200**（访问日期 2026-12-08）；**直接运行仓库内 `scripts/06_类别变量清洗.py` 取得全部数字**（编码 gb18030、清洗 3 处、真空值 1 个、别名 2 条、48 种写法→8 类、编码后 53×24、独热 18 列），**重跑后 `output/*.csv` 无变化（幂等已确认）**；规则顺序反转的误判结果、`UnicodeDecodeError` 报错原文、独热每行和为 1 均为实跑输出；清洗前后对比图由 matplotlib 3.11.2 实跑生成 SVG 内嵌；HTML 标签闭合、3 张 SVG 合法性、零外链、配色仅蓝绿灰已自检通过，并用 Edge 无头截图确认排版；**正文待本人复核** |
 | `scripts/06_类别变量清洗.py` | 起草清洗流程、8 类归类体系与关键词规则、编码实现 | **7 项一致性校验全部通过**（`_check.py`：无残留脏字符、编码与类别一一对应、独热每行唯一 1、原值无丢失、逐行对齐）；**53 行归类结果待本人逐条复核** |
 | `scripts/07_父母职业关联分析.py` | 起草列联表、卡方检验、Cramér's V、置换检验、残差分解 | **卡方值与 p 值经 scipy 独立复算一致**（差 1.8e-16）；置换检验 20000 次；**「体制内联姻」等解释性结论待本人复核** |
 | `scripts/_check.py`、`_verify_chi2.py` | 编写两个自检工具 | 曾因比对口径错误把「清洗生效」误报成「数据丢失」，已修正（见 `对话.md` 第五节） |
