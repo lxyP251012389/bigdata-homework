@@ -279,3 +279,23 @@ description: 概念学习资料生成器。给定任意一个学习概念（如"
   8. **板块 1 学习目标改用可检验动词**：原版允许"了解 / 认识"等模糊词，导致"目标"形同虚设；改为"说 / 区分 / 解释 / 举出 / 判断"等可观察动词，让学习目标真正可被验证；
   9. **自检清单升级为分组（结构 / 可视化 / 来源 / 输出）**：原版平铺一段，难以快速过审；分组后人工核查时可按段打勾，减少漏检；
   10. **本次迭代本身的方法论**：用户的修改要求拆为 7 条独立诉求，先列对照表确认理解一致，再整体重写 Skill 文档——这种"先对齐再改"的工作流值得下次沿用。
+
+- **2026-10-18 第五轮（MapReduce：系统级概念的图怎么画 + 反例实验）**：
+  1. **图里的配色要承载语义，别只当装饰**：本次用「蓝色 = 你写的作业代码（Map / Reduce）」「绿色 = 框架负责的部分（分片 / Shuffle / 排序 / 分区 / 容错）」做图例，等于给学习者多开了一条信息通道——一眼就能看出"这块不用我操心"。**凡是有"用户代码 vs 框架/平台"分界的概念，都可以套这个配色语义。**
+  2. **机制图要画"数据怎么流"，不要画"有哪些组件"**：MapReduce 画的是三个分片并行 → 汇入贯穿全宽的 Shuffle → 分给多个 Reduce → 各写一个输出文件。关键是把 `<k2,v2>` 变成 `<k2,[v2,v2,…]>` 那一刻标出来，因为那正是 Shuffle 存在的理由。图后解读要点破"三个 Map 跑的是同一份代码、只是数据不同、且互不通信"——**这才是能横向扩展的原因**。
+  3. **把"去掉它会怎样"做成可实跑的反例实验**：本次用 Hadoop Streaming 风格的两个脚本（stdin/stdout 接口）本地跑 `mapper | sort | reducer`，并指出**去掉 `sort` 后 reducer 会把同一个词拆成多个分组输出**。一句话点破：Shuffle 的排序不是性能优化，而是 Reduce 正确性的前提。**凡是"框架替你保证的某个前提"，都可以用"手动去掉它看结果错成什么样"来讲，比正面描述有力得多。**
+  4. **易混辨析优先挑"名字会骗人"的点**：本次 5 组里最有价值的两组是——Shuffle 不是"打乱"而是"聚拢"（它打乱的是物理位置，逻辑上反而变整齐）；Reduce 的**输出**不排序（被排序的是 reduce 的输入）。这类"望文生义"的坑才配叫易混，不要拿无关概念凑数。
+  5. **反例要给实跑数字**：讲 Combiner 不能用于求平均值时，用数据 `[2,4]` 与 `[6]`，实跑得到"正确 4.0 / 错误 4.5 / 两者相等 False"，并给出正确写法（map 输出 `<key,(和,个数)>`，reduce 端再除）。**比抽象说"不满足结合律"有用得多。**
+  6. **论文站可能在本机不可达**：本次 research.google 与 usenix.org 均 curl 返回 000，MapReduce 原始论文（OSDI'04）无法验证。**处理方式：宁可少一条来源，也不放未校验的链接**；同时在文内如实写明"因本机无法访问 X 而未列入"，并把论文出处留给读者自行补查。不要因为"这篇论文很有名"就凭记忆写 URL。
+  7. **Windows 下跑验证脚本别用 bash heredoc 写 `/tmp`**：Git Bash 的 `/tmp` 与 Windows Python 看到的路径不是一回事（报 `can't open file 'd:\tmp\xxx.py'`）。**直接用 Write 工具把脚本写到 `C:\Users\lxy20\AppData\Local\Temp\`**，再调用 managed python 执行。
+  8. **交付前用解析器自检**：写一个 20 行的 `html.parser` 脚本检查标签闭合（注意 void 元素白名单），再用 `xml.etree` 逐个解析内联 SVG。两步都能在几秒内跑完，能挡住手写 SVG 最常见的漏闭合问题。
+
+- **2026-12-08 第六轮（数据可视化：图可以由代码实跑生成，以及必须截图验证）**：
+  1. **图能"跑出来"就别手绘**：主题涉及真实数据时，用 matplotlib 实跑 `savefig(format="svg")` 生成图再内嵌，比手写 SVG 示意更可信——图里每个数字都来自真实输出。注入方法：`savefig` 到 `StringIO` → 正则取出 `<svg>...</svg>` → 删掉 `<metadata>`（含时间戳）→ 把 `width="xxxpt" height="yyypt"` 换成 `width="100%"`（**必须保留 viewBox**，否则宽高比丢失）→ 加 `class` 并在 CSS 里写 `display:block;width:100%;height:auto;`。
+  2. **图片体积的取舍**：`svg.fonttype="path"`（默认）把文字转成路径，视觉绝对可靠但体积大（本次 9 类条形图 57KB）；`"none"` 输出 `<text>`，体积约 1/7 但依赖读者系统字体。**自包含优先，选 path。**
+  3. **断言式自检抓不到"文字挤在一起"**：标签闭合、SVG 合法、配色合规全绿，但决策树里有个子框只有 40px 宽，六个字被挤成三行——这类问题只有看图才发现。**交付前用 Edge 无头截图肉眼过一遍**：
+     `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --hide-scrollbars --window-size=900,1030 --screenshot="out.png" "file:///C:/.../test.html"`
+     把要验证的 SVG 单独抽到一个临时测试页再截，比截整页清楚得多；agent-browser 在本机因 ESM 报错不可用，Edge headless 是零依赖替代。
+  4. **绘图要用项目 `.venv` 的解释器**：managed Python 3.13.12 只有标准库，没有 pandas/numpy/matplotlib。`D:\大数据\.venv\Scripts\python.exe`（3.12.14）已装好这几个库；纯标准库计算仍用 managed 版本。
+  5. **中文字体是必踩的坑，把真实警告写进资料**：不设字体时终端打印 `Glyph 20013 (\N{CJK UNIFIED IDEOGRAPH-4E2D}) missing from font(s) DejaVu Sans.`——**这是"字形缺失"不是"编码错误"**，这个区分本身就是很好的教学点。修法两行：`font.sans-serif=["Microsoft YaHei","SimHei"]` + `axes.unicode_minus=False`。
+  6. **数据源编码要先探**：`data/类别变量练习数据.csv` 是 GBK，直接 `read_csv` 会 `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb8`。先试 `encoding='gbk'` 再决定写不写进资料——这类真实踩坑比抽象说明有价值。
