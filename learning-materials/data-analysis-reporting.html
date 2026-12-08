@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据分析结果汇报 · 让结论被听懂、被相信、被使用</title>
+<style>
+  :root{
+    --bg:#F7F7F4;
+    --card:#FFFFFF;
+    --ink:#1F1F1D;
+    --ink2:#4A4A46;
+    --ink3:#7A7A74;
+    --line:#E3E2DC;
+    --blue:#185FA5;
+    --blue-l:#E6F1FB;
+    --blue-d:#0C447C;
+    --teal:#0F6E56;
+    --teal-l:#E1F5EE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:48px 28px 80px;}
+  h1{font-size:28px;font-weight:600;margin:0 0 8px;letter-spacing:-0.3px;}
+  .sub{color:var(--ink3);font-size:14px;margin:0 0 32px;}
+  h2{font-size:19px;font-weight:600;margin:44px 0 14px;}
+  h3{font-size:16px;font-weight:600;margin:0 0 6px;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 12px;padding-left:22px;}
+  li{margin:2px 0;}
+  code{
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    background:#F1EFE8;
+    padding:1px 5px;
+    border-radius:4px;
+  }
+  pre{
+    background:#2C2C2A;
+    color:#F1EFE8;
+    padding:14px 16px;
+    border-radius:10px;
+    overflow-x:auto;
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    line-height:1.65;
+    margin:10px 0 14px;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:13px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 26px 20px;
+    margin:0 0 20px;
+  }
+  .card-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+    flex:0 0 auto;transform:translateY(3px);
+  }
+  .goal{
+    background:var(--blue-l);border-radius:10px;padding:10px 14px;
+    font-size:14px;color:var(--blue-d);margin:10px 0 16px;
+  }
+  .sec-t{
+    font-size:13px;font-weight:600;color:var(--ink3);
+    letter-spacing:0.4px;margin:18px 0 4px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#F1EFE8;font-weight:600;font-size:13px;}
+  td code{font-size:12.5px;}
+  .pass{
+    background:var(--teal-l);border-left:3px solid var(--teal);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:#085041;margin:16px 0 0;
+  }
+  .warn{
+    background:#F1EFE8;border-left:3px solid var(--ink3);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--ink);margin:12px 0;
+  }
+  .tip{
+    background:var(--blue-l);border-left:3px solid var(--blue);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--blue-d);margin:12px 0;
+  }
+  details{
+    border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;background:#FCFCFA;margin:8px 0 12px;
+  }
+  summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);}
+  details pre{margin:10px 0 0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr;}}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#FCFCFA;}
+  .mini h3{font-size:14px;}
+  .mini p{font-size:13.5px;color:var(--ink2);margin:0;}
+  ol.check{list-style:none;padding-left:0;}
+  ol.check li{padding-left:26px;position:relative;margin:6px 0;font-size:14px;}
+  ol.check li::before{
+    content:"";position:absolute;left:0;top:7px;
+    width:14px;height:14px;border:1.5px solid var(--ink3);border-radius:4px;
+  }
+  a{color:var(--blue);}
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0;}
+  .foot{font-size:13px;color:var(--ink3);margin-top:36px;}
+  .tag{
+    display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;
+    background:var(--blue-l);color:var(--blue-d);margin-left:6px;
+  }
+  .figure{
+    border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px 12px;background:#FCFCFA;margin:16px 0 10px;
+  }
+  .figure figcaption{font-size:13px;color:var(--ink3);margin:0 0 10px;}
+  .legend{font-size:13px;color:var(--ink2);margin:10px 0 0;}
+  .legend span{margin-right:18px;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;}
+  .mpl-figure{display:block;width:100%;height:auto;}
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    pre{background:#F1EFE8;color:#1F1F1D;}
+    details{border:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>数据分析结果汇报 <span class="tag">从数字到决策</span></h1>
+  <p class="sub">算完了不算完——怎么把结论讲得让人听懂、相信、并且能用 · 对照 <code>scripts/07_父母职业关联分析.py</code> 的真实输出</p>
+
+  <div class="goal">
+    <strong>一句话目标：</strong>汇报不是展示"我算了多少"，而是让人在 30 秒内拿到一个<strong>能用来做决定的结论</strong>，并且知道这个结论有多可靠、边界在哪。
+  </div>
+
+  <h2>六要素速览</h2>
+  <table>
+    <thead><tr><th style="width:20%">要素</th><th style="width:44%">一句话做法</th><th>常见错误</th></tr></thead>
+    <tbody>
+      <tr><td><strong>① 结论先行</strong></td><td>第一句就给发现和建议，细节放到后面</td><td>先讲方法讲三分钟，听众不知道你要说什么</td></tr>
+      <tr><td><strong>② 数字三件套</strong></td><td>效应量 + 不确定性 + 样本量，一起报</td><td>只写"p&lt;0.05，显著"，听众以为是重大发现</td></tr>
+      <tr><td><strong>③ 一图一结论</strong></td><td>图的标题直接写结论，不写变量名</td><td>标题写"各职业频数分布"，看完还得自己猜</td></tr>
+      <tr><td><strong>④ 说清口径</strong></td><td>说明数据怎么归类、缺多少、换口径会怎样</td><td>悄悄换了归类方式，结论却当成同一件事</td></tr>
+      <tr><td><strong>⑤ 显著≠重要</strong></td><td>统计显著之后，还要看实际效应有多大</td><td>把"显著"直接等同于"影响很大"</td></tr>
+      <tr><td><strong>⑥ 相关≠因果</strong></td><td>措辞留在"关联""伴随"，不给因果暗示</td><td>写"父亲职业导致母亲职业"</td></tr>
+    </tbody>
+  </table>
+
+  <h2>六要素详解</h2>
+
+  <div class="card">
+    <div class="card-head"><span class="num">1</span><h3>先想清楚：这份汇报要让谁、做什么决定</h3></div>
+    <p>同一份分析结果，给老师、给同学、给公众号读者，讲法完全不同。动笔前先回答三个问题：</p>
+    <ul>
+      <li><strong>受众是谁？</strong>懂统计吗？关心的是方法还是结论？</li>
+      <li><strong>他要做什么决定？</strong>是要采纳你的建议，还是要判断你的分析可不可信？</li>
+      <li><strong>他最多给你多久？</strong>30 秒、3 分钟，还是可以读完整报告？</li>
+    </ul>
+    <div class="tip">这其实就是新闻写作里的<strong>倒金字塔</strong>：最重要的放最前面。你写消息时不会把"某日某时某地在"放在导语第一句，汇报同理——不要把"我用了卡方检验"放在第一句。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">2</span><h3>结论先行：第一句就给答案</h3></div>
+    <p>把检验结果压成一句话，放在最前面。这句话要包含<strong>发现 + 强度</strong>，而不是只给一个 p 值。</p>
+    <div class="sec-t">用你自己数据的两种写法对比</div>
+    <div class="grid2">
+      <div class="mini">
+        <h3>✗ 方法先行</h3>
+        <p>"先对父母职业做了归类，用了 8 类和 3 类两种方式，然后做卡方独立性检验和置换检验，结果如下……"</p>
+      </div>
+      <div class="mini">
+        <h3>✓ 结论先行</h3>
+        <p>"父亲与母亲职业有明显关联（V=0.47，中等偏强）；把职业合并成三类后关联依然成立（p=0.0012）。"</p>
+      </div>
+    </div>
+    <div class="sec-t">一句话结论的模板</div>
+    <pre><code>在【样本与范围】中，【X】与【Y】存在【关联/差异】，
+强度为【效应量 + 语言化描述】，证据为【检验 + p 值】。</code></pre>
+    <p>注意模板里 <code>p 值排在最后</code>——它是佐证，不是主角。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">3</span><h3>数字三件套：效应量、不确定性、样本量</h3></div>
+    <p>只报 p 值是最常见的汇报事故。p 值回答的是"有没有证据"，但听众真正关心的是"关系有多强、结论有多稳、看了多少人"。</p>
+    <table>
+      <thead><tr><th style="width:22%">要素</th><th style="width:30%">它回答什么</th><th>你的数据里对应什么</th></tr></thead>
+      <tbody>
+        <tr><td><strong>效应量</strong></td><td>关系有多强？</td><td>Cramér's V = 0.466 / 0.421</td></tr>
+        <tr><td><strong>不确定性</strong></td><td>这个结论稳不稳？</td><td>渐近 p = 0.0124，置换 p = 0.0182；两者接近才放心</td></tr>
+        <tr><td><strong>样本量</strong></td><td>看了多少人？</td><td>n = 52（8 类）/ n = 51（3 类）</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><strong>ASA 官方声明明确反对"只看 p 值是否过 0.05"。</strong>p 值本身不衡量效应大小，也不衡量假设为真的概率。把 p=0.0124 写成"关联非常强"是错的——强度要看 V=0.466。见来源 ①。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">4</span><h3>一图一结论：标题写结论，不写变量名</h3></div>
+    <p>图的标题是最珍贵的一行字，它应该直接替听众读完图。对比一下：</p>
+    <ul>
+      <li>✗ "不同职业类别的频数分布"</li>
+      <li>✓ "党政机关岗位父亲多于母亲，家庭未就业则相反"</li>
+    </ul>
+    <p>一张图只讲一个结论。想讲三个结论就画三张图——把三个主题塞进一张图，听众会盯着最花哨的那条线，漏掉你想说的。</p>
+    <div class="tip">选择用什么图，回到 <a href="./data-visualization.html">data-visualization.html</a> 的"三问定图"：几个变量、什么类型、想表达哪种关系。汇报时还要多问一句：<strong>这张图能让对方在 5 秒内说出结论吗？</strong>如果不能，换图。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">5</span><h3>说清口径与局限：诚实反而更可信</h3></div>
+    <p>你的同一批数据有 8 类和 3 层两种归类，样本量也从 52 变成 51。这不是缺陷，<strong>不说清楚才是</strong>。</p>
+    <ul>
+      <li><strong>口径</strong>：8 类保留原始职业性质，3 类合并成体制内 / 体制外 / 家庭·未就业。</li>
+      <li><strong>缺失</strong>：3 类表里少了 1 人（未填写），所以 n 从 52 降到 51。</li>
+      <li><strong>影响</strong>：合并后格子变少，自由度从 35 降到 4，p 值从 0.0124 变成 0.0012，但效应量只从 0.466 变到 0.421。</li>
+    </ul>
+    <div class="warn">这一条是本次汇报最重要的发现：<strong>p 值变了多少倍，效应量几乎没变</strong>。可见"显著性"很容易被分析口径左右。把这件事写进汇报，比只报一个漂亮的 p 值更专业。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">6</span><h3>措辞的分寸：相关不等于因果，"不显著"不等于"没关系"</h3></div>
+    <table>
+      <thead><tr><th style="width:34%">不要写</th><th>改成</th></tr></thead>
+      <tbody>
+        <tr><td>父亲职业<strong>导致</strong>母亲职业</td><td>父亲职业与母亲职业<strong>存在关联</strong></td></tr>
+        <tr><td>结果<strong>证明</strong>两者有关</td><td>数据<strong>提供了证据支持</strong>两者有关</td></tr>
+        <tr><td>p=0.03，所以结论<strong>97% 正确</strong></td><td>p=0.03 是在零假设成立前提下，看到这么极端数据的概率</td></tr>
+        <tr><td>差异<strong>不显著</strong>，说明两者<strong>一样</strong></td><td>没有检测到显著差异（也可能是样本太小）</td></tr>
+      </tbody>
+    </table>
+    <p>最后一行的坑最隐蔽：没检出差异，可能是真的没差异，也可能是<strong>样本量不够、检验没劲</strong>。汇报时用"未检出"而不是"没有"，把两种可能都留给读者。</p>
+  </div>
+
+  <h2>核心机制：从数字到决策的三层结构</h2>
+  <div class="figure">
+    <figcaption>图 1 · 汇报的三层结构：听众随时可以停在第一层；想深究的人自己往下翻。</figcaption>
+    <svg viewBox="0 0 860 360" role="img" aria-label="汇报三层结构图" style="display:block;width:100%;height:auto;">
+  <defs>
+    <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7A7A74"/>
+    </marker>
+  </defs>
+  <!-- 标题 -->
+  <text x="30" y="30" font-size="14" font-weight="600" fill="#1F1F1D">三层结构：每层都能独立成立，听众可随时停在第一层</text>
+
+  <!-- 三层的梯形（用多边形做出金字塔感） -->
+  <polygon points="255,52 605,52 640,110 220,110" fill="#185FA5" stroke="#0C447C" stroke-width="0.8"/>
+  <text x="430" y="79" text-anchor="middle" font-size="14" font-weight="600" fill="#FFFFFF">① 一句话结论</text>
+  <text x="430" y="99" text-anchor="middle" font-size="11.5" fill="#FFFFFF">发现 + 强度，30 秒拿到要点</text>
+
+  <polygon points="220,116 640,116 675,174 185,174" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+  <text x="430" y="140" text-anchor="middle" font-size="14" font-weight="600" fill="#0C447C">② 一张证据图 + 三个关键数字</text>
+  <text x="430" y="160" text-anchor="middle" font-size="11.5" fill="#185FA5">效应量 · 不确定性 · 样本量</text>
+
+  <polygon points="185,180 675,180 710,238 150,238" fill="#F1EFE8" stroke="#7A7A74" stroke-width="0.8"/>
+  <text x="430" y="204" text-anchor="middle" font-size="14" font-weight="600" fill="#1F1F1D">③ 方法 / 口径 / 局限（附录可查）</text>
+  <text x="430" y="224" text-anchor="middle" font-size="11.5" fill="#4A4A46">想深究的人自己往下翻，别人按此能复现</text>
+
+  <!-- 右侧注释 -->
+  <line x1="712" y1="81" x2="742" y2="81" stroke="#7A7A74" stroke-width="1.2" marker-end="url(#ar1)"/>
+  <text x="748" y="78" font-size="11.5" fill="#4A4A46">只听一句的人</text>
+  <line x1="677" y1="145" x2="742" y2="145" stroke="#7A7A74" stroke-width="1.2" marker-end="url(#ar1)"/>
+  <text x="748" y="142" font-size="11.5" fill="#4A4A46">看一张图的人</text>
+  <line x1="712" y1="209" x2="742" y2="209" stroke="#7A7A74" stroke-width="1.2" marker-end="url(#ar1)"/>
+  <text x="748" y="206" font-size="11.5" fill="#4A4A46">翻附录的人</text>
+
+  <!-- 底座：数字三件套 -->
+  <line x1="30" y1="258" x2="830" y2="258" stroke="#E3E2DC" stroke-width="1"/>
+  <text x="30" y="282" font-size="13" font-weight="600" fill="#1F1F1D">底座：数字三件套（缺一就可能误导）</text>
+  <rect x="30" y="296" width="250" height="48" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.9"/>
+  <text x="155" y="316" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6E56">效应量 · 有多大</text>
+  <text x="155" y="334" text-anchor="middle" font-size="11.5" fill="#085041">例：Cramér's V = 0.466</text>
+  <rect x="305" y="296" width="250" height="48" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.9"/>
+  <text x="430" y="316" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6E56">不确定性 · 有多稳</text>
+  <text x="430" y="334" text-anchor="middle" font-size="11.5" fill="#085041">例：渐近 p / 置换 p 是否一致</text>
+  <rect x="580" y="296" width="250" height="48" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.9"/>
+  <text x="705" y="316" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6E56">样本量 · 看了多少</text>
+  <text x="705" y="334" text-anchor="middle" font-size="11.5" fill="#085041">例：n = 52 / 51</text>
+</svg>
+  </div>
+  <p>三层结构的关键是<strong>每层都能独立成立</strong>：只听第一句话的人拿到结论，看一张图的人拿到证据，翻到附录的人能复现你的计算。不要把关键信息藏在第 8 页表格的第 3 行。</p>
+  <p>图下半部分的"数字三件套"是每份 quantitative 汇报的底座：<strong>效应量回答"多大"，不确定性回答"多稳"，样本量回答"多少"</strong>。三者缺一，听众都可能被误导。</p>
+
+  <h2>应用场景：把父母职业的卡方结果讲成一段话</h2>
+  <div class="figure">
+    <figcaption>图 2 · 同一份数据从原始表格到汇报结论的流水线；每个环节都要留下可追溯的记录。</figcaption>
+    <svg viewBox="0 0 860 335" role="img" aria-label="从数据到汇报的流水线" style="display:block;width:100%;height:auto;">
+  <defs>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7A7A74"/>
+    </marker>
+  </defs>
+  <text x="30" y="30" font-size="14" font-weight="600" fill="#1F1F1D">同一份数据，四步走到汇报结论</text>
+
+  <!-- 四个步骤框 -->
+  <rect x="30" y="56" width="184" height="96" rx="10" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+  <text x="122" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">① 原始数据</text>
+  <text x="122" y="101" text-anchor="middle" font-size="11.5" fill="#4A4A46">53 行 · 父母职业</text>
+  <text x="122" y="122" text-anchor="middle" font-size="11.5" fill="#4A4A46">GBK 编码 · 48 种写法</text>
+  <text x="122" y="141" text-anchor="middle" font-size="11" fill="#7A7A74">汇报写：n 与来源</text>
+
+  <rect x="244" y="56" width="184" height="96" rx="10" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+  <text x="336" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">② 归类与清洗</text>
+  <text x="336" y="101" text-anchor="middle" font-size="11.5" fill="#4A4A46">8 类完整 / 3 类合并</text>
+  <text x="336" y="122" text-anchor="middle" font-size="11.5" fill="#4A4A46">1 人未填写被剔除</text>
+  <text x="336" y="141" text-anchor="middle" font-size="11" fill="#7A7A74">汇报写：口径与缺失</text>
+
+  <rect x="458" y="56" width="184" height="96" rx="10" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+  <text x="550" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">③ 统计检验</text>
+  <text x="550" y="101" text-anchor="middle" font-size="11.5" fill="#4A4A46">卡方 + 置换检验</text>
+  <text x="550" y="122" text-anchor="middle" font-size="11.5" fill="#4A4A46">V=0.466 / 0.421</text>
+  <text x="550" y="141" text-anchor="middle" font-size="11" fill="#7A7A74">汇报写：效应量+不确定性</text>
+
+  <rect x="672" y="56" width="158" height="96" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+  <text x="751" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="#0F6E56">④ 一句话结论</text>
+  <text x="751" y="102" text-anchor="middle" font-size="11.5" fill="#085041">有明显关联</text>
+  <text x="751" y="122" text-anchor="middle" font-size="11.5" fill="#085041">强度中等偏强</text>
+  <text x="751" y="141" text-anchor="middle" font-size="11" fill="#0F6E56">不推断因果</text>
+
+  <!-- 箭头 -->
+  <line x1="216" y1="104" x2="240" y2="104" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#ar2)"/>
+  <line x1="430" y1="104" x2="454" y2="104" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#ar2)"/>
+  <line x1="644" y1="104" x2="668" y2="104" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#ar2)"/>
+
+  <!-- 下方：换口径的提醒 -->
+  <line x1="30" y1="176" x2="830" y2="176" stroke="#E3E2DC" stroke-width="1"/>
+  <text x="30" y="202" font-size="13" font-weight="600" fill="#1F1F1D">最容易被漏掉的一环：② → ④ 之间的"口径记录"</text>
+  <rect x="30" y="216" width="800" height="94" rx="10" fill="#FCFCFA" stroke="#E3E2DC" stroke-width="1"/>
+  <text x="50" y="240" font-size="12" fill="#4A4A46">同样的数据，只换归类口径：</text>
+  <text x="50" y="262" font-size="12" fill="#185FA5">p 值 0.0124 → 0.0012（差 10.3 倍）　df 35 → 4　n 52 → 51</text>
+  <text x="50" y="284" font-size="12" fill="#0F6E56">效应量 V 0.466 → 0.421（只差 0.045）</text>
+  <text x="50" y="302" font-size="11.5" fill="#7A7A74">→ 显著性很容易被分析口径左右，效应量更稳定；两者一起报才完整</text>
+</svg>
+  </div>
+  <p>流水线里最容易丢的是第 2 步和第 4 步之间的"口径记录"。8 类合并成 3 类这件事，如果只在代码里写着、汇报里不提，读者会以为两个 p 值是同一套数据的两种算法——实际上它们的自由度、样本量、结论强度都不一样。</p>
+
+  <div class="figure">
+    <figcaption>图 3 · 由 matplotlib 3.11.2 实跑生成的对比图，数据取自 <code>output/父母职业_检验结果.csv</code>。</figcaption>
+    <svg role="img" class="mpl-figure" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" viewBox="0 0 580.928281 297.624258" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ 
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 297.624258 
+L 580.928281 297.624258 
+L 580.928281 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 58.70041 272.505703 
+L 292.400547 272.505703 
+L 292.400547 64.734434 
+L 58.70041 64.734434 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 69.323144 272.505703 
+L 110.777713 272.505703 
+L 110.777713 155.39826 
+L 69.323144 155.39826 
+z
+" clip-path="url(#pb476d36fa3)" style="fill: #185fa5"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 198.868674 272.505703 
+L 240.323244 272.505703 
+L 240.323244 261.172725 
+L 198.868674 261.172725 
+z
+" clip-path="url(#pb476d36fa3)" style="fill: #185fa5"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 110.777713 272.505703 
+L 152.232283 272.505703 
+L 152.232283 100.622198 
+L 110.777713 100.622198 
+z
+" clip-path="url(#pb476d36fa3)" style="fill: #7a7a74"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 240.323244 272.505703 
+L 281.777813 272.505703 
+L 281.777813 268.728044 
+L 240.323244 268.728044 
+z
+" clip-path="url(#pb476d36fa3)" style="fill: #7a7a74"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m914ccaf282" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m914ccaf282" x="110.777713" y="272.505703" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="110.777713" y="287.890078" transform="rotate(-0 110.777713 287.890078)">8 类完整表</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m914ccaf282" x="240.323244" y="272.505703" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="240.323244" y="287.890078" transform="rotate(-0 240.323244 287.890078)">3 类合并表</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_3">
+      <defs>
+       <path id="md3d8c87fa6" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="272.505703" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="276.159756" transform="rotate(-0 51.70041 276.159756)">0.0000</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="248.895332" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="252.549384" transform="rotate(-0 51.70041 252.549384)">0.0025</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="225.28496" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="228.939013" transform="rotate(-0 51.70041 228.939013)">0.0050</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="201.674589" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="205.328641" transform="rotate(-0 51.70041 205.328641)">0.0075</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="178.064217" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="181.71827" transform="rotate(-0 51.70041 181.71827)">0.0100</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="154.453845" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="158.107898" transform="rotate(-0 51.70041 158.107898)">0.0125</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="130.843474" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="134.497527" transform="rotate(-0 51.70041 134.497527)">0.0150</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="107.233102" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="110.887155" transform="rotate(-0 51.70041 110.887155)">0.0175</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="58.70041" y="83.622731" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="51.70041" y="87.276784" transform="rotate(-0 51.70041 87.276784)">0.0200</text>
+     </g>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="16.3575" y="168.620068" transform="rotate(-90 16.3575 168.620068)">p 值（越小越显著）</text>
+    </g>
+   </g>
+   <g id="patch_7">
+    <path d="M 58.70041 272.505703 
+L 58.70041 64.734434 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 58.70041 272.505703 
+L 292.400547 272.505703 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="90.050428" y="151.620601" transform="rotate(-0 90.050428 151.620601)">0.0124</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="219.595959" y="257.395065" transform="rotate(-0 219.595959 257.395065)">0.0012</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="131.504998" y="96.844539" transform="rotate(-0 131.504998 96.844539)">0.0182</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="261.050529" y="264.950384" transform="rotate(-0 261.050529 264.950384)">0.0004</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="175.550479" y="58.734434" transform="rotate(-0 175.550479 58.734434)">① p 值：换口径就变</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_9">
+     <path d="M 232.688359 80.36209 
+L 250.688359 80.36209 
+L 250.688359 74.06209 
+L 232.688359 74.06209 
+z
+" style="fill: #185fa5"/>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: start" x="257.888359" y="80.36209" transform="rotate(-0 257.888359 80.36209)">渐近 p</text>
+    </g>
+    <g id="patch_10">
+     <path d="M 232.688359 94.670508 
+L 250.688359 94.670508 
+L 250.688359 88.370508 
+L 232.688359 88.370508 
+z
+" style="fill: #7a7a74"/>
+    </g>
+    <g id="text_19">
+     <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: start" x="257.888359" y="94.670508" transform="rotate(-0 257.888359 94.670508)">置换 p</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_11">
+    <path d="M 340.028145 272.505703 
+L 573.728281 272.505703 
+L 573.728281 64.734434 
+L 340.028145 64.734434 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 350.650878 272.505703 
+L 413.489583 272.505703 
+L 413.489583 96.466773 
+L 350.650878 96.466773 
+z
+" clip-path="url(#p589df97921)" style="fill: #0f6e56"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 500.266843 272.505703 
+L 563.105548 272.505703 
+L 563.105548 113.46624 
+L 500.266843 113.46624 
+z
+" clip-path="url(#p589df97921)" style="fill: #0f6e56"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_3">
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m914ccaf282" x="382.070231" y="272.505703" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="382.070231" y="287.890078" transform="rotate(-0 382.070231 287.890078)">8 类完整表</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#m914ccaf282" x="531.686195" y="272.505703" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font-size: 10px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="531.686195" y="287.890078" transform="rotate(-0 531.686195 287.890078)">3 类合并表</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_10">
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="340.028145" y="272.505703" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_22">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="333.028145" y="276.159756" transform="rotate(-0 333.028145 276.159756)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="340.028145" y="234.729109" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="333.028145" y="238.383161" transform="rotate(-0 333.028145 238.383161)">0.1</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="340.028145" y="196.952514" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="333.028145" y="200.606567" transform="rotate(-0 333.028145 200.606567)">0.2</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="340.028145" y="159.17592" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="333.028145" y="162.829972" transform="rotate(-0 333.028145 162.829972)">0.3</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="340.028145" y="121.399325" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="333.028145" y="125.053378" transform="rotate(-0 333.028145 125.053378)">0.4</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#md3d8c87fa6" x="340.028145" y="83.622731" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_27">
+      <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: end" x="333.028145" y="87.276784" transform="rotate(-0 333.028145 87.276784)">0.5</text>
+     </g>
+    </g>
+    <g id="text_28">
+     <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="313.518203" y="168.620068" transform="rotate(-90 313.518203 168.620068)">Cramér's V（关联强度）</text>
+    </g>
+   </g>
+   <g id="patch_14">
+    <path d="M 340.028145 272.505703 
+L 340.028145 64.734434 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 340.028145 272.505703 
+L 573.728281 272.505703 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="382.070231" y="91.933582" transform="rotate(-0 382.070231 91.933582)">0.466</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 9px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="531.686195" y="108.933049" transform="rotate(-0 531.686195 108.933049)">0.421</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="456.878213" y="58.734434" transform="rotate(-0 456.878213 58.734434)">② 效应量：几乎不变</text>
+   </g>
+  </g>
+  <g id="text_32">
+   <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft YaHei', 'SimHei', sans-serif; text-anchor: middle" x="289.328281" y="18.099688" transform="rotate(-0 289.328281 18.099688)">同一批数据，两种汇报口径</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb476d36fa3">
+   <rect x="58.70041" y="64.734434" width="233.700137" height="207.77127"/>
+  </clipPath>
+  <clipPath id="p589df97921">
+   <rect x="340.028145" y="64.734434" width="233.700137" height="207.77127"/>
+  </clipPath>
+ </defs>
+</svg>
+    <p class="legend"><span><span class="sw" style="background:#185FA5"></span>渐近 p（理论近似）</span><span><span class="sw" style="background:#7A7A74"></span>置换 p（重抽样检验）</span><span><span class="sw" style="background:#0F6E56"></span>Cramér's V（效应量）</span></p>
+  </div>
+  <p>左图：换成 3 类合并口径后，p 值从 0.0124 降到 0.0012，看起来"显著得多"。右图：同一变换下，效应量只从 0.466 降到 0.421，关联强度几乎没变。<strong>这说明 p 值对分析口径敏感，而效应量更稳定</strong>——汇报时把两者放在一起，读者才不会被"更显著的 p"带偏。</p>
+  <p>另外注意左图每组两根柱子：8 类表里渐近 p（0.0124）比置换 p（0.0182）更小，也就是理论近似<strong>更激进</strong>；3 类表则相反（0.0012 vs 0.0004）。两种算法结论方向一致，可以放心报告；若方向相反，就必须说明以置换检验为准。</p>
+
+  <div class="pass">
+    <strong>一段可以直接用的汇报样例：</strong><br>
+    "在 51 名提供了父母职业信息的同学中，父亲与母亲职业存在明显关联（χ²=18.05，df=4，p=0.0012，置换检验 p=0.0004），关联强度为中等偏强（Cramér's V=0.421）。具体表现为：父亲在体制内的同学，母亲也在体制内的比例是 75.0%，而父亲在体制外的同学这一比例只有 20.0%。需要说明的是，把职业合并成三类后得到这个结果；保留八类时关联同样显著但 p 值不同（p=0.0124），效应量接近（V=0.466）。这是关联性证据，不能推断因果。"
+  </div>
+
+  <h2>五组易混辨析</h2>
+  <table>
+    <thead><tr><th style="width:22%">辨析</th><th style="width:39%">A</th><th>B</th></tr></thead>
+    <tbody>
+      <tr><td><strong>① p 值 vs 效应量</strong></td><td><strong>p 值</strong>：在零假设下，数据这么极端有多罕见 → 回答"有没有证据"</td><td><strong>效应量</strong>：关系实际有多强 → 回答"值不值得关心"。大样本能把微小差异做成显著，两者必须一起报。</td></tr>
+      <tr><td><strong>② 统计显著 vs 实际重要</strong></td><td><strong>显著</strong>：证据达到阈值</td><td><strong>重要</strong>：效应大到值得改变决定。样本够大时，V=0.05 也能显著，但几乎没有实际意义。</td></tr>
+      <tr><td><strong>③ 渐近 p vs 置换 p</strong></td><td><strong>渐近 p</strong>：用理论分布近似算出的 p，快</td><td><strong>置换 p</strong>：反复打乱标签重抽样算出的 p，不依赖分布假设。格子期望频数小的时候更可靠。</td></tr>
+      <tr><td><strong>④ 没检出差异 vs 没有差异</strong></td><td><strong>没检出</strong>：本次数据不足以拒绝零假设</td><td><strong>没有差异</strong>：需要效应量很小且样本足够的证据支持。前者不能直接推成后者。</td></tr>
+      <tr><td><strong>⑤ 汇报 vs 论文</strong></td><td><strong>汇报</strong>：结论先行、一图一结论、篇幅受受众耐心限制</td><td><strong>论文</strong>：按方法-结果-讨论展开，允许完整呈现前提与推导。结构不同，但都不能只报 p 值。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>动手练习</h2>
+
+  <details>
+    <summary>练习 1 · 给 8 类完整表写一句结论先行的话</summary>
+    <p>要求：包含样本量、效应量、检验与 p 值，且 p 值放在最后。</p>
+    <pre><code>参考写法：
+在 52 名同学中，父亲与母亲职业性质存在中等偏强的关联
+（Cramér's V=0.466），卡方检验提供了证据支持
+（χ²=56.403，df=35，p=0.0124）。</code></pre>
+    <p>要点：先说"中等偏强"（效应量），再说"有证据支持"（定性），最后给 p 值当佐证。别把 χ²=56.403 放第一句——大多数受众不知道这个数怎么解读。</p>
+  </details>
+
+  <details>
+    <summary>练习 2 · 找出下面这段汇报的三个问题</summary>
+    <pre><code>"我们对数据做了卡方检验，得到 p=0.0012，小于 0.05，
+所以父亲职业导致母亲职业，结论非常可靠，影响非常大。"</code></pre>
+    <p><strong>问题 1</strong>：方法先行，第一句没给结论。<br>
+    <strong>问题 2</strong>："导致"是因果断言，卡方检验只能说明关联。<br>
+    <strong>问题 3</strong>：p 值不能说明"非常可靠"或"影响非常大"——可靠性看置换检验是否一致，影响大小看效应量 V=0.421。<br>
+    另外"小于 0.05"这种阈值式表述也是 ASA 声明点名批评的做法。</p>
+  </details>
+
+  <details>
+    <summary>练习 3 · 改写一个图标题</summary>
+    <p>原图：横轴为父亲职业组，纵轴为百分比，三组柱形分别为体制内 75.0 / 17.9 / 7.1、体制外 20.0 / 40.0 / 40.0、家庭未就业 33.3 / 0.0 / 66.7。</p>
+    <pre><code>✗ "父亲职业组与母亲职业性质的交叉表行百分比"
+✓ "父亲在体制内的同学，母亲也在体制内的比例最高（75.0%）"</code></pre>
+    <p>改完的标题本身就给出了结论，读者扫一眼就知道该关注哪根柱子。列名和变量名放到图例或脚注里。</p>
+  </details>
+
+  <details>
+    <summary>练习 4 · 给公众号读者写三句话</summary>
+    <p>要求：不出现 χ²、df、p 值、Cramér's V 等术语，但保留"关联强度"和"局限"两件事。</p>
+    <pre><code>参考写法：
+我们调查的 51 位同学里，父母的职业有明显的相关性。
+父亲在体制内的同学，母亲也在体制内的比例是 75%，
+而父亲在体制外的同学只有 20%。
+这只是我们这个小样本的关联，不能说明父母之间谁影响了谁。</code></pre>
+    <p>要点：术语翻译成比例，"关联强度"用具体数字体现，最后一句主动交代局限。删掉术语不等于删掉严谨。</p>
+  </details>
+
+  <h2>自检清单</h2>
+  <ol class="check">
+    <li>第一句话能不能独立当结论读？把后面的内容全删掉，它还成立吗？</li>
+    <li>效应量、不确定性、样本量是否都出现了？只报 p 值就是不合格。</li>
+    <li>每张图的标题是否在说结论，而不是在描述图的类型？</li>
+    <li>数据口径、缺失值、归类方式是否交代清楚？换口径后结论变没变？</li>
+    <li>有没有把"显著"写成"重要"、把"关联"写成"导致"、把"没检出"写成"没有"？</li>
+    <li>面向目标受众，术语是否需要翻译？翻译后严谨性还在吗？</li>
+    <li>别人按你写的口径和方法，能不能复现出同样的数字？</li>
+  </ol>
+
+  <h2>可核查来源</h2>
+  <table>
+    <thead><tr><th style="width:34%">来源</th><th style="width:38%">URL</th><th>本资料用到它的地方</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>American Statistical Association · Statement on Statistical Significance and p-Values</td>
+        <td><a href="https://www.amstat.org/ASA/files/pdfs/P-ValueStatement.pdf">amstat.org/ASA/files/pdfs/P-ValueStatement.pdf</a></td>
+        <td>反对"只看 p 是否过 0.05"；p 值不衡量效应大小、不衡量假设为真的概率</td>
+      </tr>
+      <tr>
+        <td>NIST · 7.1.3 What is meant by a statistical test?</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/prc/section1/prc13.htm">itl.nist.gov/.../prc13.htm</a></td>
+        <td>假设检验与显著性水平的正确表述</td>
+      </tr>
+      <tr>
+        <td>NIST · 7.2.4 Interpretation of a Test</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc24.htm">itl.nist.gov/.../prc24.htm</a></td>
+        <td>如何解释检验结论；结论要落在证据强度上</td>
+      </tr>
+      <tr>
+        <td>NIST · 1.1.4 What are the EDA Goals?</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/eda/section1/eda14.htm">itl.nist.gov/.../eda14.htm</a></td>
+        <td>探索性分析的目标：先看图形与结构，再谈显著性</td>
+      </tr>
+      <tr>
+        <td>NIST · 1.3.3 Graphical Techniques</td>
+        <td><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda33.htm">itl.nist.gov/.../eda33.htm</a></td>
+        <td>图表的沟通作用与常见图形的选择依据</td>
+      </tr>
+      <tr>
+        <td>matplotlib · Axes introduction</td>
+        <td><a href="https://matplotlib.org/stable/users/explain/axes/axes_intro.html">matplotlib.org/stable/users/explain/axes/axes_intro.html</a></td>
+        <td>图 3 的绘制：坐标轴、图例与标注</td>
+      </tr>
+      <tr>
+        <td>国家统计局 · 数据解读 / 最新发布</td>
+        <td><a href="https://www.stats.gov.cn/sj/sjjd/">stats.gov.cn/sj/sjjd/</a> · <a href="https://www.stats.gov.cn/sj/zxfb/">stats.gov.cn/sj/zxfb/</a></td>
+        <td>官方统计结果发布的中文范例：先给结论、再分解构成、交代口径</td>
+      </tr>
+      <tr>
+        <td>pandas · 10 Minutes to pandas</td>
+        <td><a href="https://pandas.pydata.org/docs/user_guide/10min.html">pandas.pydata.org/docs/user_guide/10min.html</a></td>
+        <td>读取检验结果表并计算口径差异</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tip">
+    <strong>本资料中所有数字均在本地实跑验证过：</strong>pandas 2.2.3 读取 <code>output/父母职业_检验结果.csv</code>，得到 8 类 n=52 / χ²=56.403 / df=35 / 渐近 p=0.0124 / 置换 p=0.0182 / V=0.466，3 类 n=51 / χ²=18.048 / df=4 / 渐近 p=0.0012 / 置换 p=0.0004 / V=0.421；p 值相差 10.3 倍而效应量只差 0.045。行百分比 75.0% / 20.0% 取自 <code>output/父母职业_母亲分布_行百分比.csv</code>。图 3 由 matplotlib 3.11.2 实跑生成 SVG 后内嵌。8 条来源链接均逐条 curl 验证返回 200（访问日期 2026-12-08）。
+  </div>
+
+  <p class="foot">
+    《统计与数据分析》延伸概念 · 与 <a href="./statistical-analysis.html">statistical-analysis.html</a>（怎么算）、<a href="./data-visualization.html">data-visualization.html</a>（怎么画）、<a href="./data-cleaning.html">data-cleaning.html</a>（怎么清洗）串成完整闭环 ·
+    对应 <code>scripts/07_父母职业关联分析.py</code> 的真实输出 ·
+    学习资料由 AI 起草，<strong>请务必人工核查后再作为笔记定稿</strong>（核对事实、改写解释、补充自己的理解），核查记录建议写进 README。
+  </p>
+
+</div>
+</body>
+</html>
