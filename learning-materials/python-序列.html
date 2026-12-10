@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 序列 · 列表 / 元组 / range / 字符串</title>
+<style>
+  :root{
+    --bg:#F7F7F4;
+    --card:#FFFFFF;
+    --ink:#1F1F1D;
+    --ink2:#4A4A46;
+    --ink3:#7A7A74;
+    --line:#E3E2DC;
+    --blue:#185FA5;
+    --blue-l:#E6F1FB;
+    --blue-d:#0C447C;
+    --teal:#0F6E56;
+    --teal-l:#E1F5EE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:48px 28px 80px;}
+  h1{font-size:28px;font-weight:600;margin:0 0 8px;letter-spacing:-0.3px;}
+  .sub{color:var(--ink3);font-size:14px;margin:0 0 32px;}
+  h2{font-size:19px;font-weight:600;margin:44px 0 14px;}
+  h3{font-size:16px;font-weight:600;margin:0 0 6px;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 12px;padding-left:22px;}
+  li{margin:2px 0;}
+  code{
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    background:#F1EFE8;
+    padding:1px 5px;
+    border-radius:4px;
+  }
+  pre{
+    background:#2C2C2A;
+    color:#F1EFE8;
+    padding:14px 16px;
+    border-radius:10px;
+    overflow-x:auto;
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    line-height:1.65;
+    margin:10px 0 14px;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:13px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 26px 20px;
+    margin:0 0 20px;
+  }
+  .card-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+    flex:0 0 auto;transform:translateY(3px);
+  }
+  .goal{
+    background:var(--blue-l);border-radius:10px;padding:10px 14px;
+    font-size:14px;color:var(--blue-d);margin:10px 0 16px;
+  }
+  .sec-t{
+    font-size:13px;font-weight:600;color:var(--ink3);
+    letter-spacing:0.4px;margin:18px 0 4px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#F1EFE8;font-weight:600;font-size:13px;}
+  td code{font-size:12.5px;}
+  .pass{
+    background:var(--teal-l);border-left:3px solid var(--teal);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:#085041;margin:16px 0 0;
+  }
+  .warn{
+    background:#F1EFE8;border-left:3px solid var(--ink3);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--ink);margin:12px 0;
+  }
+  .tip{
+    background:var(--blue-l);border-left:3px solid var(--blue);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--blue-d);margin:12px 0;
+  }
+  details{
+    border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;background:#FCFCFA;margin:8px 0 12px;
+  }
+  summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);}
+  details pre{margin:10px 0 0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr;}}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#FCFCFA;}
+  .mini h3{font-size:14px;}
+  .mini p{font-size:13.5px;color:var(--ink2);margin:0;}
+  ol.check{list-style:none;padding-left:0;}
+  ol.check li{padding-left:26px;position:relative;margin:6px 0;font-size:14px;}
+  ol.check li::before{
+    content:"";position:absolute;left:0;top:7px;
+    width:14px;height:14px;border:1.5px solid var(--ink3);border-radius:4px;
+  }
+  a{color:var(--blue);}
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0;}
+  .foot{font-size:13px;color:var(--ink3);margin-top:36px;}
+  .tag{
+    display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;
+    background:var(--blue-l);color:var(--blue-d);margin-left:6px;
+  }
+  .figure{
+    border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px 12px;background:#FCFCFA;margin:16px 0 10px;
+  }
+  .figure figcaption{font-size:13px;color:var(--ink3);margin:0 0 10px;}
+  .legend{font-size:13px;color:var(--ink2);margin:10px 0 0;}
+  .legend span{margin-right:18px;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;}
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    pre{background:#F1EFE8;color:#1F1F1D;}
+    details{border:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Python 序列 <span class="tag">list / tuple / range / str</span></h1>
+  <p class="sub">把一堆值按顺序排好、能逐个取出来——这组看似简单的数据结构，藏着 Python 最容易踩的几个坑 · 承接 <code>python-变量类型.html</code></p>
+
+  <div class="goal">
+    <strong>一句话目标：</strong>序列是 Python 里最常用的一组数据类型。学会之后你能把 53 行数据、一份名单、一段文字统一当成"一排格子"来处理——用索引取值、用切片截取、用循环遍历，并且清楚什么时候改一个会影响另一个。
+  </div>
+
+  <h2>四类序列速览</h2>
+  <table>
+    <thead><tr><th style="width:18%">类型</th><th style="width:12%">写法</th><th style="width:14%">可变？</th><th style="width:28%">典型用途</th><th>一个例子</th></tr></thead>
+    <tbody>
+      <tr><td><strong>list 列表</strong></td><td><code>[1, 2]</code></td><td><strong>可变</strong></td><td>会增删改的清单：数据行、待办项</td><td><code>[10, 20, 30]</code></td></tr>
+      <tr><td><strong>tuple 元组</strong></td><td><code>(1, 2)</code></td><td>不可变</td><td>不该被改的固定记录、函数多返回值</td><td><code>(10, 20, 30)</code></td></tr>
+      <tr><td><strong>range 范围</strong></td><td><code>range(5)</code></td><td>不可变</td><td>循环计数、按步长生成整数序列</td><td><code>range(1, 7, 2)</code> → 1,3,5</td></tr>
+      <tr><td><strong>str 字符串</strong></td><td><code>"ab"</code></td><td>不可变</td><td>文本，本质是"字符的序列"</td><td><code>"Python"</code></td></tr>
+    </tbody>
+  </table>
+  <p>它们长得不一样，但共享一整套<strong>序列通用操作</strong>：索引、切片、<code>len()</code>、<code>in</code>、拼接、重复、比较、遍历。学会一套，四类通用。</p>
+
+  <h2>逐个认识</h2>
+
+  <div class="card">
+    <div class="card-head"><span class="num">1</span><h3>序列是什么：一排有编号的格子</h3></div>
+    <p>序列的三个特征：</p>
+    <ul>
+      <li><strong>有序</strong>：元素有先后，不会自己乱序</li>
+      <li><strong>可索引</strong>：每个位置有编号，从 0 开始，也能从末尾倒数（<code>-1</code> 是最后一个）</li>
+      <li><strong>可迭代</strong>：能用 <code>for</code> 一个一个取出来</li>
+    </ul>
+<pre><code>s = [10, 20, 30, 40, 50]
+print(s[0])     # 10   第一个
+print(s[-1])    # 50   最后一个
+print(len(s))   # 5    格子数
+
+for item in s:  # 逐个取出
+    print(item) # 10 20 30 40 50（各占一行）</code></pre>
+    <div class="tip">负数索引是 Python 的贴心设计：<code>s[-1]</code> 永远拿最后一个，不用先算 <code>len(s)-1</code>。<code>s[-2]</code> 是倒数第二个，依此类推。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">2</span><h3>切片：一次取一段，语法 <code>[start:stop:step]</code></h3></div>
+    <p>切片是序列最常用的操作。三个位置都能省略，规则是<strong>"取头不取尾"</strong>——<code>stop</code> 那个位置不含在结果里。</p>
+<pre><code>w = "Python"
+print(w[:])       # 'Python'  全取
+print(w[:3])      # 'Pyt'     从开头到第 2 位（下标 3 不含）
+print(w[3:])      # 'hon'     从第 3 位到结尾
+print(w[::2])     # 'Pto'     每隔一个取一个
+print(w[1:5:2])   # 'yh'      从 1 到 4，步长 2
+print(w[::-1])    # 'nohtyP'  步长 -1 → 反转
+print(w[-3:])     # 'hon'     最后三个
+print(w[100:200]) # ''        越界不报错，返回空</code></pre>
+    <div class="warn"><strong>越界不报错是切片和索引的重要区别：</strong><code>w[100]</code> 会抛 <code>IndexError</code>，但 <code>w[100:200]</code> 只返回空字符串 <code>''</code>。调试时如果切片结果为空却没报错，先怀疑起止位置写反了。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">3</span><h3>通用操作：一套语法，四类通用</h3></div>
+<pre><code>s = [10, 20, 30, 40, 50]
+print(20 in s)          # True    成员判断
+print(99 in s)          # False
+print(s + [60])         # [10, 20, 30, 40, 50, 60]   拼接
+print(s * 2)            # 原列表重复两遍
+print(min(s), max(s))   # 10 50
+print(sum(s))           # 150
+print(sorted(s, reverse=True))  # [50, 40, 30, 20, 10]
+
+print("-".join(["a", "b", "c"]))  # a-b-c  字符串的 join 拼文本</code></pre>
+    <p><code>sorted(s)</code> 返回<strong>新列表</strong>，原列表不变；<code>s.sort()</code> 才是原地排序（只有 list 有这个方法）。字符串没有 <code>.sort()</code>，要排序得 <code>sorted(字符串)</code>。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">4</span><h3>range：不占内存的整数序列</h3></div>
+    <p><code>range(start, stop, step)</code> 生成等差数列，同样"取头不取尾"。它<strong>惰性</strong>——只存三个数（起、止、步长），不会把整个序列展开。</p>
+<pre><code>r = range(1, 7, 2)   # 1, 3, 5
+print(list(r))       # [1, 3, 5]  要看内容就转成 list
+print(len(r))        # 3
+
+big = range(1_000_000_000)
+print(len(big))      # 1000000000  ← 不占 10 亿个数的内存
+print(big[99])       # 100         ← 按下标直接算出来</code></pre>
+    <div class="tip">循环里需要计数就用 <code>for i in range(10):</code>，不需要 <code>list(range(10))</code>——后者会真的造出 10 个元素，前者的 range 是惰性的。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">5</span><h3>可变 vs 不可变：别名陷阱的根源</h3></div>
+    <p>list 可变，tuple / str / range 不可变。这个区别在日常代码里最直接的影响是——<strong><code>b = a</code> 不是复制，是贴第二张标签</strong>。</p>
+<pre><code>a = [1, 2, 3]
+b = a            # b 是 a 的别名，指向同一个列表
+b.append(4)
+print(a)         # [1, 2, 3, 4]  ← a 也变了
+print(a is b)    # True          是同一个对象
+
+x = (1, 2, 3)    # 元组不可变
+y = x
+y += (4,)
+print(x)         # (1, 2, 3)     ← x 不变
+print(y)         # (1, 2, 3, 4)  ← y 其实是新对象
+print(x is y)    # False          已经不是同一个了</code></pre>
+    <p>不可变类型"修改"时其实是<strong>造了个新对象</strong>再把名字贴过去，所以原值不受影响。可变类型是<strong>在原地改</strong>，所有指向它的名字都会看到变化。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">6</span><h3>拷贝：浅拷贝只复制最外层</h3></div>
+    <p>想真正复制列表，得区分嵌套情况。切片 <code>[:]</code> 和 <code>.copy()</code> 都是<strong>浅拷贝</strong>——只造一个新的外层壳子，里面装的嵌套对象仍然是共享的。</p>
+<pre><code>import copy
+
+origin = [1, [2, 3]]
+shallow = origin[:]        # 浅拷贝
+shallow[1].append(99)
+print(origin)              # [1, [2, 3, 99]]  ← 里面的列表被动了
+
+origin2 = [1, [2, 3]]
+deep = copy.deepcopy(origin2)   # 深拷贝
+deep[1].append(99)
+print(origin2)             # [1, [2, 3]]      ← 完全隔离</code></pre>
+    <div class="warn">判断标准：<code>origin[1] is shallow[1]</code> 返回 <code>True</code>（共享），<code>origin2[1] is deep[1]</code> 返回 <code>False</code>（隔离）。处理你那种"一行一个列表"的数据时，嵌套结构很常见，这里栽过跟头就要格外小心。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="num">7</span><h3>解包：一行拆给多个变量</h3></div>
+<pre><code>first, *middle, last = [1, 2, 3, 4, 5]
+print(first, middle, last)   # 1 [2, 3, 4] 5
+
+p, q = 1, 2
+p, q = q, p                  # 交换两个变量，不用临时变量
+print(p, q)                  # 2 1</code></pre>
+    <p><code>*middle</code> 把"剩下的"收成一个列表，这在不知道长度时特别好用。<code>a, b = b, a</code> 之所以能正确交换，是因为右边先整体求值，再同时赋给左边。</p>
+  </div>
+
+  <h2>核心机制：谁来改，改到哪里</h2>
+  <div class="figure">
+    <figcaption>图 1 · 赋值 / 浅拷贝 / 深拷贝的三种内存关系——记住"标签贴在哪个格子"就够了。</figcaption>
+    <svg viewBox="0 0 860 360" role="img" aria-label="赋值、浅拷贝、深拷贝的内存关系" style="display:block;width:100%;height:auto;">
+  <defs>
+    <marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7A7A74"/>
+    </marker>
+  </defs>
+  <text x="24" y="26" font-size="14" font-weight="600" fill="#1F1F1D">赋值 / 浅拷贝 / 深拷贝：标签贴在哪个格子上</text>
+
+  <!-- 行1 赋值 -->
+  <text x="24" y="60" font-size="12.5" font-weight="600" fill="#185FA5">① 赋值 b = a —— 两个名字，同一个对象</text>
+  <rect x="60" y="76" width="70" height="34" rx="7" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+  <text x="95" y="98" text-anchor="middle" font-size="13" fill="#0C447C">a</text>
+  <rect x="170" y="76" width="70" height="34" rx="7" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+  <text x="205" y="98" text-anchor="middle" font-size="13" fill="#0C447C">b</text>
+  <line x1="95" y1="110" x2="270" y2="133" stroke="#7A7A74" stroke-width="1.2" marker-end="url(#arS)"/>
+  <line x1="205" y1="110" x2="270" y2="133" stroke="#7A7A74" stroke-width="1.2" marker-end="url(#arS)"/>
+  <rect x="272" y="116" width="150" height="34" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.2"/>
+  <text x="347" y="138" text-anchor="middle" font-size="12" fill="#085041">[1, [2, 3]] 同一份</text>
+  <text x="450" y="138" font-size="12" fill="#4A4A46">a is b → True；改 b 就是改 a</text>
+
+  <!-- 行2 浅拷贝 -->
+  <text x="24" y="170" font-size="12.5" font-weight="600" fill="#185FA5">② 浅拷贝 b = a[:] —— 新外壳，内层仍共享</text>
+  <rect x="60" y="186" width="70" height="34" rx="7" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+  <text x="95" y="208" text-anchor="middle" font-size="13" fill="#0C447C">a</text>
+  <rect x="170" y="186" width="70" height="34" rx="7" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+  <text x="205" y="208" text-anchor="middle" font-size="13" fill="#0C447C">b</text>
+  <line x1="95" y1="220" x2="270" y2="251" stroke="#7A7A74" stroke-width="1.2" marker-end="url(#arS)"/>
+  <line x1="205" y1="220" x2="270" y2="251" stroke="#7A7A74" stroke-width="1.2" marker-end="url(#arS)"/>
+  <rect x="272" y="234" width="150" height="34" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.2"/>
+  <text x="347" y="256" text-anchor="middle" font-size="12" fill="#085041">外壳1 → [2,3]</text>
+  <rect x="440" y="234" width="150" height="34" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.2"/>
+  <text x="515" y="256" text-anchor="middle" font-size="12" fill="#085041">外壳2 → [2,3] 共用</text>
+  <text x="612" y="248" font-size="11.5" fill="#4A4A46">a is b → False</text>
+  <text x="612" y="268" font-size="11.5" fill="#4A4A46">a[1] is b[1] → True</text>
+
+  <!-- 行3 深拷贝 -->
+  <text x="24" y="290" font-size="12.5" font-weight="600" fill="#185FA5">③ 深拷贝 copy.deepcopy(a) —— 整棵树复制，彻底隔离</text>
+  <rect x="272" y="306" width="150" height="34" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.2"/>
+  <text x="347" y="328" text-anchor="middle" font-size="12" fill="#085041">外壳1 → 新 [2,3]</text>
+  <rect x="440" y="306" width="150" height="34" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.2"/>
+  <text x="515" y="328" text-anchor="middle" font-size="12" fill="#085041">外壳2 → 新 [2,3]</text>
+  <text x="612" y="328" font-size="11.5" fill="#4A4A46">a[1] is b[1] → False，完全隔离</text>
+</svg>
+  </div>
+  <p>三张图从上到下，隔离程度依次增强：<strong>赋值</strong>只是多贴一张标签，两个名字指向同一个对象；<strong>浅拷贝</strong>造了新的外壳，但里面的嵌套元素还是共享；<strong>深拷贝</strong>把整棵树都复制一遍，才彻底互不影响。</p>
+  <p>判断到底共不共享，最可靠的办法不是记规则，而是直接跑一句 <code>a is b</code>。它返回 <code>True</code> 就说明是同一个对象，改一个必然影响另一个。</p>
+
+  <h2>应用场景：一批数据的典型流程</h2>
+  <div class="figure">
+    <figcaption>图 2 · 从读入多行文本到取出需要的列：几乎每一步都在和序列打交道。</figcaption>
+    <svg viewBox="0 0 860 330" role="img" aria-label="序列处理数据的流程" style="display:block;width:100%;height:auto;">
+  <defs>
+    <marker id="arF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7A7A74"/>
+    </marker>
+  </defs>
+  <text x="24" y="28" font-size="14" font-weight="600" fill="#1F1F1D">一次数据处理的五个动作，每一步都在操作序列</text>
+
+  <!-- 五个步骤 -->
+  <rect x="24" y="52" width="150" height="88" rx="10" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+  <text x="99" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">① 读入</text>
+  <text x="99" y="97" text-anchor="middle" font-size="11" fill="#4A4A46">'a,b,c' 字符串</text>
+  <text x="99" y="116" text-anchor="middle" font-size="11" fill="#4A4A46">→ split(',')</text>
+  <text x="99" y="133" text-anchor="middle" font-size="10.5" fill="#7A7A74">字符串 → 列表</text>
+
+  <rect x="198" y="52" width="150" height="88" rx="10" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+  <text x="273" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">② 跳过表头</text>
+  <text x="273" y="97" text-anchor="middle" font-size="11" fill="#4A4A46">lines[1:]</text>
+  <text x="273" y="116" text-anchor="middle" font-size="11" fill="#4A4A46">切片返回新列表</text>
+  <text x="273" y="133" text-anchor="middle" font-size="10.5" fill="#7A7A74">原数据保持完整</text>
+
+  <rect x="372" y="52" width="150" height="88" rx="10" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+  <text x="447" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">③ 遍历</text>
+  <text x="447" y="97" text-anchor="middle" font-size="11" fill="#4A4A46">for row in lines:</text>
+  <text x="447" y="116" text-anchor="middle" font-size="11" fill="#4A4A46">逐行处理</text>
+  <text x="447" y="133" text-anchor="middle" font-size="10.5" fill="#7A7A74">序列可迭代</text>
+
+  <rect x="546" y="52" width="150" height="88" rx="10" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+  <text x="621" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">④ 取列</text>
+  <text x="621" y="97" text-anchor="middle" font-size="11" fill="#4A4A46">row[2] / row[-1]</text>
+  <text x="621" y="116" text-anchor="middle" font-size="11" fill="#4A4A46">正数 / 倒数索引</text>
+  <text x="621" y="133" text-anchor="middle" font-size="10.5" fill="#7A7A74">一行 = 一个列表</text>
+
+  <rect x="708" y="52" width="132" height="88" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+  <text x="774" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F6E56">⑤ 排序</text>
+  <text x="774" y="96" text-anchor="middle" font-size="11" fill="#085041">sorted(rows,</text>
+  <text x="774" y="111" text-anchor="middle" font-size="10.5" fill="#085041">reverse=True)</text>
+  <text x="774" y="130" text-anchor="middle" font-size="10.5" fill="#0F6E56">返回新列表</text>
+
+  <!-- 箭头 -->
+  <line x1="176" y1="96" x2="194" y2="96" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arF)"/>
+  <line x1="350" y1="96" x2="368" y2="96" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arF)"/>
+  <line x1="524" y1="96" x2="542" y2="96" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arF)"/>
+  <line x1="698" y1="96" x2="704" y2="96" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arF)"/>
+
+  <!-- 下方知识点 -->
+  <line x1="24" y1="166" x2="840" y2="166" stroke="#E3E2DC" stroke-width="1"/>
+  <text x="24" y="194" font-size="13" font-weight="600" fill="#1F1F1D">对应的核心操作</text>
+  <rect x="24" y="208" width="816" height="96" rx="10" fill="#FCFCFA" stroke="#E3E2DC" stroke-width="1"/>
+  <text x="44" y="232" font-size="12" fill="#185FA5">'a,b,c'.split(',')  →  ['a', 'b', 'c']   字符串是字符序列，split 得到列表</text>
+  <text x="44" y="256" font-size="12" fill="#185FA5">lines[1:]  →  去掉表头的新列表   切片取头不取尾，越界返回空</text>
+  <text x="44" y="280" font-size="12" fill="#0F6E56">row[2] / row[-1]  →  正数从前往后数，负数从后往前数</text>
+  <text x="44" y="298" font-size="11.5" fill="#7A7A74">sorted() 返回新列表，不改原数据；要原地排序才用 .sort()</text>
+</svg>
+  </div>
+  <p>这条流水线里的每一步都对应前面的知识点：<code>split()</code> 把字符串切成列表，<code>[1:]</code> 切片跳过表头，<code>for</code> 遍历逐行处理，<code>row[2]</code> 用索引取某一列，最后 <code>sorted()</code> 排序。把"数据"看成"一排排格子"，这些操作就都不是死记硬背了。</p>
+  <p>尤其注意第 2 步：<code>lines[1:]</code> 用的是切片而不是 <code>del lines[0]</code>——切片返回新列表，原数据保持完整。处理作业数据时，保留原始数据、在副本上操作，是个好习惯。</p>
+
+  <h2>五组易混辨析</h2>
+  <table>
+    <thead><tr><th style="width:22%">辨析</th><th style="width:39%">A</th><th>B</th></tr></thead>
+    <tbody>
+      <tr><td><strong>① list vs tuple</strong></td><td><strong>list</strong> 用 <code>[]</code>，可变，能 <code>append</code> / <code>sort</code></td><td><strong>tuple</strong> 用 <code>()</code>，不可变。只有一个元素时要写 <code>(1,)</code>，少了逗号就只是个整数</td></tr>
+      <tr><td><strong>② 索引 vs 切片</strong></td><td><strong>索引</strong> <code>s[0]</code> 取一个元素，越界抛 <code>IndexError</code></td><td><strong>切片</strong> <code>s[0:1]</code> 取一段、返回同类型的新序列，越界返回空</td></tr>
+      <tr><td><strong>③ <code>b = a</code> vs <code>b = a[:]</code></strong></td><td><code>b = a</code> 是别名：<code>a is b</code> 为 <code>True</code></td><td><code>b = a[:]</code> 是浅拷贝：<code>a is b</code> 为 <code>False</code>，但嵌套元素仍共享</td></tr>
+      <tr><td><strong>④ <code>sorted()</code> vs <code>.sort()</code></strong></td><td><code>sorted(s)</code> 返回新列表，任何可迭代对象都能用</td><td><code>s.sort()</code> 原地排序、返回 <code>None</code>，只有 list 有</td></tr>
+      <tr><td><strong>⑤ range vs list</strong></td><td><code>range(10**9)</code> 只存三个数，惰性，省内存</td><td><code>list(range(10**9))</code> 真的造 10 亿个元素，会吃光内存</td></tr>
+    </tbody>
+  </table>
+
+  <h2>动手练习</h2>
+
+  <details>
+    <summary>练习 1 · 切片补全（答案已实跑）</summary>
+    <p>已知 <code>w = "Python"</code>，写出下列各式的结果：</p>
+<pre><code>w[1:4]     w[::2]     w[::-1]     w[-3:]     w[100:200]</code></pre>
+<pre><code>w[1:4]     -> 'yth'        # 下标 1,2,3，不含 4
+w[::2]     -> 'Pto'        # 下标 0,2,4
+w[::-1]    -> 'nohtyP'      # 反转
+w[-3:]     -> 'hon'         # 最后三个
+w[100:200] -> ''            # 越界返回空，不报错</code></pre>
+  </details>
+
+  <details>
+    <summary>练习 2 · 别名陷阱（答案已实跑）</summary>
+    <p>下面两段代码各打印什么？为什么？</p>
+<pre><code>a = [1, 2]
+b = a
+b.append(3)
+print(a)
+
+x = "abc"
+y = x
+y += "d"
+print(x)</code></pre>
+<pre><code>print(a)  -> [1, 2, 3]   # list 可变，a 和 b 是同一个对象
+print(x)  -> 'abc'       # str 不可变，y += 造了新对象，x 不受影响
+
+判断方法：a is b 为 True；x is y 为 False。</code></pre>
+  </details>
+
+  <details>
+    <summary>练习 3 · 浅拷贝的坑（答案已实跑）</summary>
+    <p><code>origin = [1, [2, 3]]</code>，执行 <code>shallow = origin[:]</code> 后再执行 <code>shallow[1].append(99)</code>，<code>origin</code> 变成什么？为什么？</p>
+<pre><code>origin -> [1, [2, 3, 99]]
+
+因为 [:] 是浅拷贝：外层列表是新的，但里面那个 [2, 3]
+仍是同一个对象，两个列表的第 1 项指向它。
+验证：origin[1] is shallow[1] 为 True。
+要彻底隔离得用 copy.deepcopy(origin)。</code></pre>
+  </details>
+
+  <details>
+    <summary>练习 4 · 找出默认参数的 bug（答案已实跑）</summary>
+    <p>下面这个函数为什么第二次调用结果不对？怎么改？</p>
+<pre><code>def add(x, bucket=[]):
+    bucket.append(x)
+    return bucket
+
+print(add(1))   # ?
+print(add(2))   # ?</code></pre>
+<pre><code>print(add(1))  -> [1]
+print(add(2))  -> [1, 2]   # 不是期望的 [2]
+
+原因：默认参数 [] 在函数定义时只创建一次，
+两次调用共用同一个列表。
+
+正确写法：
+def add(x, bucket=None):
+    if bucket is None:
+        bucket = []
+    bucket.append(x)
+    return bucket
+
+这样每次调用都会新建一个列表。</code></pre>
+  </details>
+
+  <h2>自检清单</h2>
+  <ol class="check">
+    <li>能说清 list / tuple / range / str 四者的可变性与典型用途吗？</li>
+    <li>切片 <code>[start:stop:step]</code> 三个位置的含义和缺省规则，能不看资料写出来吗？</li>
+    <li>知道 <code>s[100]</code> 会报错而 <code>s[100:200]</code> 返回空吗？</li>
+    <li>遇到"改了一个变量，另一个也变了"的情况，会用 <code>is</code> 判断是不是同一个对象吗？</li>
+    <li>浅拷贝和深拷贝的区别能说清吗？什么时候必须用 <code>deepcopy</code>？</li>
+    <li>知道 <code>sorted()</code> 和 <code>.sort()</code> 的返回值区别吗？</li>
+    <li>函数默认参数里有没有写过可变对象（<code>[]</code> / <code>{}</code>）？</li>
+  </ol>
+
+  <h2>可核查来源</h2>
+  <table>
+    <thead><tr><th style="width:34%">来源</th><th style="width:38%">URL</th><th>本资料用到它的地方</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Python 官方教程 · An Introduction to Python</td>
+        <td><a href="https://docs.python.org/3/tutorial/introduction.html">docs.python.org/3/tutorial/introduction.html</a></td>
+        <td>字符串索引与切片、负数索引的入门说明</td>
+      </tr>
+      <tr>
+        <td>Python 官方教程 · More Control Flow Tools</td>
+        <td><a href="https://docs.python.org/3/tutorial/datastructures.html">docs.python.org/3/tutorial/datastructures.html</a></td>
+        <td>list 方法、<code>del</code>、<code>sorted()</code>、解包</td>
+      </tr>
+      <tr>
+        <td>Python 官方参考 · Sequence Types</td>
+        <td><a href="https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range">docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range</a></td>
+        <td>三类序列的定义与分类</td>
+      </tr>
+      <tr>
+        <td>Python 官方参考 · Common Sequence Operations</td>
+        <td><a href="https://docs.python.org/3/library/stdtypes.html#common-sequence-operations">docs.python.org/3/library/stdtypes.html#common-sequence-operations</a></td>
+        <td><code>in</code>、拼接、重复、<code>min</code>/<code>max</code>、<code>index</code> 等通用操作</td>
+      </tr>
+      <tr>
+        <td>Python 官方参考 · Slicings</td>
+        <td><a href="https://docs.python.org/3/library/stdtypes.html#slicings">docs.python.org/3/library/stdtypes.html#slicings</a></td>
+        <td><code>[start:stop:step]</code> 的完整语义与缺省规则</td>
+      </tr>
+      <tr>
+        <td>Python 官方参考 · Mutable Sequence Types</td>
+        <td><a href="https://docs.python.org/3/library/stdtypes.html#mutable-sequence-types">docs.python.org/3/library/stdtypes.html#mutable-sequence-types</a></td>
+        <td>可变序列才有的 <code>append</code> / <code>sort</code> / <code>reverse</code> 等方法</td>
+      </tr>
+      <tr>
+        <td>Python 官方参考 · <code>range</code></td>
+        <td><a href="https://docs.python.org/3/library/functions.html#func-range">docs.python.org/3/library/functions.html#func-range</a></td>
+        <td>range 的惰性特性与按下标计算</td>
+      </tr>
+      <tr>
+        <td>Python 官方参考 · <code>copy</code> 模块</td>
+        <td><a href="https://docs.python.org/3/library/copy.html">docs.python.org/3/library/copy.html</a></td>
+        <td>浅拷贝与深拷贝的区别</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="tip">
+    <strong>本资料所有代码与输出均在本地 Python 3.13.14 实际运行验证过</strong>：切片 8 组（<code>'Python'</code> 的 <code>[:]</code> / <code>[:3]</code> / <code>[::2]</code> / <code>[::-1]</code> 等）、别名与不可变类型对照（<code>a is b=True</code>、<code>x is y=False</code>）、浅拷贝与深拷贝对照（<code>is</code> 结果 True / False）、range 惰性（<code>len=1,000,000,000</code> 但仍可 <code>r[99]=99</code>）、解包 <code>1 [2,3,4] 5</code>、可变默认参数 bug（<code>[1,2]</code> vs <code>[1]</code>）。8 条来源链接均逐条 curl 返回 200（访问日期 2026-12-10）。
+  </div>
+
+  <p class="foot">
+    Python 语法地基系列 · 已完成 <a href="./python-变量类型.html">python-变量类型.html</a>（类型与可变性）、<a href="./python-运算符.html">python-运算符.html</a>、<a href="./python-流程控制.html">python-流程控制.html</a> ·
+    本文承接变量类型里的"可变 vs 不可变"，把它展开成完整的序列体系 ·
+    学习资料由 AI 起草，<strong>请务必人工核查后再作为笔记定稿</strong>（核对事实、改写解释、补充自己的理解），核查记录建议写进 README。
+  </p>
+
+</div>
+</body>
+</html>

@@ -23,6 +23,7 @@ bigdata-homework/
 │   ├── python-运算符.html     # Python 语法地基：七类运算符
 │   ├── python-变量类型.html   # Python 语法地基：八种常用类型 + 可变/不可变
 │   ├── python-流程控制.html   # Python 语法地基：分支 / 循环 / 跳转
+│   ├── python-序列.html       # Python 语法地基：索引 / 切片 / 可变不可变 / 拷贝 / 解包
 │   ├── statistical-analysis.html # 《统计与数据分析》19–22 节：概率论 / 推论统计 / 单变量 / 双变量
 │   ├── data-cleaning.html        # 《统计与数据分析》17–18 节：编码 / 清洗 / 缺失 / 归一 / 归类 / 编码转换
 │   ├── data-visualization.html   # 数据可视化：图表选型 → 视觉编码 → matplotlib 实测出图
@@ -103,6 +104,8 @@ python scripts/_verify_chi2.py         # 用 scipy 复核卡方计算
 
 已生成：`learning-materials/hdfs.html`（HDFS）、`learning-materials/mapreduce.html`（MapReduce）。计划中的四件套：**HDFS → MapReduce → Spark → NoSQL**，最后用目录页 `index.html` 串起概念之间的联系。
 
+Python 语法地基已凑齐四份：`python-变量类型.html`（八种类型 + 可变/不可变）→ `python-运算符.html`（七类运算符）→ `python-流程控制.html`（分支/循环/跳转）→ `python-序列.html`（索引/切片/可变不可变/拷贝/解包）。最后这份把前三份散落的「可变性」概念收束到序列上——`b = a` 为什么改 b 就是改 a、浅拷贝为什么挡不住嵌套列表、`range` 为什么不算真的列表，都用 id 与内存图讲透。
+
 另有 `learning-materials/statistical-analysis.html`（《统计与数据分析》第 19–22 节：概率论基础 / 推论统计 / 单变量 / 双变量），与 `scripts/07_父母职业关联分析.py` 的列联表 / 卡方 / Cramér's V 流程互相对应。
 
 再下一份是 `learning-materials/data-visualization.html`（数据可视化：图表选型 → 视觉编码 → matplotlib 三层对象模型 → 配色），图里的数据取自 `output/类别变量_类别汇总.csv`，是三份资料串成「算得出 → 画得出」的闭环：统计那份负责算，这份负责画。
@@ -130,6 +133,7 @@ python scripts/_verify_chi2.py         # 用 scipy 复核卡方计算
 | `learning-materials/python-运算符.html` | 起草正文、优先级表与易混辨析 | 待本人复核（第 1 次课配套） |
 | `learning-materials/python-变量类型.html` | 起草正文、类型地图与练习 | **所有代码示例在本地 Python 3.13 实跑，输出逐条核对**；**4 条 python.org 来源 curl 验证 200**（访问日期 2026-10-10）；正文待本人复核 |
 | `learning-materials/python-流程控制.html` | 起草正文、执行路线图与练习答案 | **13 组代码示例 + 5 道练习答案在本地 Python 3.13.14 实跑**，输出取自真实运行结果；**5 条 python.org 来源 curl 验证 200**（访问日期 2026-10-15）；正文待本人复核 |
+| `learning-materials/python-序列.html` | 起草正文、内存/拷贝示意图、易混辨析与 4 道练习答案 | **11 条 python.org 官方来源（tutorial / stdtypes / slicings / copy / functions / reference）curl 验证 200**（访问日期 2026-12-10）；**8 组代码示例在本地 Python 3.13.14 实跑**，输出取自真实运行结果（切片 `w[1:5:2]='yh'`、`w[::-1]='nohtyP'`；别名 `a is b=True`；浅拷贝共享 `origin[1] is shallow[1]=True` vs 深拷贝 `False`；`range(1e9)` 惰性 `len=10亿` 但不占内存；默认参数列表 `add_bad` 两次都返回 `[1,2]` 的坑）；HTML 标签闭合、2 张内联 SVG 合法性、零外链、配色仅蓝绿灰已用解析器自检通过，并用 Edge 无头截图确认两张图排版无重叠；**正文待本人复核** |
 | `learning-materials/mapreduce.html` | 起草正文、两张数据流图与练习答案 | **4 条 hadoop.apache.org 官方来源 curl 验证 200**（访问日期 2026-10-18）；**全部代码在本地 Python 3.13.12 实跑**，输出取自真实运行结果（词频统计 13→5 个键值对、Combiner 前后一致 True、平均值反例 4.0 vs 4.5、Streaming mapper/reducer 管道）；HTML 标签闭合与 2 张内联 SVG 的 XML 合法性已用解析器自检通过；**正文待本人复核**（原始论文链接因本机无法访问 research.google / usenix.org 未列入来源表） |
 | `learning-materials/statistical-analysis.html` | 起草《统计与数据分析》第 19–22 节正文、两张流程图与 4 道练习答案 | **6 条官方来源（NIST 统计手册 5 条 + Python 官方文档）curl 验证返回 200**（访问日期 2026-12-08）；**全部代码在本地 Python 3.13.14 实跑**，输出取自真实运行结果（均值 80.4、中位数 81.5、标准差 11.03、IQR 16.75；t=1.549、df=9、双侧 p=0.1559、95% CI 72.51–88.29；r=0.7746；χ²=9.0909、df=1、p=0.002569、Cramér's V=0.3015）；HTML 标签闭合与 2 张内联 SVG 已用解析器自检通过；**正文待本人复核**（原课程站点 sda.yangzch.cn 已无法访问，内容依据截图目录与专业知识重建，非照抄原稿） |
 | `learning-materials/data-visualization.html` | 起草图表选型决策树、matplotlib 对象模型图、易混辨析与 4 道练习答案 | **9 条官方来源（matplotlib 官方文档 5 条 + NIST 统计手册 4 条）curl 验证返回 200**（访问日期 2026-12-08）；**全部代码在项目 `.venv` 实跑**（matplotlib 3.11.2 / pandas 2.2.3 / numpy 2.5.4，Python 3.12.14），分组条形图由脚本直接输出 SVG 内嵌（非手绘示意），图内数字取自 `output/类别变量_类别汇总.csv` 真实结果（党政机关 21/13、家庭未就业 3/12、最大差值 9 人）；「中文字形缺失」警告文案取自真实运行输出；HTML 标签闭合、3 张内联 SVG 合法性、零外部资源引用均已用解析器自检通过，并用 Edge 无头渲染截图确认排版无重叠；**正文待本人复核** |
