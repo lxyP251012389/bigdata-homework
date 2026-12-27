@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>概念学习资料 · 目录与概念网络</title>
+<style>
+  :root{
+    --bg:#F7F7F4;
+    --card:#FFFFFF;
+    --ink:#1F1F1D;
+    --ink2:#4A4A46;
+    --ink3:#7A7A74;
+    --line:#E3E2DC;
+    --blue:#185FA5;
+    --blue-l:#E6F1FB;
+    --blue-d:#0C447C;
+    --teal:#0F6E56;
+    --teal-l:#E1F5EE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:48px 28px 80px;}
+  h1{font-size:28px;font-weight:600;margin:0 0 8px;letter-spacing:-0.3px;}
+  .sub{color:var(--ink3);font-size:14px;margin:0 0 32px;}
+  h2{font-size:19px;font-weight:600;margin:44px 0 14px;}
+  h3{font-size:16px;font-weight:600;margin:0 0 6px;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 12px;padding-left:22px;}
+  li{margin:2px 0;}
+  code{
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    background:#F1EFE8;
+    padding:1px 5px;
+    border-radius:4px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 26px 20px;
+    margin:0 0 20px;
+  }
+  .card-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+    flex:0 0 auto;transform:translateY(3px);
+  }
+  .sec-t{
+    font-size:13px;font-weight:600;color:var(--ink3);
+    letter-spacing:0.4px;margin:18px 0 4px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#F1EFE8;font-weight:600;font-size:13px;}
+  .pass{
+    background:var(--teal-l);border-left:3px solid var(--teal);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:#085041;margin:16px 0 0;
+  }
+  .warn{
+    background:#F1EFE8;border-left:3px solid var(--ink3);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--ink);margin:12px 0;
+  }
+  .tip{
+    background:var(--blue-l);border-left:3px solid var(--blue);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--blue-d);margin:12px 0;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr;}}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#FCFCFA;}
+  .mini h3{font-size:14px;}
+  .mini p{font-size:13.5px;color:var(--ink2);margin:0;}
+  ol.check{list-style:none;padding-left:0;}
+  ol.check li{padding-left:26px;position:relative;margin:6px 0;font-size:14px;}
+  ol.check li::before{
+    content:"";position:absolute;left:0;top:7px;
+    width:14px;height:14px;border:1.5px solid var(--ink3);border-radius:4px;
+  }
+  a{color:var(--blue);}
+  a.item{
+    display:inline-block;font-weight:600;font-size:14.5px;
+    text-decoration:none;border-bottom:1px solid var(--blue-l);
+  }
+  a.item:hover{border-bottom-color:var(--blue);}
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0;}
+  .foot{font-size:13px;color:var(--ink3);margin-top:36px;}
+  .tag{
+    display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;
+    background:var(--blue-l);color:var(--blue-d);margin-left:6px;
+  }
+  .figure{
+    border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px 12px;background:#FCFCFA;margin:16px 0 10px;
+  }
+  .figure figcaption{font-size:13px;color:var(--ink3);margin:0 0 10px;}
+  .legend{font-size:13px;color:var(--ink2);margin:10px 0 0;}
+  .legend span{margin-right:18px;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;}
+  .row{border-bottom:1px solid var(--line);padding:12px 0;}
+  .row:last-child{border-bottom:none;}
+  .row .desc{font-size:13.5px;color:var(--ink2);margin:4px 0 0;}
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    .figure{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>概念学习资料 · 目录与概念网络</h1>
+  <p class="sub">《大数据与人工智能》课程 · 共 12 份自包含 HTML 资料 · 三条主线 · 本页是入口</p>
+
+  <div class="tip">
+    <strong>怎么用这一页：</strong>先看下方的<strong>概念网络图</strong>认清三条主线各自解决什么问题，再按「按主题浏览」点进具体资料，最后用「概念之间的关系」把散点的知识连起来。每份资料都是<strong>单文件、离线可看</strong>的精简结构（速览表 → 编号卡片 → 机制图 → 场景图 → 易混辨析 → 折叠练习 → 自检清单 → 可核查来源），文末附有逐条 curl 验证过的官方来源。
+  </div>
+
+  <h2>概念网络：三条主线怎么搭起来</h2>
+
+  <figure class="figure">
+    <figcaption>三条主线与先后 / 支撑关系（箭头表示「先学它」或「它给另一条线打底」）</figcaption>
+    <svg viewBox="0 0 860 450" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Microsoft YaHei',sans-serif">
+      <title>概念学习资料的三条主线</title>
+      <desc>上层是 Python 语法地基四条资料；中层是大数据四件套 HDFS、MapReduce、Spark、NoSQL；下层是统计与数据分析线的数据清理、统计分析、可视化、结果汇报；纵向箭头表示语法地基支撑其余两条线、分析方法与分布式计算引擎互相呼应。</desc>
+      <defs>
+        <marker id="arw" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#7A7A74"/>
+        </marker>
+      </defs>
+
+      <!-- 主线 B：Python 语法地基 -->
+      <rect x="0" y="24" width="860" height="72" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="16" y="52" font-size="12.5" font-weight="600" fill="#0C447C">Python 语法地基</text>
+      <text x="16" y="72" font-size="11" fill="#185FA5">第 1–2 次课 · 4 份</text>
+      <g>
+        <rect x="180" y="36" width="150" height="48" rx="7" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="255" y="66" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">变量类型</text>
+      </g>
+      <g>
+        <rect x="350" y="36" width="150" height="48" rx="7" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="425" y="66" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">运算符</text>
+      </g>
+      <g>
+        <rect x="520" y="36" width="150" height="48" rx="7" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="595" y="66" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">流程控制</text>
+      </g>
+      <g>
+        <rect x="690" y="36" width="150" height="48" rx="7" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="765" y="66" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">序列</text>
+      </g>
+      <line x1="332" y1="60" x2="346" y2="60" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <line x1="502" y1="60" x2="516" y2="60" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <line x1="672" y1="60" x2="686" y2="60" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+
+      <!-- 纵向箭头 1 -->
+      <line x1="430" y1="98" x2="430" y2="136" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <text x="446" y="122" font-size="11" fill="#4A4A46">写脚本 / 读作业代码的地基</text>
+
+      <!-- 主线 A：大数据四件套 -->
+      <rect x="0" y="140" width="860" height="84" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="16" y="168" font-size="12.5" font-weight="600" fill="#085041">大数据四件套</text>
+      <text x="16" y="188" font-size="11" fill="#0F6E56">分布式系统 · 4 份</text>
+      <g>
+        <rect x="180" y="152" width="150" height="50" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+        <text x="255" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">HDFS</text>
+        <text x="255" y="192" text-anchor="middle" font-size="10.5" fill="#0F6E56">存得下</text>
+      </g>
+      <g>
+        <rect x="350" y="152" width="150" height="50" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+        <text x="425" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">MapReduce</text>
+        <text x="425" y="192" text-anchor="middle" font-size="10.5" fill="#0F6E56">一次扫描批处理</text>
+      </g>
+      <g>
+        <rect x="520" y="152" width="150" height="50" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+        <text x="595" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">Spark</text>
+        <text x="595" y="192" text-anchor="middle" font-size="10.5" fill="#0F6E56">内存复用迭代</text>
+      </g>
+      <g>
+        <rect x="690" y="152" width="150" height="50" rx="7" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+        <text x="765" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">NoSQL</text>
+        <text x="765" y="192" text-anchor="middle" font-size="10.5" fill="#0F6E56">在线 serving</text>
+      </g>
+      <line x1="332" y1="177" x2="346" y2="177" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <line x1="502" y1="177" x2="516" y2="177" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <line x1="672" y1="177" x2="686" y2="177" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <text x="180" y="217" font-size="11" fill="#0F6E56">存储层 → 一次扫描计算 → 迭代与交互分析 → 按 key 低延迟读写</text>
+
+      <!-- 纵向箭头 2 -->
+      <line x1="430" y1="226" x2="430" y2="264" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <text x="446" y="250" font-size="11" fill="#4A4A46">分析方法 ↔ 计算引擎互相呼应</text>
+
+      <!-- 主线 C：统计与数据分析 -->
+      <rect x="0" y="268" width="860" height="84" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="16" y="296" font-size="12.5" font-weight="600" fill="#0C447C">统计与数据分析</text>
+      <text x="16" y="316" font-size="11" fill="#185FA5">闭环 · 4 份</text>
+      <g>
+        <rect x="180" y="280" width="150" height="50" rx="7" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="255" y="302" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">数据清理</text>
+        <text x="255" y="320" text-anchor="middle" font-size="10.5" fill="#185FA5">从没法用到能用</text>
+      </g>
+      <g>
+        <rect x="350" y="280" width="150" height="50" rx="7" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="425" y="302" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">统计分析</text>
+        <text x="425" y="320" text-anchor="middle" font-size="10.5" fill="#185FA5">从概率到结论</text>
+      </g>
+      <g>
+        <rect x="520" y="280" width="150" height="50" rx="7" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="595" y="302" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">数据可视化</text>
+        <text x="595" y="320" text-anchor="middle" font-size="10.5" fill="#185FA5">从选图到画图</text>
+      </g>
+      <g>
+        <rect x="690" y="280" width="150" height="50" rx="7" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="765" y="302" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">结果汇报</text>
+        <text x="765" y="320" text-anchor="middle" font-size="10.5" fill="#185FA5">从数字到决策</text>
+      </g>
+      <line x1="332" y1="305" x2="346" y2="305" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <line x1="502" y1="305" x2="516" y2="305" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <line x1="672" y1="305" x2="686" y2="305" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw)"/>
+      <text x="180" y="345" font-size="11" fill="#185FA5">清理 → 计算 → 可视化 → 汇报，同一份数据的完整闭环</text>
+
+      <!-- 底部 -->
+      <rect x="0" y="378" width="860" height="58" rx="10" fill="#F1EFE8" stroke="#E3E2DC" stroke-width="0.5"/>
+      <text x="18" y="403" font-size="12.5" font-weight="600" fill="#1F1F1D">贯穿全库的一句话：存得下 → 算得出 → 画得出 → 讲得出</text>
+      <text x="18" y="423" font-size="11.5" fill="#4A4A46">蓝色 = 语法 / 分析主线；绿色 = 分布式系统主线；箭头表示先后或支撑关系，具体解释见下方「概念之间的关系」</text>
+    </svg>
+    <p class="legend">
+      <span><i class="sw" style="background:#E6F1FB;border:1px solid #185FA5"></i>蓝色 = Python 语法 / 统计分析主线</span>
+      <span><i class="sw" style="background:#E1F5EE;border:1px solid #0F6E56"></i>绿色 = 大数据四件套</span>
+    </p>
+  </figure>
+
+  <p><strong>图怎么看：</strong>三条横带各是一条主线，带内从左到右是<strong>建议的推进顺序</strong>。最上层 <strong>Python 语法地基</strong>是工具——不会写脚本，后面两条线都只能看不能练，所以有两条纵向箭头往下指。中间绿色带是<strong>四件套</strong>：HDFS 管存、MapReduce 管一次扫描、Spark 管内存复用迭代、NoSQL 管在线按 key 读写，四者<strong>不是互相替代的四代产品，而是一条数据链路上的不同角色</strong>。最下层蓝色带是<strong>统计线闭环</strong>：清理 → 计算 → 可视化 → 汇报。中间那条纵向箭头表示分析方法与计算引擎互相呼应（统计线讲"怎么算"，Spark 讲"在集群上算")。</p>
+
+  <h2>按主题浏览</h2>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="num">1</span>
+      <h3>大数据四件套 <span class="tag">分布式系统</span></h3>
+    </div>
+    <div class="sec-t">存储 → 批处理 → 内存迭代 → 在线服务</div>
+    <div class="row">
+      <a class="item" href="./hdfs.html">hdfs.html · HDFS（分布式文件系统）</a>
+      <p class="desc">四件套的起点。大文件切成块、多副本存放，为「移动计算比移动数据便宜」提供前提。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./mapreduce.html">mapreduce.html · MapReduce</a>
+      <p class="desc">一次扫描就能算完的批处理模型：map → Shuffle → reduce，只认 <code>&lt;key, value&gt;</code>；含 Hadoop Streaming 本地实跑。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./spark.html">spark.html · Spark</a>
+      <p class="desc">解决 MapReduce 不擅长的迭代与交互场景：RDD 血缘、惰性求值、cache / persist、Shuffle 与 Stage 划分、一套引擎多个模块。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./nosql.html">nosql.html · NoSQL</a>
+      <p class="desc">在线 serving 层：四类数据模型、分片与复制、可调一致性与 <code>W + R &gt; RF</code>，含一致性哈希与 quorum 的机制模拟实跑。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="num">2</span>
+      <h3>Python 语法地基 <span class="tag">第 1–2 次课</span></h3>
+    </div>
+    <div class="sec-t">变量类型 → 运算符 → 流程控制 → 序列</div>
+    <div class="row">
+      <a class="item" href="./python-变量类型.html">python-变量类型.html · Python 变量类型</a>
+      <p class="desc">八种常用类型与可变 / 不可变，配类型地图；这是后面所有脚本的地基。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./python-运算符.html">python-运算符.html · Python 运算符</a>
+      <p class="desc">七类运算符与优先级表，含实跑抓到的 <code>0.1+0.2</code> 等易错输出。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./python-流程控制.html">python-流程控制.html · Python 流程控制</a>
+      <p class="desc">分支 / 循环 / 跳转，机制图画的是「箭头往哪拐」，练习题取自学习者自己的 notebook。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./python-序列.html">python-序列.html · Python 序列</a>
+      <p class="desc">索引 / 切片 / 解包 / 拷贝，把前三份散落的「可变性」收束到序列：<code>b = a</code> 别名、浅拷贝挡不住嵌套列表、<code>range</code> 惰性。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="num">3</span>
+      <h3>统计与数据分析线 <span class="tag">闭环</span></h3>
+    </div>
+    <div class="sec-t">清理 → 计算 → 可视化 → 汇报</div>
+    <div class="row">
+      <a class="item" href="./data-cleaning.html">data-cleaning.html · 数据清理与转换</a>
+      <p class="desc">《统计与数据分析》17–18 节。编码识别 → 清洗 → 归一 → 归类 → 编码转换，直接对应 <code>scripts/06_类别变量清洗.py</code> 的「48 种写法 → 8 类」。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./statistical-analysis.html">statistical-analysis.html · 数据分析：从概率到结论</a>
+      <p class="desc">第 19–22 节。概率论基础 / 推论统计 / 单变量 / 双变量，与 <code>scripts/07_父母职业关联分析.py</code> 的列联表 → 卡方 → Cramér's V 流程对应。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./data-visualization.html">data-visualization.html · 数据可视化</a>
+      <p class="desc">图表选型决策树 + 视觉编码 + matplotlib 三层对象模型，图里数据取自 <code>output/类别变量_类别汇总.csv</code>。</p>
+    </div>
+    <div class="row">
+      <a class="item" href="./data-analysis-reporting.html">data-analysis-reporting.html · 数据分析结果汇报</a>
+      <p class="desc">结论先行 / 数字三件套 / 一图一结论 / 口径与局限 / 措辞分寸。核心案例：换 3 类口径后 p 从 0.0124 降到 0.0012，效应量只从 0.466 变到 0.421——<strong>只报 p 值会误导</strong>。</p>
+    </div>
+  </div>
+
+  <h2>概念之间的关系</h2>
+
+  <div class="card">
+    <div class="sec-t">① <a href="./hdfs.html">HDFS</a> ↔ <a href="./mapreduce.html">MapReduce</a>：数据本地性</div>
+    <p>HDFS 把大文件切成块、多副本存好；MapReduce 通常跑在<strong>同一批节点</strong>上，于是框架能把任务调度到<strong>数据已经存在的节点</strong>执行，即"移动计算比移动数据便宜"。分片（InputSplit）默认以 HDFS 块大小为上限——两份资料在这一点上直接接榫。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">② <a href="./mapreduce.html">MapReduce</a> ↔ <a href="./spark.html">Spark</a>：一次扫描 vs 反复迭代</div>
+    <p>MapReduce 每轮迭代都要重新读盘、重新 Shuffle，适合 ETL、日志统计这类<strong>一次扫描就能算完</strong>的批处理；Spark 用 RDD 把中间结果<strong>缓存进内存复用</strong>，并用血缘重算保证容错，补上机器学习训练、图计算、交互式查询。两者不是替代关系，是"用磁盘换简单容错"与"用内存换迭代时间"的取舍。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">③ <a href="./hdfs.html">HDFS</a> / <a href="./spark.html">Spark</a> ↔ <a href="./nosql.html">NoSQL</a>：分析链路 vs 在线服务</div>
+    <p>前三份面向<strong>整批扫描分析</strong>，NoSQL 面向<strong>按 key 低延迟随机读写一条记录</strong>。常见链路是：线上数据写进 NoSQL 支撑请求 → 定期导出到 HDFS 类存储 → 用 Spark / MapReduce 做离线分析 → 结果回写成可查询的宽表或缓存。把 NoSQL 当数仓做 TB 级全表聚合，或用 HDFS 支撑毫秒级单条查询，都是把层用错了。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">④ <a href="./python-变量类型.html">Python 四份</a>：一条语法地基</div>
+    <p><a href="./python-变量类型.html">变量类型</a> → <a href="./python-运算符.html">运算符</a> → <a href="./python-流程控制.html">流程控制</a> → <a href="./python-序列.html">序列</a>，是按四次课推进的顺序；最后一份把前三份反复出现的「可变性」概念收束到序列上讲透。它们不直接讲大数据，但 <code>scripts/</code> 下所有作业都建立在这四份之上。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">⑤ 统计线闭环 ↔ 分布式计算引擎</div>
+    <p><a href="./data-cleaning.html">清理</a> → <a href="./statistical-analysis.html">计算</a> → <a href="./data-visualization.html">可视化</a> → <a href="./data-analysis-reporting.html">汇报</a> 是<strong>同一份数据</strong>的四个环节：统计那份负责"算什么"，<a href="./spark.html">Spark</a> 那份负责"数据大到单机装不下时在哪算"，<a href="./data-visualization.html">可视化</a>负责"算得出还要画得出"，<a href="./data-analysis-reporting.html">汇报</a>负责"画得出还要讲得出"。前两份分别与 <code>scripts/06</code>、<code>scripts/07</code> 一一对应，图与汇报数字都取自 <code>output/</code> 的真实 CSV。</p>
+  </div>
+
+  <h2>建议学习顺序</h2>
+  <ol class="check">
+    <li>先过 <a href="./python-变量类型.html">Python 变量类型</a> → <a href="./python-运算符.html">运算符</a> → <a href="./python-流程控制.html">流程控制</a> → <a href="./python-序列.html">序列</a>，能自己写脚本再往下走</li>
+    <li>再按四件套顺序：<a href="./hdfs.html">HDFS</a> → <a href="./mapreduce.html">MapReduce</a> → <a href="./spark.html">Spark</a> → <a href="./nosql.html">NoSQL</a>，每一步都问"上一步留下了什么没解决的问题"</li>
+    <li>然后走统计线闭环：<a href="./data-cleaning.html">清理</a> → <a href="./statistical-analysis.html">计算</a> → <a href="./data-visualization.html">可视化</a> → <a href="./data-analysis-reporting.html">汇报</a>，配合 <code>scripts/</code> 与 <code>output/</code> 一起看</li>
+    <li>最后回到本页的「概念之间的关系」，用自己的话把 12 份资料串成一张图；每份资料文末的<strong>自检清单</strong>可当复习提纲</li>
+  </ol>
+
+  <hr>
+
+  <h2>可核查来源</h2>
+  <p>本页是<strong>目录页，不引入新的外部来源</strong>：所有链接都是 <code>learning-materials/</code> 内的站内相对路径。各份资料引用的官方文档、官方技术百科与论文，见<strong>该资料文末「可核查来源」</strong>（逐条 curl 验证 200 并标注访问日期）。生成本页前已用脚本校验<strong>全部站内链接对应的文件确实存在</strong>，并用 HTML 解析器与 XML 解析器自检标签闭合与内联 SVG 合法性。</p>
+
+  <div class="warn">
+    <strong>如实说明：</strong>本页没有新增官方来源，因此<strong>没有做来源 curl 验证</strong>；本页也不含代码示例，因此<strong>没有代码实跑</strong>。已做的机器验证是：12 条站内链接存在性、HTML 标签闭合、1 张内联 SVG 的 XML 合法性、零外部资源引用、配色仅蓝绿灰，以及 Edge 无头截图确认概念网络图排版无重叠。正文描述与关系梳理<strong>待本人复核</strong>。
+  </div>
+
+  <p class="foot">
+    大数据四件套已完成，本页作为入口把 12 份资料串成概念网络 ·
+    学习资料由 AI 起草，<strong>请务必人工核查后再作为笔记定稿</strong>（核对事实、改写解释、补充自己的理解），核查记录建议写进 README。
+  </p>
+
+</div>
+</body>
+</html>
