@@ -66,7 +66,7 @@
   .num{
     display:inline-flex;align-items:center;justify-content:center;
     width:28px;height:28px;border-radius:50%;
-    background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+    background:var(--blue);color:#FFFFFF;font-size:14px;font-weight:600;
     flex:0 0 auto;transform:translateY(3px);
   }
   .goal{
@@ -129,7 +129,7 @@
   .legend span{margin-right:18px;}
   .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;}
   @media print{
-    body{background:#fff;}
+    body{background:#FFFFFF;}
     .card{break-inside:avoid;box-shadow:none;}
     pre{background:#F1EFE8;color:#1F1F1D;}
     details{border:none;}
@@ -357,6 +357,136 @@
 
   <p><strong>图怎么看：</strong>从上往下读。最上面三个绿色块是被切开的数据，每一块起一个 Map 任务——<strong>三个 Map 跑的是同一份代码，只是喂进去的数据不同</strong>，而且它们之间<strong>互不通信</strong>，这正是能随意横向扩展的原因。接着所有 Map 的输出汇进中间那个贯穿全宽的绿色块，也就是 Shuffle：它按 key 排序、把同 key 的 value 归成一组、再按哈希分给不同的 Reduce。下面三个蓝色块是 Reduce，<strong>同一个 key 只会出现在一个 Reduce 里</strong>——这是 Reduce 能够"收拢"的前提。最后每个 Reduce 各写一个小文件，所以有几个 Reduce 就有几个输出文件。最下面那行是类型链，注意 <code>&lt;k2,v2&gt;</code> 变成 <code>&lt;k2,[v2,v2,…]&gt;</code> 的那一刻，就是 Shuffle 干的事。</p>
 
+  <h2>官方表述里容易被忽略的几点（深化补充）</h2>
+
+  <div class="tip"><strong>这一节是 2026-12-27 深化时补的。</strong>下面每条都附一句官方文档或论文的原文，方便按链接回去核对——学习时最容易记错的，往往不是大框架，而是这些"看起来差不多"的措辞。</div>
+
+  <div class="card">
+    <div class="sec-t">① 框架负责的是「调度、监控、重跑失败任务」，不只是分发</div>
+    <p>官方原话：<code>The framework takes care of scheduling tasks, monitoring them and re-executes the failed tasks.</code> 也就是说，某台机器中途挂了，框架会把它的任务换到别的节点重跑，作业代码完全不用管。此外官方还提到任务可以 <em>speculative</em>（推测执行）方式运行——同一份任务在慢节点上另起一个备份，谁先跑完用谁的结果。这也解释了为什么推荐 reduce 数量用 <code>0.95</code> / <code>1.75</code> 这种略小于整数的因子：原文说要 <code>reserve a few reduce slots in the framework for speculative-tasks and failed tasks</code>（给推测任务和失败任务留几个槽位）。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">② Shuffle 不只发生在 Reducer 端，Map 端早就开始了</div>
+    <p>正文「Shuffle」那张卡片讲的是 <code>Reducer has 3 primary phases: shuffle, sort and reduce</code>，容易让人以为 Shuffle 全是 Reducer 的活。其实 Map 端有一整套准备动作，官方写得很细：记录先 <code>serialized into a buffer</code>；<code>The Mapper outputs are sorted and then partitioned per Reducer.</code>（<strong>分区在 Map 端就做完了</strong>）；达到 <code>mapreduce.map.sort.spill.percent</code> 软阈值就后台 <code>spill the contents to disk</code>；map 结束后 <code>all on-disk segments are merged into a single file</code>。</p>
+    <p class="pass"><strong>关键的一句：</strong><code>In other words, the thresholds are defining triggers, not blocking.</code>——阈值只是"该开始写盘了"的触发条件，map 线程继续输出；只有当溢写过程中缓冲区被填满，<code>the map thread will block</code>。所以 <code>mapreduce.task.io.sort.mb</code> 调大能减少溢写次数（官方：<code>Minimizing the number of spills to disk can decrease map time</code>），代价是留给 mapper 的内存变少。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">③ 论文里的 MapReduce 是「模型 + 实现」，不只是一个模型</div>
+    <p>辨析 ① 说「MapReduce 是编程模型」，这是为了和 Hadoop 这个开源实现区分，但严格讲还不够准。OSDI'04 论文摘要第一句是 <code>MapReduce is a programming model and an associated implementation for processing and generating large data sets</code>——<strong>模型和一个配套实现是并列的</strong>。摘要接着列了运行时替程序员兜住的四件事：<code>partitioning the input data, scheduling the program's execution across a set of machines, handling machine failures, and managing the required inter-machine communication</code>。所以更准确的说法是：Google 论文提出模型并给了自己的实现，Hadoop MapReduce 是同一个模型的另一份开源实现。</p>
+    <p>摘要里还有个可核查的量级：<code>a typical MapReduce computation processes many terabytes of data on thousands of machines</code>——TB 级数据、上千台机器，不是随口说的"几百台"。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">④ 「移动计算比移动数据便宜」不是 MapReduce Tutorial 的原话</div>
+    <p>正文「数据本地性」那条把它写成"常说的"，这是对的；但如果要当官方引文用，得注意出处。MapReduce Tutorial 里的等价表述是 <code>Typically the compute nodes and the storage nodes are the same</code>，以及 <code>schedule tasks on the nodes where data is already present, resulting in very high aggregate bandwidth across the cluster</code>，并且这一句直接链到了 <a href="https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html">HDFS Architecture Guide</a>。那句口号出自 HDFS Design（<a href="./hdfs.html">hdfs.html</a> 的深化版里已按原文核对）。<strong>同一思想，两份文档，措辞不同</strong>——引用时别把 A 文档的话安到 B 文档头上。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">⑤ Combiner「不保证被调用」是有具体边界的</div>
+    <p>官方对可选 combiner 的措辞是 <code>Users can optionally specify a combiner, via Job.setCombinerClass(Class), to perform local aggregation</code>，并且 <code>the output of each map is passed through the local combiner ... after being sorted on the keys</code>。更细的一条边界是：<code>A record larger than the serialization buffer will first trigger a spill, then be spilled to a separate file. It is undefined whether or not this record will first pass through the combiner.</code>——连"这条超大记录有没有先过 combiner"都是未定义的。这正是正文强调「正确性绝不能依赖 Combiner」的官方依据。</p>
+  </div>
+
+  <h3>补一张图：Shuffle 的两端分工</h3>
+  <p>把上面第 ② 条画出来。上排是 Map 机器本地的五步，下排是 Reducer 进程里的三步，中间的箭头就是那次跨机器传输。</p>
+
+  <figure class="figure">
+    <figcaption>Shuffle 的两端：Map 端先排序分区并溢写合并，Reducer 端再经 HTTP 抓取、归并、调用 reduce()</figcaption>
+    <svg viewBox="0 0 860 290" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Microsoft YaHei',sans-serif">
+      <title>Shuffle 的两端分工</title>
+      <desc>Map 端五个步骤：缓冲区序列化、排序与分区、后台溢写、合并磁盘段、可选 Combiner；Reducer 通过 HTTP 抓取属于自己的分区；Reduce 端三步：Shuffle 抓取、Sort 按 key 分组、调用 reduce 方法。绿色为框架内部步骤，蓝色为调用用户写的 reduce。</desc>
+      <defs>
+        <marker id="arw3" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#7A7A74"/>
+        </marker>
+      </defs>
+
+      <text x="0" y="24" font-size="12.5" font-weight="600" fill="#085041">Map 端（框架负责，你的 map() 里看不到）</text>
+
+      <!-- Map 端五步 -->
+      <g>
+        <rect x="0" y="38" width="152" height="60" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="76" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">① 缓冲区</text>
+        <text x="76" y="82" text-anchor="middle" font-size="11" fill="#0F6E56">序列化 + 记账缓冲</text>
+      </g>
+      <g>
+        <rect x="164" y="38" width="152" height="60" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="240" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">② 排序 + 分区</text>
+        <text x="240" y="82" text-anchor="middle" font-size="11" fill="#0F6E56">按 key 排、按 Reducer 分</text>
+      </g>
+      <g>
+        <rect x="328" y="38" width="152" height="60" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="404" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">③ 后台 spill</text>
+        <text x="404" y="82" text-anchor="middle" font-size="11" fill="#0F6E56">达软阈值写磁盘</text>
+      </g>
+      <g>
+        <rect x="492" y="38" width="152" height="60" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="568" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">④ 合并磁盘段</text>
+        <text x="568" y="82" text-anchor="middle" font-size="11" fill="#0F6E56">合成单个文件</text>
+      </g>
+      <g>
+        <rect x="656" y="38" width="152" height="60" rx="8" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="732" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">⑤ Combiner</text>
+        <text x="732" y="82" text-anchor="middle" font-size="11" fill="#0F6E56">（可选）局部聚合</text>
+      </g>
+      <line x1="153" y1="68" x2="162" y2="68" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw3)"/>
+      <line x1="317" y1="68" x2="326" y2="68" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw3)"/>
+      <line x1="481" y1="68" x2="490" y2="68" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw3)"/>
+      <line x1="645" y1="68" x2="654" y2="68" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw3)"/>
+
+      <!-- 跨网络 -->
+      <path d="M404,100 L404,116 L130,116 L130,164" fill="none" stroke="#7A7A74" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arw3)"/>
+      <text x="300" y="138" font-size="11.5" fill="#4A4A46">Reducer 通过 HTTP 抓取属于自己的那一个分区（跨机器传输，最贵的一步）</text>
+
+      <!-- Reduce 端三步 -->
+      <g>
+        <rect x="0" y="168" width="260" height="70" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="130" y="196" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">① Shuffle：HTTP 抓取</text>
+        <text x="130" y="218" text-anchor="middle" font-size="11" fill="#0F6E56">抓所有 Mapper 输出里属于自己的分区</text>
+      </g>
+      <g>
+        <rect x="300" y="168" width="260" height="70" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="430" y="196" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">② Sort：按 key 分组</text>
+        <text x="430" y="218" text-anchor="middle" font-size="11" fill="#0F6E56">与 shuffle 同时，边抓边归并</text>
+      </g>
+      <g>
+        <rect x="600" y="168" width="260" height="70" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="730" y="196" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">③ Reduce：逐组调用</text>
+        <text x="730" y="218" text-anchor="middle" font-size="11" fill="#185FA5">每个 &lt;key, 值列表&gt; 调一次 reduce()</text>
+      </g>
+      <line x1="262" y1="203" x2="296" y2="203" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw3)"/>
+      <line x1="562" y1="203" x2="596" y2="203" stroke="#7A7A74" stroke-width="1.4" marker-end="url(#arw3)"/>
+
+      <text x="0" y="268" font-size="11.5" fill="#4A4A46">官方：The Mapper outputs are sorted and then partitioned per Reducer.　·　分区数 = reduce 任务数，默认 HashPartitioner</text>
+    </svg>
+    <p class="legend">
+      <span><i class="sw" style="background:#E1F5EE;border:1px solid #0F6E56"></i>框架内部步骤（Map 端与 Reduce 端都有）</span>
+      <span><i class="sw" style="background:#E6F1FB;border:1px solid #185FA5"></i>调用你写的 reduce()</span>
+      <span><i class="sw" style="background:#FFFFFF;border:1px dashed #0F6E56"></i>可选组件</span>
+    </p>
+  </figure>
+
+  <p><strong>图怎么看：</strong>先看上排，五个步骤全部发生在单台 Map 机器本地，其中第 ② 步就把数据按 Reducer 分好了——所以下排第 ① 步 Reducer 才敢只"抓自己那一块"，不必把全部 Map 输出都搬过来。上排第 ⑤ 步是虚线框，即前面说的可选 Combiner，它在排序之后、写盘前后做局部聚合。下排第 ①② 步是 <code>shuffle</code> 与 <code>sort</code>，官方明确 <code>occur simultaneously</code>（同时发生），最后第 ③ 步才轮到你写的 <code>reduce()</code>。</p>
+
+  <h3>把 Shuffle 的成本量化一遍</h3>
+  <p>下面是本地 Python 3.13.12 实跑的<strong>教学计数模型</strong>（纯标准库，参数与数据量均为假设，<strong>非真实集群运行结果</strong>），把第 ② 条的直觉换成数字：</p>
+
+<pre><code>=== A. Map 端 spill / merge（官方参数名，数值为假设）===
+缓冲区 = 100 MB，spill 软阈值 = 0.8 → 触发线 = 80 MB
+假设中间数据 = 350 MB → 后台 spill 次数 = 5
+map 结束时磁盘段数 = 5 → 全部合并为 1 个文件
+一次最多合并 10 段 → 需要 1 轮合并
+官方：thresholds are defining triggers, not blocking（阈值是触发条件，不是阻塞条件）
+
+=== B. 多轮迭代的磁盘 I/O（对照 Spark 的内存复用）===
+迭代轮数 = 5
+MapReduce（每轮读盘 + 写回中间结果）= 5 次读 + 5 次写 = 10 次磁盘 I/O
+中间结果留内存 = 1 次读盘（首轮）+ 5 次内存复用 = 1 次磁盘 I/O
+相差倍数 = 10 倍</code></pre>
+
+  <p>A 组对应官方的 <code>mapreduce.task.io.sort.mb</code>、<code>mapreduce.map.sort.spill.percent</code>、<code>mapreduce.task.io.soft.factor</code> 三个参数：<strong>阈值是触发条件而不是阻塞条件</strong>，所以缓冲区调大能少溢写几次，但不是"越大越好"。B 组则把辨析 ⑤ 那句"不擅长多轮迭代"量化了——同样是 5 轮迭代，磁盘 I/O 差 <strong>10 倍</strong>，这正好对上 <a href="./spark.html">spark.html</a> 里那张迭代 I/O 对比图（10 次 vs 1 次 + 5 次内存复用）。</p>
+
   <h2>应用场景：统计全站热点词</h2>
 
   <p><strong>场景：</strong>假设你是某新闻网站的数据工程师，要找出全站 10 亿篇文章里出现次数最多的词，用来生成热点词云。文章总量是 TB 级，单机跑不动。你写两个函数交给集群：<code>map</code> 负责把每篇文章切成词、每个词吐一个 <code>&lt;词, 1&gt;</code>；<code>reduce</code> 负责把同一个词的所有 1 加起来。中间怎么分发、怎么排序，你一行都不用写。</p>
@@ -509,7 +639,7 @@ spark	1</code></pre>
 
   <div class="card">
     <div class="sec-t">⑤ MapReduce 并没有"被淘汰"，但它确实有边界</div>
-    <p>它仍然适合<strong>一次扫描就能算完的批处理</strong>：ETL 清洗、日志统计、倒排索引。它不擅长的是<strong>需要反复迭代同一份数据</strong>的场景——每一轮迭代都要重新读盘、重新 shuffle，代价极高。这正是后来 Spark 出现的动机（把中间结果放在内存里复用）。本系列的下一份资料会讲 Spark，到时候可以直接对比两者的迭代成本。</p>
+    <p>它仍然适合<strong>一次扫描就能算完的批处理</strong>：ETL 清洗、日志统计、倒排索引。它不擅长的是<strong>需要反复迭代同一份数据</strong>的场景——每一轮迭代都要重新读盘、重新 shuffle，代价极高。这正是后来 <a href="./spark.html">Spark</a> 出现的动机（把中间结果放在内存里复用）。<strong>2026-12-27 深化补一句：</strong>上面「把 Shuffle 的成本量化一遍」的 B 组已经把这笔账算出来了——5 轮迭代是 10 次磁盘 I/O 对 1 次，相差 10 倍，可以直接和 <a href="./spark.html">spark.html</a> 里那张迭代 I/O 对比图对着看。</p>
   </div>
 
   <h2>动手练习</h2>
@@ -555,47 +685,115 @@ reduce 结果是否一致： True</code></pre>
     <li>能举出 MapReduce 适合与不适合的任务各一个，并说明不适合的原因</li>
   </ol>
 
+  <h2>与其余概念的关联（深化补充）</h2>
+
+  <p>四件套和目录页都已齐全，这一节把 MapReduce 放回整张概念网络里——它从来不是孤零零的一份资料。点链接可以直接跳过去对照。</p>
+
+  <table>
+    <thead><tr><th style="width:22%">概念</th><th style="width:56%">和 MapReduce 的关系</th><th>资料</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>HDFS</strong>（存储层）</td>
+        <td>「存」与「算」的分工：HDFS 把大文件切成块存好，MapReduce 在这些块<strong>所在的节点上就地计算</strong>；<code>blocksize</code> 是 <code>InputSplit</code> 大小的上限。两者跑在同一批节点上，才有数据本地性。</td>
+        <td><a href="./hdfs.html">hdfs.html</a></td>
+      </tr>
+      <tr>
+        <td><strong>Spark</strong>（计算层）</td>
+        <td>同为分布式计算模型，<code>shuffle</code> 这个概念一脉相承。Spark 的改进点正是 MapReduce 的短板：<strong>中间结果留在内存复用</strong>，避免多轮迭代每轮重新读盘、重新 shuffle。上面 B 组的 10 倍差距可与 Spark 资料里的迭代 I/O 对比图对着看。</td>
+        <td><a href="./spark.html">spark.html</a></td>
+      </tr>
+      <tr>
+        <td><strong>NoSQL</strong>（数据服务层）</td>
+        <td>都靠<strong>横向扩展</strong>解决"一台机器不够"，但面向的负载相反：NoSQL 处理在线、随机、低延迟的读写；MapReduce 是<strong>离线整表扫描</strong>的批处理，结果通常写回文件系统（<code>part-r-000xx</code>），不是写进数据库。</td>
+        <td><a href="./nosql.html">nosql.html</a></td>
+      </tr>
+      <tr>
+        <td><strong>统计线</strong>（数据清理 / 统计分析）</td>
+        <td>MapReduce 的「按 key 分组 → 聚合」其实就是<strong>分组汇总</strong>在分布式环境下的实现：<code>reduce</code> 里累加的那一步，和 <code>groupby().sum()</code>、列联表计数是同一套思路，只是数据量大到单机装不下时才需要搬到集群上。</td>
+        <td><a href="./data-cleaning.html">data-cleaning.html</a>、<a href="./statistical-analysis.html">statistical-analysis.html</a></td>
+      </tr>
+      <tr>
+        <td><strong>目录页</strong></td>
+        <td>整库的三条主线（Python 语法地基 / 大数据四件套 / 统计与数据分析）与建议学习顺序都画在那里。</td>
+        <td><a href="./index.html">index.html</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="pass"><strong>一句话串起来：</strong>存得下（HDFS）→ 算得出（MapReduce / Spark）→ 画得出（数据可视化）→ 讲得出（结果汇报）。MapReduce 位于第二步的起点：它先证明了"把同一个简单函数复制到上千台机器"这条路走得通，后来的 Spark 是在这条路之上换掉了中间结果的存放方式。</p>
+
   <hr>
 
   <h2>可核查来源</h2>
-  <p>以下均为 Apache Hadoop 官方文档（hadoop.apache.org），链接已逐条 curl 验证返回 200，访问日期 2026-10-18。</p>
+  <p>以下均为 Apache Hadoop 官方文档（hadoop.apache.org）与 USENIX 官方会议论文页，链接已<strong>逐条 curl 验证返回 200</strong>。原有 4 条于 2026-10-18 验证、2026-12-27 深化时逐条复核仍返回 200；新补 6 条于 2026-12-27 验证。</p>
   <table>
-    <thead><tr><th style="width:30%">来源</th><th style="width:46%">链接</th><th>支撑内容</th></tr></thead>
+    <thead><tr><th style="width:30%">来源</th><th style="width:44%">链接</th><th>支撑内容</th></tr></thead>
     <tbody>
       <tr>
-        <td>Apache Hadoop 3.3.5 · MapReduce Tutorial</td>
+        <td>Apache Hadoop 3.3.5 · MapReduce Tutorial<br><span class="tag">2026-10-18 / 复核 2026-12-27</span></td>
         <td><a href="https://hadoop.apache.org/docs/stable/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html">hadoop.apache.org/docs/stable/.../MapReduceTutorial.html</a></td>
-        <td>键值对模型、类型链、InputSplit、Reducer 三阶段、Partitioner、Combiner、Reduce 数量建议、数据本地性</td>
+        <td>键值对模型、类型链、InputSplit、Reducer 三阶段、Partitioner、Combiner、Reduce 数量建议、数据本地性；深化补充里的框架调度 / 容错 / 推测执行、Map 端 buffer / spill / merge、阈值措辞等原文</td>
       </tr>
       <tr>
-        <td>Apache Hadoop · Mapper API</td>
+        <td>Apache Hadoop · Mapper API<br><span class="tag">2026-10-18 / 复核 2026-12-27</span></td>
         <td><a href="https://hadoop.apache.org/docs/stable/api/org/apache/hadoop/mapreduce/Mapper.html">hadoop.apache.org/docs/stable/api/.../Mapper.html</a></td>
         <td>Mapper 的职责与「每个 InputSplit 启动一个 map task」</td>
       </tr>
       <tr>
-        <td>Apache Hadoop · Reducer API</td>
+        <td>Apache Hadoop · Reducer API<br><span class="tag">2026-10-18 / 复核 2026-12-27</span></td>
         <td><a href="https://hadoop.apache.org/docs/stable/api/org/apache/hadoop/mapreduce/Reducer.html">hadoop.apache.org/docs/stable/api/.../Reducer.html</a></td>
         <td>Reducer 的 shuffle / sort / reduce 三阶段与「输出不排序」</td>
       </tr>
       <tr>
-        <td>Apache Hadoop · Hadoop Streaming</td>
+        <td>Apache Hadoop · Hadoop Streaming<br><span class="tag">2026-10-18 / 复核 2026-12-27</span></td>
         <td><a href="https://hadoop.apache.org/docs/stable/hadoop-streaming/HadoopStreaming.html">hadoop.apache.org/docs/stable/hadoop-streaming/HadoopStreaming.html</a></td>
         <td>用任意可执行程序（stdin / stdout）实现 Mapper 与 Reducer</td>
+      </tr>
+      <tr>
+        <td>USENIX · OSDI'04 论文页<br><span class="tag">新补 2026-12-27</span></td>
+        <td><a href="https://www.usenix.org/legacy/events/osdi04/tech/dean.html">usenix.org/legacy/events/osdi04/tech/dean.html</a></td>
+        <td>《MapReduce: Simplified Data Processing on Large Clusters》的标题、作者（Jeffrey Dean、Sanjay Ghemawat，Google, Inc.）、会议与页码（OSDI '04, Pp. 137–150）、摘要。</td>
+      </tr>
+      <tr>
+        <td>USENIX · OSDI'04 论文 PDF 全文<br><span class="tag">新补 2026-12-27</span></td>
+        <td><a href="https://www.usenix.org/legacy/events/osdi04/tech/full_papers/dean/dean.pdf">usenix.org/legacy/.../dean/dean.pdf</a></td>
+        <td>原始论文全文；深化补充 ③ 关于「模型 + 实现」与运行时四件事的表述出自该论文摘要</td>
+      </tr>
+      <tr>
+        <td>Apache Hadoop · Partitioner API<br><span class="tag">新补 2026-12-27</span></td>
+        <td><a href="https://hadoop.apache.org/docs/stable/api/org/apache/hadoop/mapreduce/Partitioner.html">hadoop.apache.org/docs/stable/api/.../Partitioner.html</a></td>
+        <td>「分区数 = reduce 任务数」与自定义 Partitioner</td>
+      </tr>
+      <tr>
+        <td>Apache Hadoop · HashPartitioner API<br><span class="tag">新补 2026-12-27</span></td>
+        <td><a href="https://hadoop.apache.org/docs/stable/api/org/apache/hadoop/mapreduce/lib/partition/HashPartitioner.html">hadoop.apache.org/docs/stable/api/.../HashPartitioner.html</a></td>
+        <td>默认 Partitioner 为哈希分区</td>
+      </tr>
+      <tr>
+        <td>Apache Hadoop · Job API<br><span class="tag">新补 2026-12-27</span></td>
+        <td><a href="https://hadoop.apache.org/docs/stable/api/org/apache/hadoop/mapreduce/Job.html">hadoop.apache.org/docs/stable/api/.../Job.html</a></td>
+        <td><code>setCombinerClass</code> 与 <code>setNumReduceTasks</code> 的官方出处，支撑深化补充 ⑤ 与 reduce 数量设置</td>
+      </tr>
+      <tr>
+        <td>Apache Hadoop · YARN 官方文档<br><span class="tag">新补 2026-12-27</span></td>
+        <td><a href="https://hadoop.apache.org/docs/stable/hadoop-yarn/hadoop-yarn-site/YARN.html">hadoop.apache.org/docs/stable/.../YARN.html</a></td>
+        <td>辨析 ①「Hadoop 现在是一整套生态（HDFS + YARN + MapReduce）」的资源管理侧依据</td>
       </tr>
     </tbody>
   </table>
 
   <div class="warn">
-    <strong>一条如实说明：</strong>MapReduce 的原始论文是 Dean &amp; Ghemawat 发表于 OSDI'04 的《MapReduce: Simplified Data Processing on Large Clusters》。本次生成时本机网络<strong>无法访问 research.google 与 usenix.org（curl 返回 000）</strong>，论文链接无法验证可达性，因此<strong>没有列入上表</strong>——宁可少一条，也不放未经校验的链接。论文出处可在能正常访问的网络环境下自行补查。
+    <strong>如实说明（2026-12-27 深化时更新）：</strong>2026-10-18 初次生成时本机<strong>无法访问 research.google 与 usenix.org（curl 返回 000）</strong>，故 OSDI'04 原始论文链接未列入来源表，只在文内注明出处。本次深化时 <strong>usenix.org 已恢复可达</strong>（会议页、PDF 全文、HTML 全文均 curl 返回 200），故把 USENIX 会议页与 PDF 正式补进上表；<strong>research.google 的论文页本轮仍返回 000</strong>，依旧不列入——宁可少一条，也不放未经校验的链接。另「移动计算比移动数据便宜」这句口号的出处区分见深化补充 ④。
   </div>
 
   <div class="tip">
-    <strong>本资料中所有代码与输出均在本地 Python 3.13.12 实际运行验证过</strong>，包括：词频统计模拟（13 个键值对 → 5 个单词）、Combiner 前后对比（13 → 5，结果一致 True）、平均值反例（4.0 vs 4.5），以及 Hadoop Streaming 风格的 mapper / reducer 管道实跑。
+    <strong>本资料中所有代码与输出均在本地 Python 3.13.12 实际运行验证过</strong>，包括：词频统计模拟（13 个键值对 → 5 个单词）、Combiner 前后对比（13 → 5，结果一致 True）、平均值反例（4.0 vs 4.5）、Hadoop Streaming 风格的 mapper / reducer 管道实跑。深化时新增的「Shuffle 成本量化」为<strong>纯标准库教学计数模型实跑</strong>（缓冲区 100 MB / 阈值 0.8 → 触发线 80 MB、350 MB 数据 → 5 次 spill、5 段合并为 1 个文件；5 轮迭代 10 次磁盘 I/O vs 内存复用 1 次，相差 10 倍），参数与数据量均为教学假设，<strong>非真实集群运行结果</strong>。
   </div>
 
   <p class="foot">
     大数据四件套 ② · 前接 <a href="./hdfs.html">hdfs.html</a>（存储层：HDFS 负责把文件切成块存好，MapReduce 负责在数据所在节点上就地计算）·
-    本系列计划：HDFS → <strong>MapReduce</strong> → Spark → NoSQL ·
+    四件套与 <a href="./index.html">index.html</a> 目录页均已齐全，概念关系见上方「与其余概念的关联」·
+    由 concept-learner Skill 生成 · 2026-10-18 初版 · <strong>2026-12-27 深化</strong> ·
     学习资料由 AI 起草，<strong>请务必人工核查后再作为笔记定稿</strong>（核对事实、改写解释、补充自己的理解），核查记录建议写进 README。
   </p>
 

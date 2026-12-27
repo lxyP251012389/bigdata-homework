@@ -20,7 +20,7 @@ bigdata-homework/
 ├── learning-materials/
 │   ├── index.html            # 目录页：概念网络图 + 三条主线，串起全部 12 份资料
 │   ├── hdfs.html             # 概念学习资料：HDFS（四件套之一；2026-12-27 深化：蓝绿灰 + 内联 SVG + 官方表述辨析 + 量化模型 + 概念关联）
-│   ├── mapreduce.html        # 概念学习资料：MapReduce（大数据四件套之二，含 Streaming 实跑）
+│   ├── mapreduce.html        # 概念学习资料：MapReduce（四件套之二；2026-12-27 深化：官方表述辨析 + Shuffle 两端图 + 量化模型 + 概念关联，含 Streaming 实跑）
 │   ├── spark.html            # 概念学习资料：Spark（大数据四件套之三，含机制模拟实跑）
 │   ├── nosql.html            # 概念学习资料：NoSQL（大数据四件套之四，含机制模拟实跑）
 │   ├── python-运算符.html     # Python 语法地基：七类运算符
@@ -105,7 +105,7 @@ python scripts/_verify_chi2.py         # 用 scipy 复核卡方计算
 
 > 用 concept-learner 学习「MapReduce」 / 生成「Spark」的概念学习资料
 
-已生成：`learning-materials/hdfs.html`（HDFS）、`learning-materials/mapreduce.html`（MapReduce）、`learning-materials/spark.html`（Spark）、`learning-materials/nosql.html`（NoSQL）。计划中的四件套 **HDFS → MapReduce → Spark → NoSQL** 至此齐全；另有 `learning-materials/index.html` **目录页**，用一张概念网络图 + 三条主线卡片把 12 份资料互相链接、并说明概念之间的关系。下一步按计划转为**深化已有资料**（如补应用场景图、最新官方来源、与其余概念的关联段落），每轮一份。
+已生成：`learning-materials/hdfs.html`（HDFS）、`learning-materials/mapreduce.html`（MapReduce）、`learning-materials/spark.html`（Spark）、`learning-materials/nosql.html`（NoSQL）。计划中的四件套 **HDFS → MapReduce → Spark → NoSQL** 至此齐全；另有 `learning-materials/index.html` **目录页**，用一张概念网络图 + 三条主线卡片把 12 份资料互相链接、并说明概念之间的关系。现已进入**深化已有资料**阶段（补应用场景图、最新官方来源、官方表述辨析与其余概念的关联段落），每轮一份：已深化 `hdfs.html`、`mapreduce.html`。
 
 Python 语法地基已凑齐四份：`python-变量类型.html`（八种类型 + 可变/不可变）→ `python-运算符.html`（七类运算符）→ `python-流程控制.html`（分支/循环/跳转）→ `python-序列.html`（索引/切片/可变不可变/拷贝/解包）。最后这份把前三份散落的「可变性」概念收束到序列上——`b = a` 为什么改 b 就是改 a、浅拷贝为什么挡不住嵌套列表、`range` 为什么不算真的列表，都用 id 与内存图讲透。
 
@@ -137,7 +137,7 @@ Python 语法地基已凑齐四份：`python-变量类型.html`（八种类型 +
 | `learning-materials/python-变量类型.html` | 起草正文、类型地图与练习 | **所有代码示例在本地 Python 3.13 实跑，输出逐条核对**；**4 条 python.org 来源 curl 验证 200**（访问日期 2026-10-10）；正文待本人复核 |
 | `learning-materials/python-流程控制.html` | 起草正文、执行路线图与练习答案 | **13 组代码示例 + 5 道练习答案在本地 Python 3.13.14 实跑**，输出取自真实运行结果；**5 条 python.org 来源 curl 验证 200**（访问日期 2026-10-15）；正文待本人复核 |
 | `learning-materials/python-序列.html` | 起草正文、内存/拷贝示意图、易混辨析与 4 道练习答案 | **11 条 python.org 官方来源（tutorial / stdtypes / slicings / copy / functions / reference）curl 验证 200**（访问日期 2026-12-10）；**8 组代码示例在本地 Python 3.13.14 实跑**，输出取自真实运行结果（切片 `w[1:5:2]='yh'`、`w[::-1]='nohtyP'`；别名 `a is b=True`；浅拷贝共享 `origin[1] is shallow[1]=True` vs 深拷贝 `False`；`range(1e9)` 惰性 `len=10亿` 但不占内存；默认参数列表 `add_bad` 两次都返回 `[1,2]` 的坑）；HTML 标签闭合、2 张内联 SVG 合法性、零外链、配色仅蓝绿灰已用解析器自检通过，并用 Edge 无头截图确认两张图排版无重叠；**正文待本人复核** |
-| `learning-materials/mapreduce.html` | 起草正文、两张数据流图与练习答案 | **4 条 hadoop.apache.org 官方来源 curl 验证 200**（访问日期 2026-10-18）；**全部代码在本地 Python 3.13.12 实跑**，输出取自真实运行结果（词频统计 13→5 个键值对、Combiner 前后一致 True、平均值反例 4.0 vs 4.5、Streaming mapper/reducer 管道）；HTML 标签闭合与 2 张内联 SVG 的 XML 合法性已用解析器自检通过；**正文待本人复核**（原始论文链接因本机无法访问 research.google / usenix.org 未列入来源表） |
+| `learning-materials/mapreduce.html` | 起草正文、两张数据流图与练习答案；2026-12-27 深化：补「官方表述里容易被忽略的几点」5 条（附官方原文）、第 3 张内联 SVG「Shuffle 两端分工」图、「Shuffle 成本量化」教学模型、「与其余概念的关联」表格，并修正过时的「下一份资料会讲 Spark」表述 | **10 条官方来源 curl 验证返回 200**（原有 4 条 hadoop.apache.org 于 2026-10-18 验证、2026-12-27 复核仍 200；新补 6 条：USENIX OSDI'04 论文页与 PDF、Partitioner / HashPartitioner / Job API、YARN 官方文档），访问日期标注在文内；**全部代码与输出在本地 Python 3.13.12 实跑**（词频统计 13→5 个键值对、Combiner 前后一致 True、平均值反例 4.0 vs 4.5、Streaming mapper/reducer 管道；深化新增教学计数模型：缓冲区 100 MB / 阈值 0.8 → 触发线 80 MB、350 MB 数据 → 5 次 spill、5 段合并为 1 个文件、5 轮迭代 10 次磁盘 I/O vs 内存复用 1 次相差 10 倍）；HTML 标签闭合、3 张内联 SVG 的 XML 合法性、配色仅蓝绿灰、零外链、站内链接存在性已用解析器自检通过，并用 Edge 无头截图确认三张图排版无重叠；**正文待本人复核**（research.google 论文页本轮仍返回 000，未列入来源表，已在文内如实说明；新增量化为教学模型，非真实集群运行结果） |
 | `learning-materials/spark.html` | 起草正文、血缘/Stage 图与迭代 I/O 对比图、5 组易混辨析与 4 道练习答案 | **8 条官方来源 curl 验证返回 200**（spark.apache.org 文档 6 页，访问时为 4.3.0；usenix.org 的 NSDI'12 论文页与 PDF；访问日期 2026-12-27，本轮 usenix.org 已恢复可达）；**全部数字与输出来自本地 Python 3.13.12 实跑的纯标准库「机制模拟脚本」**（惰性求值计数 0→1→2→3→3、分区丢失只重算 1/3 输入后结果一致 True、5 轮迭代 10 次 vs 1 次 + 5 次内存复用、9 个键值对经 shuffle 聚成 6 组与 Counter 一致 True）；HTML 标签闭合、2 张内联 SVG 合法性、零外链、配色仅蓝绿灰已用解析器自检通过，并用 Edge 无头截图确认两张图排版无重叠；**正文待本人复核**（本机未装 PySpark，示例 PySpark 代码未实跑、已在文内标注；上述计数为教学模型，非真实集群性能数据） |
 | `learning-materials/nosql.html` | 起草正文、分片/复制机制图与高并发读场景图、5 组易混辨析与 4 道练习答案 | **8 条官方来源 curl 验证返回 200**（AWS 官方 NoSQL 百科 1 条 + MongoDB 官方手册 3 条 + Apache Cassandra 官方文档 2 条 + Apache HBase 参考指南 1 条 + Redis 官方文档 1 条；访问日期 2026-12-27）；**全部数字与输出来自本地 Python 3.13.12 实跑的纯标准库「机制模拟脚本」**（分片迁移 754/1000 vs 151/1000、quorum 五组对照 `W+R>RF` 全 True 而 ≤ 全 False、可能读到旧值的副本 `['r2','r3']`、文档内嵌 1 次读取 vs 关系型 4 次读取且作者一致 True、异步复制传播前后读 secondary 为 v1→v2）；HTML 标签闭合、2 张内联 SVG 合法性、零外链、配色仅蓝绿灰已用解析器自检通过，并用 Edge 无头截图确认两张图排版无重叠；**正文待本人复核**（本机未装 MongoDB / Cassandra / Redis，模拟脚本为教学计数模型、非真实数据库结果；CAP 原始论文页面因 dl.acm.org 返回 403、research.google 返回 000 未列入来源表，已在文内如实说明） |
 | `learning-materials/index.html` | 起草概念网络图、三条主线目录卡片、概念关系说明与建议学习顺序 | **12 份资料全部被链接到，43 处 `<a>` 引用均为站内相对路径、对应文件逐个校验存在**；HTML 标签闭合、1 张内联 SVG 的 XML 合法性、零外部资源引用、配色仅蓝绿灰已用解析器自检通过，并用 Edge 无头截图确认概念网络图排版无重叠；**本页为目录页，无新增官方来源、无代码，故本轮未做来源 curl 验证与代码实跑**；**正文描述与关系梳理待本人复核** |
