@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spark 学习资料</title>
+<style>
+  :root{
+    --bg:#F7F7F4;
+    --card:#FFFFFF;
+    --ink:#1F1F1D;
+    --ink2:#4A4A46;
+    --ink3:#7A7A74;
+    --line:#E3E2DC;
+    --blue:#185FA5;
+    --blue-l:#E6F1FB;
+    --blue-d:#0C447C;
+    --teal:#0F6E56;
+    --teal-l:#E1F5EE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:48px 28px 80px;}
+  h1{font-size:28px;font-weight:600;margin:0 0 8px;letter-spacing:-0.3px;}
+  .sub{color:var(--ink3);font-size:14px;margin:0 0 32px;}
+  h2{font-size:19px;font-weight:600;margin:44px 0 14px;}
+  h3{font-size:16px;font-weight:600;margin:0 0 6px;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 12px;padding-left:22px;}
+  li{margin:2px 0;}
+  code{
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    background:#F1EFE8;
+    padding:1px 5px;
+    border-radius:4px;
+  }
+  pre{
+    background:#2C2C2A;
+    color:#F1EFE8;
+    padding:14px 16px;
+    border-radius:10px;
+    overflow-x:auto;
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    line-height:1.65;
+    margin:10px 0 14px;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:13px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 26px 20px;
+    margin:0 0 20px;
+  }
+  .card-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+    flex:0 0 auto;transform:translateY(3px);
+  }
+  .goal{
+    background:var(--blue-l);border-radius:10px;padding:10px 14px;
+    font-size:14px;color:var(--blue-d);margin:10px 0 16px;
+  }
+  .sec-t{
+    font-size:13px;font-weight:600;color:var(--ink3);
+    letter-spacing:0.4px;margin:18px 0 4px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#F1EFE8;font-weight:600;font-size:13px;}
+  td code{font-size:12.5px;}
+  .pass{
+    background:var(--teal-l);border-left:3px solid var(--teal);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:#085041;margin:16px 0 0;
+  }
+  .warn{
+    background:#F1EFE8;border-left:3px solid var(--ink3);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--ink);margin:12px 0;
+  }
+  .tip{
+    background:var(--blue-l);border-left:3px solid var(--blue);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--blue-d);margin:12px 0;
+  }
+  details{
+    border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;background:#FCFCFA;margin:8px 0 12px;
+  }
+  summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);}
+  details pre{margin:10px 0 0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr;}}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#FCFCFA;}
+  .mini h3{font-size:14px;}
+  .mini p{font-size:13.5px;color:var(--ink2);margin:0;}
+  ol.check{list-style:none;padding-left:0;}
+  ol.check li{padding-left:26px;position:relative;margin:6px 0;font-size:14px;}
+  ol.check li::before{
+    content:"";position:absolute;left:0;top:7px;
+    width:14px;height:14px;border:1.5px solid var(--ink3);border-radius:4px;
+  }
+  a{color:var(--blue);}
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0;}
+  .foot{font-size:13px;color:var(--ink3);margin-top:36px;}
+  .tag{
+    display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;
+    background:var(--blue-l);color:var(--blue-d);margin-left:6px;
+  }
+  .figure{
+    border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px 12px;background:#FCFCFA;margin:16px 0 10px;
+  }
+  .figure figcaption{font-size:13px;color:var(--ink3);margin:0 0 10px;}
+  .legend{font-size:13px;color:var(--ink2);margin:10px 0 0;}
+  .legend span{margin-right:18px;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;}
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    pre{background:#F1EFE8;color:#1F1F1D;}
+    details{border:none;}
+    details pre{display:block !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Spark</h1>
+  <p class="sub">大数据四件套 ③ · 属于「分布式计算」模块 · 建议 45–60 分钟学完并做完练习</p>
+
+  <div class="tip">
+    <strong>先搞清楚它解决什么问题：</strong><a href="./mapreduce.html">MapReduce</a> 每做一轮计算都要重新读盘、把中间结果写回磁盘，遇上<strong>需要反复迭代同一份数据</strong>的任务（机器学习训练、图计算、交互式查询）代价极高。Spark 的关键改动是：把中间结果<strong>缓存（cache / persist）在内存里复用</strong>，并用一条「血缘」记录重算路径来保证容错。它不是另一种存储系统，而是一个计算引擎——数据常常还是放在 <a href="./hdfs.html">HDFS</a> 上。
+  </div>
+
+  <h2>Spark 速览</h2>
+  <table>
+    <thead>
+      <tr><th style="width:20%">维度</th><th>内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>它是什么</td><td>官方定义：<strong>面向大规模数据处理的统一分析引擎</strong>（a unified analytics engine for large-scale data processing），提供 Java / Scala / Python / R 高层 API，以及支持<strong>通用执行图</strong>的优化引擎</td></tr>
+      <tr><td>出身</td><td>UC Berkeley 团队 2012 年 NSDI 论文《Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing》（Zaharia 等，获 Best Paper），后成为 Apache 顶级项目</td></tr>
+      <tr><td>核心抽象</td><td><strong>RDD</strong>（弹性分布式数据集）：可分区、可并行操作、可容错的元素集合；更高层还有 <strong>DataFrame / Dataset</strong>（带列名的结构化数据）</td></tr>
+      <tr><td>运行特征</td><td>transformation <strong>惰性</strong>、action 才触发计算；中间结果可 <code>cache()</code> / <code>persist()</code> 复用；跨分区重分布产生 <strong>Shuffle</strong> 并切分 Stage</td></tr>
+      <tr><td>一套引擎多个模块</td><td>Spark SQL（结构化 / SQL）、MLlib（机器学习）、GraphX（图计算）、Structured Streaming（流处理）、pandas API on Spark</td></tr>
+      <tr><td>不擅长</td><td>对单条记录做低延迟在线更新（RDD 基于<strong>粗粒度变换</strong>，不是细粒度共享状态）；数据量小到单机就够的场景；也不自带分布式文件系统</td></tr>
+    </tbody>
+  </table>
+
+  <h2>五个必须理解的点</h2>
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">1</span>
+      <h3>RDD：弹性分布式数据集</h3>
+    </div>
+    <div class="goal">官方原话：RDD 是「<strong>分布在集群各节点上、可被并行操作的元素集合</strong>」，也是「可容错、可并行操作的集合」。</div>
+
+    <p>拆开这四个词就懂了：<strong>Resilient</strong>（弹性/可恢复）——节点挂了能靠血缘重算恢复；<strong>Distributed</strong>——数据被切成若干<strong>分区</strong>散在不同节点；<strong>Dataset</strong>——一堆元素，可以通过外部存储系统（HDFS、HBase、任意 Hadoop InputFormat 数据源）或 driver 里的集合创建。官方还明确写了两条：用户<strong>可以要求把 RDD 持久化在内存里以便跨并行操作高效复用</strong>；<strong>RDD 能自动从节点故障中恢复</strong>。</p>
+
+    <p>它和 MapReduce 最大的观念差别在于：MapReduce 的中间结果一律落盘，RDD 则是<strong>一份可以被反复使用的、存在于内存中的中间数据集</strong>。RDD 是只读的（不可变），要"改"只能由已有 RDD 通过 transformation 生成新的 RDD——这正是能用血缘记录重算路径的前提。</p>
+
+    <div class="tip"><strong>为什么要不可变？</strong>因为容错不靠备份多份数据，靠的是「记住它是怎么算出来的」。只要源头还在、变换函数确定，任何分区丢了都能沿同一条链重新算一遍。论文把这种设计称为<strong>粗粒度变换（coarse-grained transformations）</strong>上的受限共享内存，区别于对共享状态做细粒度更新。</div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">2</span>
+      <h3>惰性求值：Transformation 与 Action</h3>
+    </div>
+    <div class="goal">官方原话：<strong>Spark 中所有 transformation 都是惰性的</strong>——它们不立刻计算结果，只「记住施加在某个基础数据集上的变换」。</div>
+
+    <p>RDD 支持两类操作：<strong>transformation</strong>（从已有数据集生成新数据集，如 <code>map</code> / <code>filter</code> / <code>flatMap</code> / <code>reduceByKey</code>）与 <strong>action</strong>（在数据集上跑完计算后把值返回给 driver，如 <code>reduce</code> / <code>collect</code> / <code>count</code> / <code>save</code>）。只有 action 需要返回结果时，这些变换才真正被计算。官方给的好处很具体：可以意识到"由 map 生成的数据集将被用于 reduce"，于是<strong>只把 reduce 的结果送回 driver，而不是那个大得多的 mapped 数据集</strong>。</p>
+
+    <p>这一串"记住的变换"就是<strong>血缘（lineage）</strong>。由此带来两个必须记住的后果：</p>
+    <ul>
+      <li>默认情况下，<strong>每次在某个 RDD 上跑 action，它都可能被重算一遍</strong>；</li>
+      <li>用 <code>persist()</code> 或 <code>cache()</code> 可以把元素留在集群上供下次快速访问，官方称这是<strong>迭代算法与交互式使用的关键工具</strong>，并提到常常能快 <strong>10 倍以上</strong>。</li>
+    </ul>
+
+    <div class="pass"><strong>缓存也是容错的：</strong>官方明确写道「Spark 的 cache 是容错的——RDD 的某个分区一旦丢失，会用最初创建它的那些 transformation 自动重算」。另外框架会<strong>自动持久化部分 shuffle 中间数据</strong>（如 <code>reduceByKey</code>），即使你没调用 <code>persist</code>，目的是避免 shuffle 期间某节点失败时重算整个输入。</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">3</span>
+      <h3>Shuffle：Stage 的分界线</h3>
+    </div>
+    <div class="goal">官方定义：shuffle 是「<strong>重新分布数据、使数据按不同方式跨分区分组</strong>」的机制，通常要跨 executor 和机器拷贝数据，因此是<strong>复杂且昂贵</strong>的操作。</div>
+
+    <p>以 <code>reduceByKey</code> 为例：同一个 key 的所有 value 未必在同一个分区、甚至未必在同一台机器上，但必须被放到一起才能归约。Spark 里<strong>一个 task 只处理一个分区</strong>，所以需要一次 all-to-all：读遍所有分区找到所有 key 的 value，再按 key 汇到一起——这就是 shuffle。官方专门提醒，shuffle 里的 "map tasks / reduce tasks" 这套命名<strong>沿袭自 MapReduce，与 Spark 的 <code>map</code> / <code>reduce</code> 操作没有直接对应关系</strong>。</p>
+
+    <p>会触发 shuffle 的操作包括：<code>repartition</code> / <code>coalesce</code> 等重分区操作、<code>groupByKey</code> / <code>reduceByKey</code> 这类「ByKey」操作（计数除外）、以及 <code>join</code> / <code>cogroup</code>。调度文档把 job 划分为若干 <strong>stage</strong>（举例即 map 与 reduce 阶段），而 shuffle 正是划分 stage 的那条界：同一 stage 内的窄依赖变换可以流水线式连着做，遇到需要跨分区重分布的宽依赖就得切开。</p>
+
+    <div class="warn"><strong>易错：</strong>shuffle 之后，<strong>每个分区内元素的顺序是不确定的</strong>（官方说分区集合与分区本身的顺序是确定的，元素顺序不是）。想要可预测的顺序，要用 <code>mapPartitions</code> 排序、<code>repartitionAndSortWithinPartitions</code> 或 <code>sortBy</code>。这一点与 <a href="./mapreduce.html">MapReduce</a> 里"Reducer 输出不排序"是同一类坑。</div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">4</span>
+      <h3>Driver、Executor 与 Job / Stage / Task</h3>
+    </div>
+    <div class="goal">官方描述：Spark 应用在集群上以<strong>一组独立进程</strong>运行，由主程序（称为 <strong>driver program</strong>）里的 <code>SparkContext</code> 对象协调。</div>
+
+    <p>流程是：<code>SparkContext</code> 连接<strong>集群管理器</strong>（Spark 自带 Standalone、Hadoop YARN 或 Kubernetes）申请资源 → 在集群节点上取得 <strong>executor</strong> 进程（负责跑计算、为应用存数据）→ 把应用代码发给 executor → 由 <code>SparkContext</code> 把 <strong>task</strong> 发给 executor 执行。官方术语表里几个词要分清：</p>
+
+    <table>
+      <thead><tr><th style="width:22%">术语</th><th>官方含义</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Job</strong></td><td>由一次 Spark action（如 <code>save</code>、<code>collect</code>）触发的、由多个 task 组成的并行计算</td></tr>
+        <tr><td><strong>Stage</strong></td><td>每个 job 被切成相互依赖的更小 task 集合（类似 MapReduce 的 map 与 reduce 阶段）</td></tr>
+        <tr><td><strong>Task</strong></td><td>发送给某一个 executor 的最小工作单元</td></tr>
+        <tr><td><strong>Executor</strong></td><td>在 worker 节点上为某个应用启动的进程，跑 task 并在内存或磁盘中保留数据；<strong>每个应用有自己的 executor</strong></td></tr>
+      </tbody>
+    </table>
+
+    <p class="pass">两条常被忽略的官方说明：① executor 在<strong>整个应用生命周期内常驻</strong>、以多线程跑 task，因此不同应用之间数据互不相通，要共享必须写外部存储；② driver 必须能被 worker 节点网络寻址，且<strong>应当靠近 worker 节点</strong>运行（最好同一局域网）。另外每个 driver 有一个默认 <strong>4040 端口</strong>的 Web UI 可看任务与存储情况。</p>
+  </div>
+
+  <!-- 5 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">5</span>
+      <h3>一个引擎，多种 workloads</h3>
+    </div>
+    <div class="goal">官方把自己定位为「<strong>统一分析引擎</strong>」，而不是某个单独的计算框架。</div>
+
+    <p>高层工具都是<strong>跑在同一个优化引擎上</strong>的：Spark SQL 用于 SQL 与结构化数据处理，MLlib 用于机器学习，GraphX 用于图计算，Structured Streaming 用于增量计算与流处理，还有 pandas API on Spark。Spark SQL 的关键在于它比裸 RDD API 多知道<strong>数据结构与计算结构的信息</strong>，因此内部可以做额外优化；而且不管用哪种 API / 语言表达计算，<strong>用的是同一套执行引擎</strong>。</p>
+
+    <p>Structured Streaming 是这套"统一"最典型的体现：官方说它建立在 <strong>Spark SQL 引擎</strong>之上，可以<strong>像写静态数据的批计算一样写流计算</strong>，由引擎负责增量、持续地更新结果；通过 checkpoint 与 Write-Ahead Log 保证<strong>端到端 exactly-once</strong>。默认采用<strong>微批处理（micro-batch）</strong>，把数据流当作一系列小批作业，端到端延迟可低至 <strong>100 毫秒</strong>且保证 exactly-once；Spark 2.3 起另有 Continuous Processing 模式，延迟可低至 <strong>1 毫秒</strong>但只保证 at-least-once。</p>
+
+    <div class="tip"><strong>与四件套的关系：</strong><a href="./hdfs.html">HDFS</a> 解决"数据存在哪"，<a href="./mapreduce.html">MapReduce</a> 解决"一次扫描怎么并行算"，Spark 解决"<strong>同一份数据要反复算、还要交互式地算</strong>"。它通常仍读 HDFS 的文件、也可以跑在 YARN 上——是叠加，不是替换。</div>
+  </div>
+
+  <h2>核心机制：血缘、Shuffle 与 Stage 划分</h2>
+
+  <figure class="figure">
+    <figcaption>一次 action 如何变成 Job → Stage → Task；蓝色是代码里的变换，绿色是框架负责的部分</figcaption>
+    <svg viewBox="0 0 860 430" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Microsoft YaHei',sans-serif">
+      <title>Spark 血缘与 Stage 划分</title>
+      <desc>源文件经 flatMap、map、filter 三个窄依赖变换构成 Stage 1；遇到按 key 重新分布数据的 Shuffle 宽依赖，切分为 Stage 2，执行 reduceByKey 后由 action 把结果送回 Driver。下方说明 Job、Stage、Task 的层级关系与血缘重算。</desc>
+      <defs>
+        <marker id="arw" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#7A7A74"/>
+        </marker>
+      </defs>
+
+      <!-- Stage 1 行 -->
+      <text x="0" y="18" font-size="12" font-weight="600" fill="#7A7A74">Stage 1 · 窄依赖，同一批 task 内可流水线连着做</text>
+      <g>
+        <rect x="0" y="30" width="150" height="62" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="75" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">源文件</text>
+        <text x="75" y="74" text-anchor="middle" font-size="11.5" fill="#0F6E56">HDFS / 外部存储</text>
+      </g>
+      <g>
+        <rect x="180" y="30" width="140" height="62" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="250" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">flatMap</text>
+        <text x="250" y="74" text-anchor="middle" font-size="11.5" fill="#185FA5">行 → 单词</text>
+      </g>
+      <g>
+        <rect x="350" y="30" width="140" height="62" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="420" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">map</text>
+        <text x="420" y="74" text-anchor="middle" font-size="11.5" fill="#185FA5">词 → (词, 1)</text>
+      </g>
+      <g>
+        <rect x="520" y="30" width="140" height="62" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="590" y="55" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">filter</text>
+        <text x="590" y="74" text-anchor="middle" font-size="11.5" fill="#185FA5">去掉不需要的词</text>
+      </g>
+      <line x1="152" y1="61" x2="176" y2="61" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+      <line x1="322" y1="61" x2="346" y2="61" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+      <line x1="492" y1="61" x2="516" y2="61" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+      <text x="690" y="55" font-size="11.5" fill="#4A4A46">这一步之前</text>
+      <text x="690" y="73" font-size="11.5" fill="#4A4A46">什么都没算，</text>
+      <text x="690" y="91" font-size="11.5" fill="#4A4A46">只记下了血缘</text>
+
+      <!-- Shuffle 边界 -->
+      <line x1="590" y1="94" x2="590" y2="120" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+      <g>
+        <rect x="0" y="122" width="690" height="66" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="345" y="147" text-anchor="middle" font-size="13.5" font-weight="600" fill="#085041">Shuffle：按 key 重新分布数据（宽依赖）＝ Stage 边界</text>
+        <text x="345" y="167" text-anchor="middle" font-size="11.5" fill="#0F6E56">同 key 的 value 必须跨分区 / 跨机器聚到一起 → all-to-all，最贵的一步</text>
+        <text x="345" y="182" text-anchor="middle" font-size="11.5" fill="#0F6E56">框架自动持久化部分 shuffle 中间数据，避免失败时重算整个输入</text>
+      </g>
+      <text x="710" y="150" font-size="11.5" fill="#4A4A46">Stage 2</text>
+      <text x="710" y="168" font-size="11.5" fill="#4A4A46">从这里开始</text>
+
+      <!-- Stage 2 行 -->
+      <line x1="345" y1="190" x2="345" y2="216" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+      <g>
+        <rect x="0" y="218" width="200" height="60" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="100" y="243" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">reduceByKey</text>
+        <text x="100" y="262" text-anchor="middle" font-size="11.5" fill="#185FA5">同 key 的 1 全部相加</text>
+      </g>
+      <g>
+        <rect x="245" y="218" width="200" height="60" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="345" y="243" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">action：collect()</text>
+        <text x="345" y="262" text-anchor="middle" font-size="11.5" fill="#185FA5">此刻才真正触发计算</text>
+      </g>
+      <g>
+        <rect x="490" y="218" width="200" height="60" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="590" y="243" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">结果回到 Driver</text>
+        <text x="590" y="262" text-anchor="middle" font-size="11.5" fill="#0F6E56">词频结果</text>
+      </g>
+      <line x1="202" y1="248" x2="241" y2="248" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+      <line x1="447" y1="248" x2="486" y2="248" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+
+      <!-- 层级条 -->
+      <text x="0" y="306" font-size="12" font-weight="600" fill="#7A7A74">一次提交的层级拆解</text>
+      <g>
+        <rect x="0" y="318" width="200" height="54" rx="8" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+        <text x="100" y="340" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">Job</text>
+        <text x="100" y="358" text-anchor="middle" font-size="11" fill="#185FA5">一个 action 触发一个</text>
+      </g>
+      <g>
+        <rect x="245" y="318" width="200" height="54" rx="8" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+        <text x="345" y="340" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">Stage</text>
+        <text x="345" y="358" text-anchor="middle" font-size="11" fill="#185FA5">被 shuffle 切成若干段</text>
+      </g>
+      <g>
+        <rect x="490" y="318" width="200" height="54" rx="8" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+        <text x="590" y="340" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">Task</text>
+        <text x="590" y="358" text-anchor="middle" font-size="11" fill="#185FA5">每个分区一个，发给 executor</text>
+      </g>
+      <line x1="202" y1="345" x2="241" y2="345" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+      <line x1="447" y1="345" x2="486" y2="345" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+
+      <text x="0" y="402" font-size="12" fill="#4A4A46" font-family="ui-monospace,Consolas,monospace">血缘：源文件 → flatMap → map → filter → reduceByKey；某分区丢失时只沿这条链重算该分区</text>
+      <text x="0" y="420" font-size="12" fill="#4A4A46">同一 stage 内的窄依赖变换可以流水线执行；遇到 shuffle 必须等前一 stage 全部完成。</text>
+    </svg>
+    <p class="legend">
+      <span><i class="sw" style="background:#E6F1FB;border:1px solid #185FA5"></i>蓝色 = 代码里的变换 / action</span>
+      <span><i class="sw" style="background:#E1F5EE;border:1px solid #0F6E56"></i>绿色 = 框架负责（存储、Shuffle、调度、容错）</span>
+    </p>
+  </figure>
+
+  <p><strong>图怎么看：</strong>从上往下读。第一行的 <code>flatMap</code> → <code>map</code> → <code>filter</code> 只是把变换<strong>记进血缘</strong>，此刻一份数据都还没读；它们的依赖是"一个分区只依赖上游一个分区"，所以能放在<strong>同一个 Stage</strong> 里流水线执行。中间那条贯穿全宽的绿色带是 Shuffle——<code>reduceByKey</code> 要求同 key 的 value 聚到一起，必须跨分区 all-to-all，于是成为 <strong>Stage 边界</strong>。直到 <code>collect()</code> 这个 action 出现，Spark 才把整条链拆成 Job → Stage → Task 发给 executor。最下面那行是容错的关键：数据不靠多副本备份，靠<strong>沿血缘只重算丢失的那个分区</strong>。</p>
+
+  <h3>对应的 PySpark 写法</h3>
+  <p>下面这一段是官方 API 的标准写法，用来把上图落到真实代码上：</p>
+
+<pre><code>from pyspark import SparkContext
+
+sc = SparkContext("local", "WordCount")
+lines = sc.textFile("hdfs://.../articles.txt")      # 只是指向文件，尚未读取
+pairs = (lines.flatMap(lambda line: line.split())
+              .map(lambda w: (w, 1)))             # 两次 transformation，仍然惰性
+counts = pairs.reduceByKey(lambda a, b: a + b)     # 触发 shuffle，切出新的 stage
+print(counts.collect())                            # action：此刻才真正计算
+sc.stop()</code></pre>
+
+  <div class="warn"><strong>如实说明：</strong>本机<strong>没有安装 PySpark</strong>，因此上面这段 PySpark 代码<strong>没有在本地实跑</strong>；它是对官方 RDD Programming Guide 与 Quick Start 中 API 用法的转写。本资料中所有<strong>数字与输出</strong>都来自下一节那个纯标准库的<strong>机制模拟脚本</strong>实跑，二者性质不同，请勿把模拟计数当成真实集群的性能数据。</div>
+
+  <h3>机制模拟的实跑输出</h3>
+  <p>用一个最小 <code>RDD</code> 类（源数据 + 操作链 + 计数器 + 缓存盒）复现惰性求值、默认重算与缓存命中：<code>flatMap</code> / <code>map</code> / <code>filter</code> 只追加操作链，<code>count()</code> / <code>collect()</code> 才重放整条血缘。</p>
+
+<pre><code>血缘链 = flatMap -&gt; map -&gt; filter
+定义完 3 个 transformation 后，计算次数 = 0
+count()  = 6   计算次数 = 1
+再 count() = 6   计算次数 = 2 （默认每次 action 重算）
+cache() 后 count() = 6   计算次数 = 3
+再 collect() = [('rdd', 1), ('mapreduce', 1), ('shuffle', 1),
+                ('rdd', 1), ('lineage', 1), ('cache', 1)]
+此时计算次数 = 3 （缓存命中，不再重放血缘）</code></pre>
+
+  <p class="pass">对应关系一目了然：官方说"默认每个 transformation 后的 RDD 在每次 action 上都可能被重算"，实跑里第二次 <code>count()</code> 让计数从 1 变 2；调用 <code>cache()</code> 之后第一次 action 把结果存进内存（计数变 3），再 <code>collect()</code> 计数<strong>停在 3 不动</strong>。另外注意 <code>cache()</code> 本身<strong>不触发计算</strong>——它只是打标记。</p>
+
+  <p>再模拟一次"某台 executor 上的分区丢了"，把数据切成 3 个分区各自重放血缘，只重算丢失的第 1 号分区：</p>
+
+<pre><code>三个分区的结果条数 = [1, 2, 3]
+完整结果条数 = 6
+丢失分区编号 = 1  该分区输入行数 = 1  总输入行数 = 3
+只重算丢失分区后，结果与完整结果一致 = True</code></pre>
+
+  <p>这就是论文说的<strong>粗粒度变换</strong>带来的容错：不需要回滚整个作业，也不需要维护多份副本，只沿血缘重放丢失分区对应的那一小段输入即可。</p>
+
+  <h2>应用场景：迭代式机器学习训练</h2>
+
+  <p><strong>场景：</strong>假设要对全站用户行为数据训练一个分类模型，梯度下降需要<strong>反复迭代 5 轮、每轮都扫描同一份训练数据</strong>。用 MapReduce 表达时，每一轮都是一个独立作业：从磁盘读输入 → 计算 → 把新的参数 / 中间结果<strong>写回磁盘</strong>，下一轮再读一遍。用 Spark 则可以在首轮把训练集 <code>cache()</code> 到内存，之后 5 轮直接复用。论文摘要明确指出：RDD 的动机正是<strong>迭代算法</strong>与<strong>交互式数据挖掘</strong>这两类现有框架处理效率低的应用，把数据留在内存里可将性能提升<strong>一个数量级</strong>。</p>
+
+  <figure class="figure">
+    <figcaption>5 轮迭代的 I/O 成本对比（括号内为本地实跑的教学计数模型结果）</figcaption>
+    <svg viewBox="0 0 860 340" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Microsoft YaHei',sans-serif">
+      <title>迭代计算：MapReduce 与 Spark 的 I/O 成本对比</title>
+      <desc>左侧 MapReduce 每轮都要读盘加写盘，5 轮共 10 次磁盘 I/O；右侧 Spark 首轮读盘并把数据缓存进内存，之后 5 轮直接读内存，共 1 次磁盘读加 5 次内存复用。</desc>
+      <defs>
+        <marker id="arw2" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#7A7A74"/>
+        </marker>
+      </defs>
+
+      <!-- 左：MapReduce -->
+      <text x="0" y="18" font-size="13" font-weight="600" fill="#0C447C">MapReduce：每轮一个作业，中间结果落盘</text>
+      <g>
+        <rect x="0" y="30" width="400" height="196" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      </g>
+      <g font-size="11.5" fill="#185FA5">
+        <rect x="18" y="48" width="110" height="34" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="73" y="69" text-anchor="middle">轮1 读盘+写盘</text>
+        <rect x="145" y="48" width="110" height="34" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="200" y="69" text-anchor="middle">轮2 读盘+写盘</text>
+        <rect x="272" y="48" width="110" height="34" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="327" y="69" text-anchor="middle">轮3 读盘+写盘</text>
+        <rect x="18" y="100" width="110" height="34" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="73" y="121" text-anchor="middle">轮4 读盘+写盘</text>
+        <rect x="145" y="100" width="110" height="34" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="200" y="121" text-anchor="middle">轮5 读盘+写盘</text>
+      </g>
+      <line x1="130" y1="65" x2="143" y2="65" stroke="#7A7A74" stroke-width="1.3" marker-end="url(#arw2)"/>
+      <line x1="257" y1="65" x2="270" y2="65" stroke="#7A7A74" stroke-width="1.3" marker-end="url(#arw2)"/>
+      <path d="M327,84 L327,92 L73,92 L73,98" fill="none" stroke="#7A7A74" stroke-width="1.3" stroke-dasharray="3 2" marker-end="url(#arw2)"/>
+      <text x="18" y="166" font-size="11.5" fill="#4A4A46">每轮：读输入 1 次 + 写中间结果 1 次</text>
+      <text x="18" y="188" font-size="12.5" font-weight="600" fill="#0C447C">磁盘读 5 次 / 写 5 次，合计 10 次 I/O</text>
+      <text x="18" y="210" font-size="11.5" fill="#4A4A46">同一份数据被反复从磁盘读出来又写回去</text>
+
+      <!-- 右：Spark -->
+      <text x="450" y="18" font-size="13" font-weight="600" fill="#085041">Spark：首轮读盘并 cache，之后复用内存</text>
+      <g>
+        <rect x="450" y="30" width="410" height="196" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      </g>
+      <g>
+        <rect x="468" y="48" width="170" height="40" rx="6" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+        <text x="553" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="#085041">① 首轮读盘 + cache()</text>
+        <text x="553" y="82" text-anchor="middle" font-size="11" fill="#0F6E56">磁盘读 1 次</text>
+      </g>
+      <line x1="640" y1="68" x2="656" y2="68" stroke="#7A7A74" stroke-width="1.3" marker-end="url(#arw2)"/>
+      <g>
+        <rect x="658" y="44" width="184" height="112" rx="8" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1.2"/>
+        <text x="750" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="#085041">内存中的 RDD</text>
+        <text x="750" y="86" text-anchor="middle" font-size="11" fill="#0F6E56">轮1 / 轮2 / 轮3</text>
+        <text x="750" y="104" text-anchor="middle" font-size="11" fill="#0F6E56">轮4 / 轮5 直接读</text>
+        <text x="750" y="126" text-anchor="middle" font-size="11" fill="#0F6E56">分区丢失则沿血缘重算</text>
+        <text x="750" y="144" text-anchor="middle" font-size="11" fill="#0F6E56">LRU 淘汰，可 unpersist</text>
+      </g>
+      <text x="468" y="188" font-size="12.5" font-weight="600" fill="#085041">磁盘读 1 次，内存复用 5 次</text>
+      <text x="468" y="210" font-size="11.5" fill="#4A4A46">相比 MapReduce 少 9 次磁盘 I/O</text>
+
+      <!-- 底部说明 -->
+      <rect x="0" y="246" width="860" height="76" rx="10" fill="#F1EFE8" stroke="#E3E2DC" stroke-width="0.5"/>
+      <text x="18" y="270" font-size="12.5" font-weight="600" fill="#1F1F1D">为什么 Spark 敢把中间结果放内存：RDD 是不可变的，容错靠血缘重算而非多副本</text>
+      <text x="18" y="291" font-size="11.5" fill="#4A4A46">论文摘要：迭代算法与交互式数据挖掘是 RDD 的两类动机场景，把数据留在内存里可将性能提升一个数量级。</text>
+      <text x="18" y="310" font-size="11.5" fill="#4A4A46">注：上图的 10 次 / 1 次是本地实跑的「教学计数模型」，用于说明成本来源，不是真实集群基准测试。</text>
+    </svg>
+    <p class="legend">
+      <span><i class="sw" style="background:#E6F1FB;border:1px solid #185FA5"></i>每轮落盘的批处理路径</span>
+      <span><i class="sw" style="background:#E1F5EE;border:1px solid #0F6E56"></i>内存复用路径</span>
+    </p>
+  </figure>
+
+  <p><strong>图怎么看：</strong>左边 5 个小框是 5 个独立作业，每个框里都写着"读盘 + 写盘"，因为 MapReduce 的每轮迭代之间<strong>没有可复用的中间状态</strong>，只能靠磁盘传递。右边只有一次磁盘读：首轮把训练集 <code>cache()</code> 成内存里的 RDD，之后 5 轮都从同一份数据取数；丢分区时用血缘重算，内存不够时按 LRU 淘汰或改用 <code>MEMORY_AND_DISK</code>。本地实跑的计数模型给出 <strong>10 次 vs 1 次磁盘读 + 5 次内存复用，少 9 次 I/O</strong>——请把它理解为"成本来自哪里"的示意，而不是性能实测。</p>
+
+  <h3>顺带把 WordCount 的 shuffle 跑一遍</h3>
+  <p>用同一批源数据模拟 <code>map</code> 产出键值对 → <code>reduceByKey</code> 按 key 聚拢（即 shuffle）→ 求和，并用标准库 <code>Counter</code> 独立对照：</p>
+
+<pre><code>map 阶段产出的键值对条数 = 9
+shuffle 后不同 key 的分组数 = 6
+reduceByKey 结果 = {'spark': 3, 'rdd': 2, 'cache': 1,
+                    'lineage': 1, 'mapreduce': 1, 'shuffle': 1}
+对照：Counter 直接求和 = {'spark': 3, 'rdd': 2, 'mapreduce': 1,
+                         'shuffle': 1, 'lineage': 1, 'cache': 1}
+两者一致 = True</code></pre>
+
+  <p>9 个键值对经 shuffle 聚成 6 组，正是"按 key 重新分布数据"的直观体现：分组这一步不改变求和结果，但决定了计算能不能并行收拢。</p>
+
+  <h2>五组易混辨析</h2>
+
+  <div class="card">
+    <div class="sec-t">① Spark 不是「Hadoop 的替代品」，更不是存储系统</div>
+    <p>Spark 是<strong>计算引擎</strong>，官方说它用 Hadoop 的客户端库访问 HDFS 与 YARN，也能跑在 Standalone / YARN / Kubernetes 上。它<strong>不自带分布式文件系统</strong>，常见搭配是"数据放 <a href="./hdfs.html">HDFS</a>、计算用 Spark"。所以"用 Spark 存数据"是错的，正如"用 <a href="./mapreduce.html">MapReduce</a> 存数据"也是错的。它的定位是补上 MapReduce 不擅长的迭代与交互式场景，两者可以共存于同一集群。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">② Transformation 不等于 Action，惰性不等于"没执行"</div>
+    <p><code>map</code> / <code>filter</code> / <code>flatMap</code> 返回<strong>新的 RDD</strong>，只把变换记进血缘；<code>collect</code> / <code>count</code> / <code>reduce</code> / <code>save</code> 才把值送回 driver 或落地，触发一个 <strong>Job</strong>。官方文档给的例子很直白：<code>lines = sc.textFile(...)</code> 得到的<strong>只是一个指向文件的指针</strong>，文件并没有被加载进内存。实跑里"定义完 3 个 transformation 后，计算次数 = 0"说的就是这件事。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">③ cache / persist 不是「立刻执行」，也不是「永久保存」</div>
+    <p><code>cache()</code> 只是<strong>打标记</strong>（等价于默认存储级别 <code>MEMORY_ONLY</code> 的 <code>persist()</code>），第一次在 action 中被计算时才真正把分区留在节点上。而且缓存会<strong>按 LRU 自动淘汰旧分区</strong>，可用 <code>unpersist()</code> 手动移除；缓存本身是容错的，分区丢了会<strong>用创建它的 transformation 自动重算</strong>。官方还提醒：框架会自动持久化部分 shuffle 中间数据，但如果你打算复用结果 RDD，仍建议自己调 <code>persist</code>。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">④ Shuffle 不是「打乱」，shuffle 后元素顺序也不保证</div>
+    <p>与 <a href="./mapreduce.html">MapReduce</a> 那一节呼应：shuffle 在 Spark 里的官方定义是"<strong>重新分布数据，使之按不同方式跨分区分组</strong>"，打乱的是物理位置，逻辑上反而把同 key 聚拢了。更要注意官方那句：shuffle 之后<strong>分区内元素的顺序不确定</strong>（分区集合与分区本身的顺序才是确定的）。想要有序请显式用 <code>mapPartitions</code> 排序、<code>repartitionAndSortWithinPartitions</code> 或 <code>sortBy</code>。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">⑤ 「内存计算」不等于「数据必须全部装进内存」</div>
+    <p>官方提供了多种<strong>存储级别</strong>做内存与 CPU 的取舍：<code>MEMORY_ONLY</code>（默认，放不下的分区不缓存、用到时重算）、<code>MEMORY_AND_DISK</code>（放不下的写磁盘）、<code>MEMORY_ONLY_SER</code>（序列化省空间）、<code>DISK_ONLY</code>，以及带 <code>_2</code> 的副本级别。官方甚至建议"除非计算数据的函数很贵或过滤掉大量数据，否则<strong>不要轻易溢写到磁盘</strong>——重算一个分区可能和从磁盘读一样快"。所以准确的说法是"<strong>优先复用内存中的中间结果</strong>"，而不是"绝不碰磁盘"；shuffle 本身依然涉及磁盘 I/O、序列化与网络 I/O。</p>
+  </div>
+
+  <h2>动手练习</h2>
+  <p>先自己写，再展开对答案。</p>
+
+  <details>
+    <summary>练习 1：指出下面哪一步真正触发计算，并写出这条血缘链</summary>
+<pre><code>rdd = sc.textFile("hdfs://.../log.txt")
+a = rdd.flatMap(lambda l: l.split())
+b = a.map(lambda w: (w, 1))
+c = b.filter(lambda kv: kv[0] != "spark")
+n = c.count()</code></pre>
+    <p>只有最后的 <code>count()</code> 是 action，它触发一个 Job；前面 4 行都只是定义。<strong>血缘链</strong>：<code>源文件 → flatMap → map → filter</code>。要点：<code>textFile</code> 得到的 RDD 只是"指向文件的指针"，官方明确说此刻文件并没有被加载进内存。回到正文：见「惰性求值」与核心机制图。</p>
+  </details>
+
+  <details>
+    <summary>练习 2：为什么连续两次 <code>count()</code> 会把数据算两遍？怎么让第二次不算？</summary>
+<pre><code>再 count() = 6   计算次数 = 2 （默认每次 action 重算）
+cache() 后 count() = 6   计算次数 = 3
+此时计算次数 = 3 （缓存命中，不再重放血缘）</code></pre>
+    <p>要点：官方原话是「默认情况下，每个经过 transformation 的 RDD 在<strong>每次对它运行 action 时都可能被重算</strong>」。原因是 RDD 只记血缘、默认不留结果。解法是 <code>cache()</code> / <code>persist()</code>：第一次 action 把分区存进内存，之后的 action 直接命中。注意实跑数字里 <code>cache()</code> 后第一次 <code>count()</code> 计数仍从 2 涨到 3——<strong>cache 不触发计算，第一次 action 才把结果装进缓存</strong>。回到正文：见「惰性求值」与实跑输出。</p>
+  </details>
+
+  <details>
+    <summary>练习 3：5 轮迭代训练，MapReduce 与 Spark 各要多少次磁盘 I/O？</summary>
+<pre><code>迭代轮数 = 5
+MapReduce：磁盘读 5 次 / 磁盘写 5 次，合计 10 次 I/O
+Spark    ：磁盘读 1 次，内存复用 5 次
+Spark 相对 MapReduce 减少的磁盘 I/O 次数 = 9</code></pre>
+    <p>要点：MapReduce 每轮是独立作业，读输入 + 写中间结果各 1 次；Spark 首轮读盘并 <code>cache()</code>，之后 5 轮直接读内存里的同一份 RDD。<strong>这组数字来自本地实跑的教学计数模型，用于说明成本来源，不是真实基准测试</strong>；论文里的表述是"把数据留在内存中可将性能提升一个数量级"。回到正文：见应用场景图。</p>
+  </details>
+
+  <details>
+    <summary>练习 4：判断正误并说明理由——「cache 之后 RDD 就不会丢了」「shuffle 后每个分区内元素有序」「Spark 自带分布式文件系统」</summary>
+    <p><strong>三句都错。</strong>① 官方说缓存是容错的：分区丢了会<strong>用最初创建它的 transformation 自动重算</strong>，且缓存会被 LRU 淘汰，所以"不会丢"应理解为"丢了也能恢复"；② shuffle 后<strong>分区内元素顺序不确定</strong>，要显式排序（<code>sortBy</code> 等）；③ Spark 是计算引擎，用 Hadoop 客户端库访问 HDFS/YARN，<strong>不自带分布式文件系统</strong>。另补一个常见坑：shuffle 里的 "map tasks / reduce tasks" 命名沿袭 MapReduce，与 Spark 的 <code>map</code> / <code>reduce</code> 操作<strong>没有直接对应关系</strong>。回到正文：见「Shuffle」「Driver、Executor」与辨析 ①③④⑤。</p>
+  </details>
+
+  <h2>自检清单</h2>
+  <ol class="check">
+    <li>能说出 RDD 官方定义，并解释 resilient / distributed / dataset 各指什么</li>
+    <li>能区分 transformation 与 action，说清「惰性」到底记住了什么（血缘）</li>
+    <li>能解释为什么默认每次 action 都会重算，以及 <code>cache()</code> 何时真正生效</li>
+    <li>能说出 shuffle 的官方定义，并列举至少 3 类会触发 shuffle 的操作</li>
+    <li>能讲清 Job → Stage → Task 的层级，以及 shuffle 为什么是 Stage 边界</li>
+    <li>能说出 Driver / Cluster Manager / Executor 各自职责，以及「每个应用有自己的 executor」的后果</li>
+    <li>能判断 shuffle 之后分区内元素是否有序，并给出要有序时的做法</li>
+    <li>能解释「内存计算」不等于「全量数据必须装进内存」——至少说出两种存储级别</li>
+    <li>能说清 Spark 与 <a href="./hdfs.html">HDFS</a> / <a href="./mapreduce.html">MapReduce</a> 的分工，并举出一个 Spark 更合适的迭代场景</li>
+  </ol>
+
+  <hr>
+
+  <h2>可核查来源</h2>
+  <p>以下均为 Apache Spark 官方文档（spark.apache.org，文档版本 4.3.0）与 USENIX 官方论文页，链接已<strong>逐条 curl 验证返回 200</strong>，访问日期 <strong>2026-12-27</strong>。</p>
+  <table>
+    <thead><tr><th style="width:30%">来源</th><th style="width:44%">链接</th><th>支撑内容</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Apache Spark 4.3.0 · Overview</td>
+        <td><a href="https://spark.apache.org/docs/latest/index.html">spark.apache.org/docs/latest/index.html</a></td>
+        <td>统一分析引擎定义、高层 API、内置模块清单、部署方式与运行环境</td>
+      </tr>
+      <tr>
+        <td>Apache Spark · RDD Programming Guide</td>
+        <td><a href="https://spark.apache.org/docs/latest/rdd-programming-guide.html">spark.apache.org/docs/latest/rdd-programming-guide.html</a></td>
+        <td>RDD 定义、惰性求值、transformation / action、血缘重算与容错缓存、存储级别、Shuffle 定义与触发操作</td>
+      </tr>
+      <tr>
+        <td>Apache Spark · Cluster Mode Overview</td>
+        <td><a href="https://spark.apache.org/docs/latest/cluster-overview.html">spark.apache.org/docs/latest/cluster-overview.html</a></td>
+        <td>Driver / SparkContext / Cluster Manager / Executor 架构，Job、Stage、Task 官方术语表，4040 Web UI</td>
+      </tr>
+      <tr>
+        <td>Apache Spark · Job Scheduling</td>
+        <td><a href="https://spark.apache.org/docs/latest/job-scheduling.html">spark.apache.org/docs/latest/job-scheduling.html</a></td>
+        <td>「job 是一次 action 及其所需 tasks」、每个 job 划分为 stages</td>
+      </tr>
+      <tr>
+        <td>Apache Spark · Spark SQL, DataFrames and Datasets Guide</td>
+        <td><a href="https://spark.apache.org/docs/latest/sql-programming-guide.html">spark.apache.org/docs/latest/sql-programming-guide.html</a></td>
+        <td>Spark SQL 的结构信息带来额外优化、DataFrame / Dataset 定义、同一执行引擎</td>
+      </tr>
+      <tr>
+        <td>Apache Spark · Structured Streaming Programming Guide</td>
+        <td><a href="https://spark.apache.org/docs/latest/streaming/index.html">spark.apache.org/docs/latest/streaming/index.html</a></td>
+        <td>建立在 Spark SQL 引擎上、微批处理、端到端 exactly-once、100ms / 1ms 延迟与两种处理模式</td>
+      </tr>
+      <tr>
+        <td>USENIX · NSDI '12 论文页《Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing》</td>
+        <td><a href="https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia">usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia</a><br><a href="https://www.usenix.org/system/files/conference/nsdi12/nsdi12-final138.pdf">论文 PDF（nsdi12-final138.pdf）</a></td>
+        <td>论文标题、作者（Matei Zaharia 等，UC Berkeley）、Best Paper、摘要中「迭代算法与交互式数据挖掘」两类动机、「粗粒度变换」与一个数量级的性能提升</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <strong>关于版本的如实说明：</strong>官方文档 <code>docs/latest</code> 会随版本更新，本次访问时页面标注为 <strong>Spark 4.3.0</strong>；Structured Streaming 编程指南自 Spark 4.0.0 起已拆分到 <code>streaming/index.html</code>，来源表用的是新地址（旧地址仍返回 200，但只有一行跳转说明）。本机上一轮做 MapReduce 时 <code>usenix.org</code> 不可达，<strong>本轮已恢复可达</strong>，因此这次把 NSDI'12 论文正式列入来源表，并核对了 PDF 内的作者与会议信息。
+  </div>
+
+  <div class="tip">
+    <strong>本资料中所有数字与输出均来自本地 Python 3.13.12 实跑的「机制模拟脚本」</strong>（纯标准库，非 PySpark）：惰性求值与缓存命中计数（0 → 1 → 2 → 3 → 3）、分区丢失只重算 1/3 输入后结果一致 True、5 轮迭代的 10 次 vs 1 次 + 5 次 I/O 计数模型、以及 9 个键值对经 shuffle 聚成 6 组与 Counter 对照一致 True。<strong>这些是机制示意，不是真实 Spark 集群的运行结果或性能基准。</strong>PySpark 示例代码本机未安装、未实跑，已在对应段落单独标注。
+  </div>
+
+  <p class="foot">
+    大数据四件套 ③ · 前接 <a href="./hdfs.html">hdfs.html</a>（存储层）与 <a href="./mapreduce.html">mapreduce.html</a>（一次扫描的批处理模型）·
+    本系列计划：HDFS → MapReduce → <strong>Spark</strong> → NoSQL，最后用 <code>index.html</code> 串成概念网络 ·
+    学习资料由 AI 起草，<strong>请务必人工核查后再作为笔记定稿</strong>（核对事实、改写解释、补充自己的理解），核查记录建议写进 README。
+  </p>
+
+</div>
+</body>
+</html>
