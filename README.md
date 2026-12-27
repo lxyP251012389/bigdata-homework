@@ -19,7 +19,7 @@ bigdata-homework/
 ├── 对话.md                    # 本次作业的 AI 对话记录（含被推翻的错误结论）
 ├── learning-materials/
 │   ├── index.html            # 目录页：概念网络图 + 三条主线，串起全部 12 份资料
-│   ├── hdfs.html             # 概念学习资料：HDFS（大数据四件套之一）
+│   ├── hdfs.html             # 概念学习资料：HDFS（四件套之一；2026-12-27 深化：蓝绿灰 + 内联 SVG + 官方表述辨析 + 量化模型 + 概念关联）
 │   ├── mapreduce.html        # 概念学习资料：MapReduce（大数据四件套之二，含 Streaming 实跑）
 │   ├── spark.html            # 概念学习资料：Spark（大数据四件套之三，含机制模拟实跑）
 │   ├── nosql.html            # 概念学习资料：NoSQL（大数据四件套之四，含机制模拟实跑）
@@ -131,7 +131,7 @@ Python 语法地基已凑齐四份：`python-变量类型.html`（八种类型 +
 |---|---|---|
 | `git-push-flow` Skill | 根据本机真实踩坑记录生成骨架与规则，并持续迭代 | 全部流程在真实仓库实测过；验证脚本输出 SYNCED |
 | `concept-learner` Skill | 生成流程框架与八板块结构 | 逐条执行过一次（HDFS），结构可用 |
-| `learning-materials/hdfs.html` | 起草正文与可视化图 | **所有参考来源链接逐条 curl 验证返回 200**，访问日期标注在文内 |
+| `learning-materials/hdfs.html` | 起草初版正文与可视化图；2026-12-27 深化：统一蓝绿灰配色、去掉 Mermaid CDN 改为 2 张内联 SVG（读写架构图 / 写入与分析两阶段图），补「官方表述里容易被忽略的几点」「块/副本/小文件量化」「与其余概念的关联」三块 | **6 条官方来源 curl 验证返回 200**（hadoop.apache.org 的 HdfsDesign / 文档首页 / HdfsUserGuide / ClusterSetup / MapReduceTutorial + IBM think/topics/hdfs；原有 3 条于 2026-12-27 逐条复核仍 200，新补 3 条 2026-12-27 验证），访问日期标注在文内；**全部量化数字来自本地 Python 3.13.12 实跑的纯标准库教学计数模型**（500GB 按 128MB → 4000 块、3 副本 → 12000 块副本 / 物理 1500 GB；同数据量拆成 50KB 小文件元数据条目相差 2621 倍）；HTML 标签闭合、2 张内联 SVG 的 XML 合法性、配色仅蓝绿灰、零外链、站内链接存在性、Mermaid 清除已用解析器自检通过，并用 Edge 无头截图确认两张图排版无重叠（修过文字重叠与心跳虚线穿字）；**正文待本人复核**（HdfsCommands.html / HdfsErasureCoding.html 返回 404 未列入来源表，已在文内如实说明；上述计数为教学模型，非真实集群运行结果） |
 | `python-4次学习地图.html` | 起草编排与练习设计 | 已按四次课的课时约束复核 |
 | `learning-materials/python-运算符.html` | 起草正文、优先级表与易混辨析 | 待本人复核（第 1 次课配套） |
 | `learning-materials/python-变量类型.html` | 起草正文、类型地图与练习 | **所有代码示例在本地 Python 3.13 实跑，输出逐条核对**；**4 条 python.org 来源 curl 验证 200**（访问日期 2026-10-10）；正文待本人复核 |
