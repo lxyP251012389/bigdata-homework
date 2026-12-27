@@ -21,6 +21,7 @@ bigdata-homework/
 │   ├── hdfs.html             # 概念学习资料：HDFS（大数据四件套之一）
 │   ├── mapreduce.html        # 概念学习资料：MapReduce（大数据四件套之二，含 Streaming 实跑）
 │   ├── spark.html            # 概念学习资料：Spark（大数据四件套之三，含机制模拟实跑）
+│   ├── nosql.html            # 概念学习资料：NoSQL（大数据四件套之四，含机制模拟实跑）
 │   ├── python-运算符.html     # Python 语法地基：七类运算符
 │   ├── python-变量类型.html   # Python 语法地基：八种常用类型 + 可变/不可变
 │   ├── python-流程控制.html   # Python 语法地基：分支 / 循环 / 跳转
@@ -103,7 +104,7 @@ python scripts/_verify_chi2.py         # 用 scipy 复核卡方计算
 
 > 用 concept-learner 学习「MapReduce」 / 生成「Spark」的概念学习资料
 
-已生成：`learning-materials/hdfs.html`（HDFS）、`learning-materials/mapreduce.html`（MapReduce）、`learning-materials/spark.html`（Spark）。计划中的四件套：**HDFS → MapReduce → Spark → NoSQL**（目前推进到 Spark），最后用目录页 `index.html` 串起概念之间的联系。
+已生成：`learning-materials/hdfs.html`（HDFS）、`learning-materials/mapreduce.html`（MapReduce）、`learning-materials/spark.html`（Spark）、`learning-materials/nosql.html`（NoSQL）。计划中的四件套 **HDFS → MapReduce → Spark → NoSQL** 至此齐全，下一步用目录页 `index.html` 串起概念之间的联系。
 
 Python 语法地基已凑齐四份：`python-变量类型.html`（八种类型 + 可变/不可变）→ `python-运算符.html`（七类运算符）→ `python-流程控制.html`（分支/循环/跳转）→ `python-序列.html`（索引/切片/可变不可变/拷贝/解包）。最后这份把前三份散落的「可变性」概念收束到序列上——`b = a` 为什么改 b 就是改 a、浅拷贝为什么挡不住嵌套列表、`range` 为什么不算真的列表，都用 id 与内存图讲透。
 
@@ -137,6 +138,7 @@ Python 语法地基已凑齐四份：`python-变量类型.html`（八种类型 +
 | `learning-materials/python-序列.html` | 起草正文、内存/拷贝示意图、易混辨析与 4 道练习答案 | **11 条 python.org 官方来源（tutorial / stdtypes / slicings / copy / functions / reference）curl 验证 200**（访问日期 2026-12-10）；**8 组代码示例在本地 Python 3.13.14 实跑**，输出取自真实运行结果（切片 `w[1:5:2]='yh'`、`w[::-1]='nohtyP'`；别名 `a is b=True`；浅拷贝共享 `origin[1] is shallow[1]=True` vs 深拷贝 `False`；`range(1e9)` 惰性 `len=10亿` 但不占内存；默认参数列表 `add_bad` 两次都返回 `[1,2]` 的坑）；HTML 标签闭合、2 张内联 SVG 合法性、零外链、配色仅蓝绿灰已用解析器自检通过，并用 Edge 无头截图确认两张图排版无重叠；**正文待本人复核** |
 | `learning-materials/mapreduce.html` | 起草正文、两张数据流图与练习答案 | **4 条 hadoop.apache.org 官方来源 curl 验证 200**（访问日期 2026-10-18）；**全部代码在本地 Python 3.13.12 实跑**，输出取自真实运行结果（词频统计 13→5 个键值对、Combiner 前后一致 True、平均值反例 4.0 vs 4.5、Streaming mapper/reducer 管道）；HTML 标签闭合与 2 张内联 SVG 的 XML 合法性已用解析器自检通过；**正文待本人复核**（原始论文链接因本机无法访问 research.google / usenix.org 未列入来源表） |
 | `learning-materials/spark.html` | 起草正文、血缘/Stage 图与迭代 I/O 对比图、5 组易混辨析与 4 道练习答案 | **8 条官方来源 curl 验证返回 200**（spark.apache.org 文档 6 页，访问时为 4.3.0；usenix.org 的 NSDI'12 论文页与 PDF；访问日期 2026-12-27，本轮 usenix.org 已恢复可达）；**全部数字与输出来自本地 Python 3.13.12 实跑的纯标准库「机制模拟脚本」**（惰性求值计数 0→1→2→3→3、分区丢失只重算 1/3 输入后结果一致 True、5 轮迭代 10 次 vs 1 次 + 5 次内存复用、9 个键值对经 shuffle 聚成 6 组与 Counter 一致 True）；HTML 标签闭合、2 张内联 SVG 合法性、零外链、配色仅蓝绿灰已用解析器自检通过，并用 Edge 无头截图确认两张图排版无重叠；**正文待本人复核**（本机未装 PySpark，示例 PySpark 代码未实跑、已在文内标注；上述计数为教学模型，非真实集群性能数据） |
+| `learning-materials/nosql.html` | 起草正文、分片/复制机制图与高并发读场景图、5 组易混辨析与 4 道练习答案 | **8 条官方来源 curl 验证返回 200**（AWS 官方 NoSQL 百科 1 条 + MongoDB 官方手册 3 条 + Apache Cassandra 官方文档 2 条 + Apache HBase 参考指南 1 条 + Redis 官方文档 1 条；访问日期 2026-12-27）；**全部数字与输出来自本地 Python 3.13.12 实跑的纯标准库「机制模拟脚本」**（分片迁移 754/1000 vs 151/1000、quorum 五组对照 `W+R>RF` 全 True 而 ≤ 全 False、可能读到旧值的副本 `['r2','r3']`、文档内嵌 1 次读取 vs 关系型 4 次读取且作者一致 True、异步复制传播前后读 secondary 为 v1→v2）；HTML 标签闭合、2 张内联 SVG 合法性、零外链、配色仅蓝绿灰已用解析器自检通过，并用 Edge 无头截图确认两张图排版无重叠；**正文待本人复核**（本机未装 MongoDB / Cassandra / Redis，模拟脚本为教学计数模型、非真实数据库结果；CAP 原始论文页面因 dl.acm.org 返回 403、research.google 返回 000 未列入来源表，已在文内如实说明） |
 | `learning-materials/statistical-analysis.html` | 起草《统计与数据分析》第 19–22 节正文、两张流程图与 4 道练习答案 | **6 条官方来源（NIST 统计手册 5 条 + Python 官方文档）curl 验证返回 200**（访问日期 2026-12-08）；**全部代码在本地 Python 3.13.14 实跑**，输出取自真实运行结果（均值 80.4、中位数 81.5、标准差 11.03、IQR 16.75；t=1.549、df=9、双侧 p=0.1559、95% CI 72.51–88.29；r=0.7746；χ²=9.0909、df=1、p=0.002569、Cramér's V=0.3015）；HTML 标签闭合与 2 张内联 SVG 已用解析器自检通过；**正文待本人复核**（原课程站点 sda.yangzch.cn 已无法访问，内容依据截图目录与专业知识重建，非照抄原稿） |
 | `learning-materials/data-visualization.html` | 起草图表选型决策树、matplotlib 对象模型图、易混辨析与 4 道练习答案 | **9 条官方来源（matplotlib 官方文档 5 条 + NIST 统计手册 4 条）curl 验证返回 200**（访问日期 2026-12-08）；**全部代码在项目 `.venv` 实跑**（matplotlib 3.11.2 / pandas 2.2.3 / numpy 2.5.4，Python 3.12.14），分组条形图由脚本直接输出 SVG 内嵌（非手绘示意），图内数字取自 `output/类别变量_类别汇总.csv` 真实结果（党政机关 21/13、家庭未就业 3/12、最大差值 9 人）；「中文字形缺失」警告文案取自真实运行输出；HTML 标签闭合、3 张内联 SVG 合法性、零外部资源引用均已用解析器自检通过，并用 Edge 无头渲染截图确认排版无重叠；**正文待本人复核** |
 | `learning-materials/data-cleaning.html` | 起草六步清理流水线、规则顺序陷阱图、易混辨析与 4 道练习答案 | **7 条官方来源（pandas 2 条 + scikit-learn 2 条 + Python 官方 3 条）curl 验证返回 200**（访问日期 2026-12-08）；**直接运行仓库内 `scripts/06_类别变量清洗.py` 取得全部数字**（编码 gb18030、清洗 3 处、真空值 1 个、别名 2 条、48 种写法→8 类、编码后 53×24、独热 18 列），**重跑后 `output/*.csv` 无变化（幂等已确认）**；规则顺序反转的误判结果、`UnicodeDecodeError` 报错原文、独热每行和为 1 均为实跑输出；清洗前后对比图由 matplotlib 3.11.2 实跑生成 SVG 内嵌；HTML 标签闭合、3 张 SVG 合法性、零外链、配色仅蓝绿灰已自检通过，并用 Edge 无头截图确认排版；**正文待本人复核** |

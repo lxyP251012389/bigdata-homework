@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoSQL 学习资料</title>
+<style>
+  :root{
+    --bg:#F7F7F4;
+    --card:#FFFFFF;
+    --ink:#1F1F1D;
+    --ink2:#4A4A46;
+    --ink3:#7A7A74;
+    --line:#E3E2DC;
+    --blue:#185FA5;
+    --blue-l:#E6F1FB;
+    --blue-d:#0C447C;
+    --teal:#0F6E56;
+    --teal-l:#E1F5EE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:48px 28px 80px;}
+  h1{font-size:28px;font-weight:600;margin:0 0 8px;letter-spacing:-0.3px;}
+  .sub{color:var(--ink3);font-size:14px;margin:0 0 32px;}
+  h2{font-size:19px;font-weight:600;margin:44px 0 14px;}
+  h3{font-size:16px;font-weight:600;margin:0 0 6px;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 12px;padding-left:22px;}
+  li{margin:2px 0;}
+  code{
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    background:#F1EFE8;
+    padding:1px 5px;
+    border-radius:4px;
+  }
+  pre{
+    background:#2C2C2A;
+    color:#F1EFE8;
+    padding:14px 16px;
+    border-radius:10px;
+    overflow-x:auto;
+    font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;
+    font-size:13px;
+    line-height:1.65;
+    margin:10px 0 14px;
+  }
+  pre code{background:none;color:inherit;padding:0;font-size:13px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px 26px 20px;
+    margin:0 0 20px;
+  }
+  .card-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+  .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+    flex:0 0 auto;transform:translateY(3px);
+  }
+  .goal{
+    background:var(--blue-l);border-radius:10px;padding:10px 14px;
+    font-size:14px;color:var(--blue-d);margin:10px 0 16px;
+  }
+  .sec-t{
+    font-size:13px;font-weight:600;color:var(--ink3);
+    letter-spacing:0.4px;margin:18px 0 4px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#F1EFE8;font-weight:600;font-size:13px;}
+  td code{font-size:12.5px;}
+  .pass{
+    background:var(--teal-l);border-left:3px solid var(--teal);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:#085041;margin:16px 0 0;
+  }
+  .warn{
+    background:#F1EFE8;border-left:3px solid var(--ink3);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--ink);margin:12px 0;
+  }
+  .tip{
+    background:var(--blue-l);border-left:3px solid var(--blue);
+    border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;
+    color:var(--blue-d);margin:12px 0;
+  }
+  details{
+    border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;background:#FCFCFA;margin:8px 0 12px;
+  }
+  summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);}
+  details pre{margin:10px 0 0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:700px){.grid2{grid-template-columns:1fr;}}
+  .mini{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#FCFCFA;}
+  .mini h3{font-size:14px;}
+  .mini p{font-size:13.5px;color:var(--ink2);margin:0;}
+  ol.check{list-style:none;padding-left:0;}
+  ol.check li{padding-left:26px;position:relative;margin:6px 0;font-size:14px;}
+  ol.check li::before{
+    content:"";position:absolute;left:0;top:7px;
+    width:14px;height:14px;border:1.5px solid var(--ink3);border-radius:4px;
+  }
+  a{color:var(--blue);}
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0;}
+  .foot{font-size:13px;color:var(--ink3);margin-top:36px;}
+  .tag{
+    display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;
+    background:var(--blue-l);color:var(--blue-d);margin-left:6px;
+  }
+  .figure{
+    border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px 12px;background:#FCFCFA;margin:16px 0 10px;
+  }
+  .figure figcaption{font-size:13px;color:var(--ink3);margin:0 0 10px;}
+  .legend{font-size:13px;color:var(--ink2);margin:10px 0 0;}
+  .legend span{margin-right:18px;}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;}
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    pre{background:#F1EFE8;color:#1F1F1D;}
+    details{border:none;}
+    details pre{display:block !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>NoSQL</h1>
+  <p class="sub">大数据四件套 ④ · 属于「分布式存储 / 在线数据服务」模块 · 建议 45–60 分钟学完并做完练习</p>
+
+  <div class="tip">
+    <strong>先搞清楚它解决什么问题：</strong>前面三份讲的是<strong>存得下</strong>（<a href="./hdfs.html">HDFS</a>）和<strong>算得快</strong>（<a href="./mapreduce.html">MapReduce</a>、<a href="./spark.html">Spark</a>），都是面向<strong>大批量分析</strong>的；而应用要对外提供服务时，需要的是<strong>按 key 随机读写一条记录、低延迟、能随流量横向加机器</strong>。NoSQL 就是为这类场景而生的一批数据库的统称。AWS 官方的说法是：现代应用的数据来自社交媒体、智能传感器等 disparate 来源，<strong>并不整齐地符合关系模型</strong>，强行套表结构会在规模上带来冗余、重复与性能问题。
+  </div>
+
+  <h2>NoSQL 速览</h2>
+  <table>
+    <thead>
+      <tr><th style="width:20%">维度</th><th>内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>它是什么</td><td><strong>一类非关系型数据库的统称</strong>，不是一个产品。AWS 官方：NoSQL 是 <strong>not only SQL</strong> 或 non-SQL，常与「非关系型」互换使用；这些库为特定数据模型设计、用<strong>灵活的 schema</strong> 存数据、易于扩展</td></tr>
+      <tr><td>为什么出现</td><td>关系模型把数据<strong>归一化到多张表</strong>并用主外键约束关系，适合强一致事务；但在超大容量、高吞吐、数据形态各异时，单机纵向扩展有上限，需要靠<strong>分布式架构水平扩展</strong></td></tr>
+      <tr><td>主要数据模型</td><td><strong>键值</strong>（Redis / DynamoDB）、<strong>文档</strong>（MongoDB / DocumentDB）、<strong>列族 / 宽列</strong>（Cassandra / HBase）、<strong>图</strong>（Neo4j / Neptune）；AWS 还列出内存库、搜索库等专用类型</td></tr>
+      <tr><td>共同手法</td><td>按<strong>分区键 / shard key</strong> 分片（sharding）横向切数据 + 每份数据<strong>复制到多个节点</strong>（replication）；用<strong>可调一致性</strong>在一致性与可用性 / 延迟之间取舍</td></tr>
+      <tr><td>取舍</td><td>AWS 官方：多数 NoSQL 库<strong>放宽了关系型 ACID 的部分属性</strong>，换取更灵活的数据模型与水平扩展能力，适合高吞吐、低延迟、要突破单机限制的场景</td></tr>
+      <tr><td>不擅长</td><td>跨多表的复杂 join 与强一致多记录事务；数据高度结构化、规模单机就够的场景；以及<strong>替代 HDFS / 数仓做全量扫描分析</strong>（那是 OLAP，不是在线 serving）</td></tr>
+    </tbody>
+  </table>
+
+  <h2>五个必须理解的点</h2>
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">1</span>
+      <h3>四类数据模型，不是一个东西</h3>
+    </div>
+    <div class="goal">AWS 官方按「数据模型」给 NoSQL 分类；不同模型<strong>优化的访问方式不同</strong>，选型先看查询长什么样。</div>
+
+    <table>
+      <thead><tr><th style="width:18%">模型</th><th style="width:34%">存什么</th><th>典型场景与代表产品（官方页面列举）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>键值</strong></td><td>键 → 值的集合，键是唯一标识，值可以是简单对象或复合对象</td><td>高度可分区、水平扩展能力强；游戏、广告技术、IoT。代表：DynamoDB、Redis</td></tr>
+        <tr><td><strong>文档</strong></td><td>JSON / BSON 文档，字段-值对，可含内嵌文档与数组</td><td>目录、用户档案、内容管理——每份文档各不相同且随应用演进。代表：MongoDB、DocumentDB</td></tr>
+        <tr><td><strong>列族 / 宽列</strong></td><td>按行键与列族组织的分布式存储</td><td>PiB 级、跨机房复制、始终可用的低延迟读写。代表：Cassandra（官方文档）、HBase（官方参考指南）</td></tr>
+        <tr><td><strong>图</strong></td><td><strong>节点</strong>存实体、<strong>边</strong>存关系（边有起点、终点、类型、方向）</td><td>社交网络、推荐引擎、反欺诈、知识图谱。代表：Neptune、Neo4j</td></tr>
+      </tbody>
+    </table>
+
+    <p class="pass">AWS 还列出<strong>内存库</strong>（消除磁盘访问，微秒级响应，用于排行榜、会话存储、实时分析）与<strong>搜索库</strong>（用索引处理日志、图像等非结构化内容）。这说明 NoSQL 的"N"更像"<strong>为特定用途专门构建</strong>"，而不是某个统一标准。</p>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">2</span>
+      <h3>灵活 schema 与去规范化</h3>
+    </div>
+    <div class="goal">官方最直白的对比：关系型把一条记录<strong>拆开归一化</strong>到多张表，NoSQL 常把相关数据<strong>放进同一个文档</strong>。</div>
+
+    <p>AWS 用一本书做例子：关系型里一本书被拆到 <strong>Books</strong>（ISBN / 书名 / 版次）、<strong>Authors</strong>（AuthorID / 姓名）、<strong>Author-ISBN</strong>（关联表）三张表，靠主外键保证参照完整性，为<strong>存储</strong>优化；而 NoSQL 里通常<strong>一个文档就装下 ISBN、书名、版次、作者 ID 与姓名</strong>，为<strong>开发直观性与水平扩展性</strong>优化。MongoDB 官方文档说得更细：文档由<strong>字段-值对</strong>组成，字段值可以是<strong>其他文档、数组、文档数组</strong>，还支持点号记法访问内嵌字段；<code>_id</code> 是保留主键，单个 BSON 文档最大 <strong>16 MiB</strong>。</p>
+
+    <p>这就是常说的<strong>去规范化 / 内嵌</strong>：把"经常一起读"的东西放一起，用一次读取换掉多次 join。代价是同一份信息可能在多处重复，更新时要自己维护一致性——<strong>这是用写入成本换读取成本</strong>。</p>
+
+    <div class="tip"><strong>为什么和前面三份资料有关？</strong>前面的 HDFS / MapReduce / Spark 处理的都是"整批扫一遍"，数据怎么排主要影响吞吐量；NoSQL 面对的是"按 key 精确取一条"，所以<strong>数据怎么放、放在哪台机器上</strong>直接决定延迟。这是从 OLAP 思维切到 OLTP 思维的关键。</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">3</span>
+      <h3>分片：水平扩展的起点</h3>
+    </div>
+    <div class="goal">MongoDB 官方定义：<strong>sharding 是把数据分布到多台机器上的方法</strong>，用来支撑超大数据集与高吞吐操作。</div>
+
+    <p>官方先讲清两种扩展方式：<strong>纵向扩展</strong>（换更强的 CPU、加内存、扩存储）受硬件与云厂商配置的实际上限约束；<strong>横向扩展</strong>把数据集与负载切到多台服务器，每台只承担一部分，成本可能低于一台高端机，代价是基础设施与维护更复杂。分片集群由三部分组成：<strong>shard</strong>（每个分片持有数据的子集，<strong>且必须部署为 replica set</strong>）、<strong>mongos</strong>（查询路由器，客户端与集群之间的接口）、<strong>config servers</strong>（存元数据与配置）。</p>
+
+    <p><strong>shard key</strong> 由文档里的一个或多个字段构成，决定文档分布到哪个分片；数据再被切成有上下界的 <strong>chunk</strong>。查询带上 shard key（或复合键前缀）时，<code>mongos</code> 可以<strong>定向</strong>到特定分片；不带就要 <strong>scatter/gather 广播到所有分片</strong>，官方明确说这类查询可能长时间运行。分片策略有<strong>哈希分片</strong>（分布更均匀，但范围查询更容易广播）与<strong>范围分片</strong>（相近键值更可能在同一 chunk，便于定向，但选错 shard key 会造成数据倾斜）。</p>
+
+    <div class="pass"><strong>怎么把 key 映射到节点，差别很大。</strong>Cassandra 官方文档专门对比了两种做法：朴素做法是 <code>hash(key) % 节点数</code>，但<strong>加一个节点就可能让几乎全部映射失效</strong>；Cassandra 用<strong>一致性哈希 + token ring</strong>，把节点映射到环上的一个或多个 token，key 哈希后沿环"走"到下一个节点，因此节点数量变化时<strong>只需移动一小部分 key</strong>。官方还用 <strong>vnode（虚拟节点）</strong>让每个物理节点持有多个 token，使扩容时数据分担更均匀。</div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">4</span>
+      <h3>复制与可调一致性</h3>
+    </div>
+    <div class="goal">分片解决<strong>容量与吞吐</strong>，复制解决<strong>冗余与可用性</strong>——两者叠加，不是二选一。</div>
+
+    <p>MongoDB 官方：一个 <strong>replica set</strong> 是"维护同一份数据集的一组 <code>mongod</code> 进程"，提供冗余与高可用；其中<strong>有且只有一个 primary</strong> 接收所有写操作，其余是 secondary，通过<strong>异步</strong>复制 primary 的 oplog 来跟上数据。primary 不可用时，合格的 secondary 发起<strong>选举</strong>选出新 primary（默认 <code>electionTimeoutMillis</code> 为 10 秒）。官方特别提醒：<strong>异步复制意味着从 secondary 读，可能读到不反映 primary 状态的数据</strong>；默认客户端读 primary，但可以通过 read preference 改。</p>
+
+    <p>Cassandra 官方把这件事做成<strong>可调一致性</strong>：复制因子 <strong>RF</strong> 决定一份分区有几个副本；一致性级别是 Dynamo 式 <code>R + W &gt; N</code> 机制的一个版本——<strong>选择读写各需多少副本响应</strong>。官方原话是"一般会选择让读写副本集合<strong>重叠</strong>的级别，使所有已确认的写对后续读可见"，通常写成 <code>W + R &gt; RF</code>。例如 <code>RF=3</code> 时 <code>QUORUM</code> 要求至少 <code>2/3</code> 副本响应，读写都用 QUORUM 就保证至少有一个副本同时参与了两者。可选的级别包括 <code>ONE</code> / <code>TWO</code> / <code>THREE</code> / <code>QUORUM</code> / <code>ALL</code> / <code>LOCAL_QUORUM</code> 等。</p>
+
+    <div class="warn"><strong>易错：</strong>Cassandra 官方明确写道——<strong>写操作总是发给所有副本</strong>，一致性级别只控制协调者<strong>等多少响应</strong>再回客户端。所以"W=1 就是只写一个节点"是错的；它只是不等其余副本确认。另外 MongoDB 官方也说明副本集上<strong>支持多文档事务</strong>，因此"NoSQL 完全没有事务"同样不准确。</div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card">
+    <div class="card-head">
+      <span class="num">5</span>
+      <h3>它在四件套里的位置：在线 serving 层</h3>
+    </div>
+    <div class="goal">四件套不是四个互相替代的竞品，而是<strong>一条数据链路上的不同角色</strong>。</div>
+
+    <table>
+      <thead><tr><th style="width:22%">概念</th><th style="width:30%">角色</th><th>典型访问方式</th></tr></thead>
+      <tbody>
+        <tr><td><a href="./hdfs.html">HDFS</a></td><td>分布式文件存储</td><td>大文件切成块，顺序批量读</td></tr>
+        <tr><td><a href="./mapreduce.html">MapReduce</a></td><td>一次扫描的批处理模型</td><td>全量数据 map → shuffle → reduce，中间结果落盘</td></tr>
+        <tr><td><a href="./spark.html">Spark</a></td><td>内存复用的统一分析引擎</td><td>迭代 / 交互式分析，中间结果缓存在内存</td></tr>
+        <tr><td><strong>NoSQL</strong></td><td><strong>在线数据服务 / 随机读写</strong></td><td>按 key 低延迟读写单条记录，随流量水平扩展</td></tr>
+      </tbody>
+    </table>
+
+    <p>一条常见的实际链路是：业务数据<strong>写进 NoSQL 支撑线上请求</strong>，定期把数据导出到 HDFS 类存储，再用 Spark / MapReduce 做离线分析，分析结果回写成可供查询的宽表或缓存。AWS 官方也把 NoSQL 描述为"面向需要灵活数据模型、大数据量与低延迟的应用"，并指出这类低延迟是<strong>通过放宽关系型数据库的部分一致性限制</strong>换来的——这与 Spark 用内存换迭代时间、MapReduce 用磁盘换简单容错，是同一种"用某种代价换某种能力"的思路。</p>
+  </div>
+
+  <h2>核心机制：分片 + 复制 + 读写路径</h2>
+
+  <figure class="figure">
+    <figcaption>一次按 key 的请求如何走过路由、分片与副本；蓝色是数据/分片，绿色是框架负责的部分</figcaption>
+    <svg viewBox="0 0 860 430" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Microsoft YaHei',sans-serif">
+      <title>NoSQL 分片、复制与读写路径</title>
+      <desc>客户端请求经查询路由器按 shard key 定位到三个分片之一；每个分片是一个副本集，含一个主副本与两个从副本；写操作发给所有副本并等待 W 个响应，读操作从 R 个副本取最新值；W+R 大于复制因子时读写副本集合必然重叠。</desc>
+      <defs>
+        <marker id="arw" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#7A7A74"/>
+        </marker>
+      </defs>
+
+      <!-- 顶部路由 -->
+      <g>
+        <rect x="0" y="24" width="170" height="58" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="85" y="48" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">客户端</text>
+        <text x="85" y="67" text-anchor="middle" font-size="11.5" fill="#185FA5">带 shard key 的请求</text>
+      </g>
+      <g>
+        <rect x="215" y="24" width="240" height="58" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="335" y="48" text-anchor="middle" font-size="13" font-weight="600" fill="#085041">mongos / 协调者</text>
+        <text x="335" y="67" text-anchor="middle" font-size="11.5" fill="#0F6E56">按分区键定位，带键则定向</text>
+      </g>
+      <g>
+        <rect x="500" y="24" width="360" height="58" rx="8" fill="#FFFFFF" stroke="#185FA5" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="680" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">不带 shard key</text>
+        <text x="680" y="67" text-anchor="middle" font-size="11.5" fill="#185FA5">scatter/gather 广播到所有分片（官方称可能长时间运行）</text>
+      </g>
+      <line x1="172" y1="53" x2="211" y2="53" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+
+      <!-- 三个分片 -->
+      <text x="0" y="108" font-size="12" font-weight="600" fill="#7A7A74">数据按 shard key 切成 3 个分片；每个分片自身又是一个副本集</text>
+      <line x1="335" y1="84" x2="335" y2="96" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw)"/>
+      <g>
+        <rect x="0" y="122" width="260" height="150" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="130" y="146" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">分片 1 · key 范围 A</text>
+        <rect x="18" y="160" width="224" height="30" rx="6" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1"/>
+        <text x="130" y="180" text-anchor="middle" font-size="11.5" font-weight="600" fill="#085041">主副本 primary</text>
+        <rect x="18" y="198" width="106" height="30" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="71" y="218" text-anchor="middle" font-size="11" fill="#185FA5">从副本 1</text>
+        <rect x="136" y="198" width="106" height="30" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="189" y="218" text-anchor="middle" font-size="11" fill="#185FA5">从副本 2</text>
+        <text x="130" y="251" text-anchor="middle" font-size="11" fill="#185FA5">RF = 3（一主两从）</text>
+      </g>
+      <g>
+        <rect x="300" y="122" width="260" height="150" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="430" y="146" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">分片 2 · key 范围 B</text>
+        <rect x="318" y="160" width="224" height="30" rx="6" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1"/>
+        <text x="430" y="180" text-anchor="middle" font-size="11.5" font-weight="600" fill="#085041">主副本 primary</text>
+        <rect x="318" y="198" width="106" height="30" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="371" y="218" text-anchor="middle" font-size="11" fill="#185FA5">从副本 1</text>
+        <rect x="436" y="198" width="106" height="30" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="489" y="218" text-anchor="middle" font-size="11" fill="#185FA5">从副本 2</text>
+        <text x="430" y="251" text-anchor="middle" font-size="11" fill="#185FA5">异步复制 oplog</text>
+      </g>
+      <g>
+        <rect x="600" y="122" width="260" height="150" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="730" y="146" text-anchor="middle" font-size="13" font-weight="600" fill="#0C447C">分片 3 · key 范围 C</text>
+        <rect x="618" y="160" width="224" height="30" rx="6" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1"/>
+        <text x="730" y="180" text-anchor="middle" font-size="11.5" font-weight="600" fill="#085041">主副本 primary</text>
+        <rect x="618" y="198" width="106" height="30" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="671" y="218" text-anchor="middle" font-size="11" fill="#185FA5">从副本 1</text>
+        <rect x="736" y="198" width="106" height="30" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+        <text x="789" y="218" text-anchor="middle" font-size="11" fill="#185FA5">从副本 2</text>
+        <text x="730" y="251" text-anchor="middle" font-size="11" fill="#185FA5">primary 挂了则选举新主</text>
+      </g>
+      <line x1="262" y1="200" x2="296" y2="200" stroke="#7A7A74" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <line x1="562" y1="200" x2="596" y2="200" stroke="#7A7A74" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+      <!-- 读写路径 -->
+      <text x="0" y="300" font-size="12" font-weight="600" fill="#7A7A74">同一次数据的读写路径</text>
+      <g>
+        <rect x="0" y="312" width="410" height="60" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="205" y="335" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">写：发给所有副本，等 W 个响应即返回</text>
+        <text x="205" y="355" text-anchor="middle" font-size="11.5" fill="#0F6E56">一致性级别只控制「等几个」，不是「写几个」</text>
+      </g>
+      <g>
+        <rect x="450" y="312" width="410" height="60" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="655" y="335" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">读：从 R 个副本取最新版本</text>
+        <text x="655" y="355" text-anchor="middle" font-size="11.5" fill="#0F6E56">读副本可能与 primary 不同步 → 读到旧值</text>
+      </g>
+
+      <rect x="0" y="386" width="860" height="36" rx="8" fill="#F1EFE8" stroke="#E3E2DC" stroke-width="0.5"/>
+      <text x="18" y="409" font-size="12.5" font-weight="600" fill="#1F1F1D">W + R &gt; RF 时，读写副本集合必然重叠 → 已确认的写对后续读可见；否则可能读到旧值</text>
+    </svg>
+    <p class="legend">
+      <span><i class="sw" style="background:#E6F1FB;border:1px solid #185FA5"></i>蓝色 = 数据 / 分片与副本</span>
+      <span><i class="sw" style="background:#E1F5EE;border:1px solid #0F6E56"></i>绿色 = 框架负责（路由、复制、一致性、故障转移）</span>
+      <span><i class="sw" style="background:#FFFFFF;border:1px dashed #185FA5"></i>虚线 = 广播路径</span>
+    </p>
+  </figure>
+
+  <p><strong>图怎么看：</strong>从上往下读。第一行是<strong>路由</strong>：请求带 shard key 时 <code>mongos</code> / 协调者只定向到一个分片，不带就得广播到全部三个分片——这解释了"shard key 选得好不好"为什么直接决定延迟。中间三个蓝框是<strong>分片</strong>，各管一段 key 范围；每个分片内部又画了一主两从，说明<strong>分片与复制是叠加的两层</strong>：分片切的是"数据归谁管"，复制管的是"同一份数据有几份"。最下面两条是<strong>读写路径</strong>：写总是发给所有副本但只等 W 个响应，读从 R 个副本取最新值；<code>W + R &gt; RF</code> 时两个集合必然有交集，才能保证读到刚写进去的值。</p>
+
+  <h3>机制模拟的实跑输出</h3>
+  <p>本机没有安装 MongoDB / Cassandra / Redis，所以下面所有数字来自本地 Python 3.13.12 实跑的<strong>纯标准库机制模拟脚本</strong>。先看"加一个节点要搬多少数据"——用 1000 个 key 对比 <code>hash(key) % 节点数</code> 与一致性哈希 token ring：</p>
+
+<pre><code>样本 key 数 = 1000
+3 个分片时朴素取模的分布 = [381, 295, 324]
+3 个分片时一致性哈希的分布 = [327, 327, 346]
+朴素取模 3→4 需要迁移的 key = 754 (75.4%)
+一致性哈希 3→4 需要迁移的 key = 151 (15.1%)</code></pre>
+
+  <p class="pass">这正好把 Cassandra 官方文档那两句话量化了："朴素哈希加一个节点可能让几乎全部映射失效"、"一致性哈希只需移动一小部分 key"。注意分布也变了：取模是 <code>[381, 295, 324]</code>，一致性哈希（等距 token）是 <code>[327, 327, 346]</code>，更均匀——官方用 <strong>vnode</strong> 让每个物理节点持多个 token，就是为了让小集群也能均衡分担。</p>
+
+  <p>再看 quorum 交集：写只确认前 W 个副本，枚举所有可能的 R 副本读组合，检查是否<strong>每一种组合</strong>都与写集合相交：</p>
+
+<pre><code>W=2, R=2, W+R=4 (&gt; RF=3): 任意读组合都能读到新值 = True
+W=3, R=1, W+R=4 (&gt; RF=3): 任意读组合都能读到新值 = True
+W=1, R=3, W+R=4 (&gt; RF=3): 任意读组合都能读到新值 = True
+W=1, R=1, W+R=2 (&lt;= RF=3): 任意读组合都能读到新值 = False
+W=1, R=2, W+R=3 (&lt;= RF=3): 任意读组合都能读到新值 = False
+W=1,R=1 时可能读到旧值的副本 = ['r2', 'r3']</code></pre>
+
+  <p>五组对照里，凡是 <code>W + R &gt; RF</code> 的都 True，凡是 ≤ 的都 False——这就是官方 "<code>W + R &gt; RF</code> 保证 quorum 重叠" 的含义。最后一行给出了"为什么 False"的具体证据：写只确认了 r1，若读落到 r2 或 r3 就会拿到旧值。</p>
+
+  <h2>应用场景：高并发商品详情页 / 会话读取</h2>
+
+  <p><strong>场景：</strong>一个新闻 / 电商站点在流量高峰时要给海量用户返回商品详情或用户会话。特点是<strong>按 ID 精确读一条、要求低延迟、读远多于写、数据量与 QPS 会随用户增长</strong>。用关系型库往往要 join 多张表才能拼出页面，且纵向扩展有上限；NoSQL 的做法是：按 ID 作分区键把数据摊到多台机器，把页面需要的信息<strong>内嵌进一个文档 / 一个键值项</strong>，再靠副本分担读流量，并按业务需要挑一致性级别。AWS 官方把这类"低延迟应用"列为 NoSQL 的典型最优工作负载，并说明其低延迟是<strong>通过放宽关系型库的部分一致性限制</strong>换来的。</p>
+
+  <figure class="figure">
+    <figcaption>一次读请求的路径与「快从哪来」；括号内为本地实跑的教学模型数字</figcaption>
+    <svg viewBox="0 0 860 340" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Microsoft YaHei',sans-serif">
+      <title>高并发按 key 读取的 NoSQL 路径</title>
+      <desc>请求经路由按分区键定向到某个分片，从副本一次读出内嵌好的完整记录返回；下方对比关系型多表 join 的 4 次读取与文档内嵌的 1 次读取，并列出 ONE / QUORUM / ALL 三种一致性级别的取舍。</desc>
+      <defs>
+        <marker id="arw2" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#7A7A74"/>
+        </marker>
+      </defs>
+
+      <text x="0" y="18" font-size="12" font-weight="600" fill="#7A7A74">读路径：带分区键 → 定向到一个分片 → 一次读取拿到完整记录</text>
+      <g>
+        <rect x="0" y="30" width="150" height="62" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="75" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">① 请求</text>
+        <text x="75" y="74" text-anchor="middle" font-size="11" fill="#185FA5">GET item:978-1</text>
+      </g>
+      <g>
+        <rect x="190" y="30" width="180" height="62" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="280" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">② 按 key 路由</text>
+        <text x="280" y="74" text-anchor="middle" font-size="11" fill="#0F6E56">定向，不广播</text>
+      </g>
+      <g>
+        <rect x="410" y="30" width="190" height="62" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="505" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">③ 读副本</text>
+        <text x="505" y="74" text-anchor="middle" font-size="11" fill="#185FA5">1 次读取，内嵌完整记录</text>
+      </g>
+      <g>
+        <rect x="640" y="30" width="220" height="62" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="750" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">④ 返回页面数据</text>
+        <text x="750" y="74" text-anchor="middle" font-size="11" fill="#0F6E56">低延迟 / 高吞吐</text>
+      </g>
+      <line x1="152" y1="61" x2="186" y2="61" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw2)"/>
+      <line x1="372" y1="61" x2="406" y2="61" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw2)"/>
+      <line x1="602" y1="61" x2="636" y2="61" stroke="#7A7A74" stroke-width="1.5" marker-end="url(#arw2)"/>
+
+      <!-- 快从哪来 -->
+      <text x="0" y="122" font-size="12" font-weight="600" fill="#7A7A74">快从哪来（数字为本地实跑的教学模型计数）</text>
+      <g>
+        <rect x="0" y="134" width="410" height="96" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+        <text x="205" y="158" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0C447C">关系型：多表归一化</text>
+        <text x="205" y="180" text-anchor="middle" font-size="11.5" fill="#185FA5">Books + Author-ISBN + Authors → 4 次读取</text>
+        <text x="205" y="200" text-anchor="middle" font-size="11.5" fill="#185FA5">参照完整、冗余少，为存储优化</text>
+        <text x="205" y="219" text-anchor="middle" font-size="11.5" fill="#185FA5">纵向扩展有硬件上限</text>
+      </g>
+      <g>
+        <rect x="450" y="134" width="410" height="96" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+        <text x="655" y="158" text-anchor="middle" font-size="12.5" font-weight="600" fill="#085041">文档型：内嵌去规范化</text>
+        <text x="655" y="180" text-anchor="middle" font-size="11.5" fill="#0F6E56">单文档装下全部字段 → 1 次读取</text>
+        <text x="655" y="200" text-anchor="middle" font-size="11.5" fill="#0F6E56">分片 + 副本分担流量，可水平加机器</text>
+        <text x="655" y="219" text-anchor="middle" font-size="11.5" fill="#0F6E56">代价：信息重复，更新要自己维护</text>
+      </g>
+
+      <!-- 一致性级别 -->
+      <text x="0" y="258" font-size="12" font-weight="600" fill="#7A7A74">同一条读请求，一致性级别怎么选（Cassandra 官方一致性级别）</text>
+      <g>
+        <rect x="0" y="270" width="270" height="52" rx="8" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+        <text x="135" y="291" text-anchor="middle" font-size="12" font-weight="600" fill="#0C447C">ONE</text>
+        <text x="135" y="309" text-anchor="middle" font-size="11" fill="#185FA5">1 个副本响应，延迟最低</text>
+      </g>
+      <g>
+        <rect x="295" y="270" width="270" height="52" rx="8" fill="#FFFFFF" stroke="#0F6E56" stroke-width="1"/>
+        <text x="430" y="291" text-anchor="middle" font-size="12" font-weight="600" fill="#085041">QUORUM</text>
+        <text x="430" y="309" text-anchor="middle" font-size="11" fill="#0F6E56">多数副本响应，读写可重叠</text>
+      </g>
+      <g>
+        <rect x="590" y="270" width="270" height="52" rx="8" fill="#FFFFFF" stroke="#185FA5" stroke-width="1"/>
+        <text x="725" y="291" text-anchor="middle" font-size="12" font-weight="600" fill="#0C447C">ALL</text>
+        <text x="725" y="309" text-anchor="middle" font-size="11" fill="#185FA5">全部响应，最严但最易受故障影响</text>
+      </g>
+    </svg>
+    <p class="legend">
+      <span><i class="sw" style="background:#E6F1FB;border:1px solid #185FA5"></i>蓝色 = 数据 / 应用侧</span>
+      <span><i class="sw" style="background:#E1F5EE;border:1px solid #0F6E56"></i>绿色 = 框架负责 / 有利于低延迟</span>
+    </p>
+  </figure>
+
+  <p><strong>图怎么看：</strong>按 ① → ④ 走一遍。关键是第 ② 步——带上了分区键，路由就能<strong>定向到一个分片</strong>，不会广播；第 ③ 步"1 次读取"则是<strong>内嵌换来的</strong>。中间左右两块把 AWS 官方的书例子量化了：本地实跑的关系型组装要 <strong>4 次读取</strong>，文档内嵌只要 <strong>1 次</strong>，两种方式拿到的作者一致（<code>True</code>）。最下面一行是<strong>一致的取舍</strong>：同一个读请求，选 <code>ONE</code> / <code>QUORUM</code> / <code>ALL</code> 会在延迟与"读到最新值"之间挪动位置，Cassandra 官方明确说低级别可以用来改善吞吐、延迟与可用性。请记住图上这些数字是教学模型计数，用来说明成本来源，不是真实数据库基准。</p>
+
+  <p>顺带把"异步复制导致读副本拿到旧值"也跑一遍，对应 MongoDB 官方那句"从 secondary 读可能返回不反映 primary 状态的数据"：</p>
+
+<pre><code>写主副本之后、传播之前，读 secondary = v1
+传播完成之后，读 secondary = v2
+最终一致（传播后两端相同）= secondary['cart'] == primary['cart']</code></pre>
+
+  <p>这就是"最终一致"的字面意思：<strong>不保证立刻一致，保证传播完成后收敛</strong>。要不要等这个"立刻"，由一致性级别与读偏好决定。</p>
+
+  <h2>五组易混辨析</h2>
+
+  <div class="card">
+    <div class="sec-t">① NoSQL 不是「不要 SQL」，也不是某一个产品</div>
+    <p>AWS 官方写明："NoSQL stands for <strong>not only SQL or non-SQL</strong>"，且常与"非关系型"互换使用。它是一批<strong>为特定数据模型构建</strong>的数据库的统称：键值、文档、列族、图，甚至内存库与搜索库都算。所以"我们项目用 NoSQL"这句话信息量几乎为零——必须说清是哪种模型、哪个产品、以及<strong>查询长什么样</strong>。另外不少 NoSQL 产品也提供类 SQL 的查询语言（如 Cassandra 的 CQL），"没有 SQL 语法"不是判据。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">② 分片不等于复制：一个切数据，一个拷数据</div>
+    <p><strong>分片（sharding）</strong>把数据集按 shard key 切成若干子集分到不同机器，解决<strong>容量与吞吐</strong>；<strong>复制（replication）</strong>让同一份数据在多个节点各存一份，解决<strong>冗余、可用性与读容量</strong>。MongoDB 官方说得很直接：分片集群里<strong>每个 shard 都必须部署为 replica set</strong>——这正说明两者是叠加的两层。把"RF=3"理解成"数据被切成 3 份"是最常见的错；它是"<strong>每份数据存了 3 份</strong>"。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">③ NoSQL 不是「没有一致性」，也不是「完全没有事务」</div>
+    <p>准确说法是<strong>放宽了关系型 ACID 的部分属性以换取可扩展性</strong>（AWS 官方原话），并且把一致性做成<strong>可调</strong>的：Cassandra 官方提供 <code>ONE</code> / <code>QUORUM</code> / <code>ALL</code> 等按操作选择的级别，<code>W + R &gt; RF</code> 时仍能保证读到已确认的写；MongoDB 官方也明确写"副本集上<strong>支持多文档事务</strong>"。真正被牺牲的往往是<strong>跨分区、跨多表的强一致事务</strong>，不是"一致性"这个概念本身。另外 Cassandra 官方那句"<strong>写总是发给所有副本</strong>，一致性级别只控制等多少响应"尤其容易被误读。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">④ 别把「三选二」当成选型口号</div>
+    <p>常听到"CAP 定理：一致性、可用性、分区容错只能三选二"，但这类口号容易误导：网络分区（P）<strong>不是可以主动放弃的选项</strong>，而是分布式系统必须面对的故障前提；实际取舍发生在分区发生期间<strong>偏向 C 还是 A</strong>，而且是<strong>按操作、按数据粒度</strong>可调的——这正是 Cassandra 官方"per-operation tradeoff between consistency and availability"的意思。本资料里所有关于一致性取舍的表述都<strong>以厂商官方文档为准</strong>，没有把 CAP 论文当作可核查来源列入（原因见来源区说明）。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-t">⑤ NoSQL 不替代 HDFS / MapReduce / Spark，它是另一层</div>
+    <p>四件套的分工是：<a href="./hdfs.html">HDFS</a> 管大文件块存储，<a href="./mapreduce.html">MapReduce</a> 管一次扫描的批处理，<a href="./spark.html">Spark</a> 管内存复用的迭代与交互分析，NoSQL 管<strong>在线按 key 的低延迟读写</strong>。AWS 官方对比表也把关系型归到"事务型强一致 OLTP 与 OLAP"，把 NoSQL 归到"低延迟应用等访问模式"——注意 NoSQL 本身<strong>不等于数据仓库</strong>，全量扫描分析仍交给前面三份资料里的批处理 / 分析引擎。用 NoSQL 做 TB 级全表聚合，或用 HDFS 支撑毫秒级单条查询，都是把层用错了。</p>
+  </div>
+
+  <h2>动手练习</h2>
+  <p>先自己写，再展开对答案。</p>
+
+  <details>
+    <summary>练习 1：一个分片集群里「3 个分片、RF=3」一共涉及多少台节点？分片和复制各解决什么？</summary>
+    <p><strong>最多 9 个数据节点</strong>（3 个分片 × 每个分片 3 个副本），实践中还可能加上 <code>mongos</code> 路由与 config servers——MongoDB 官方要求分片集群由 <strong>shard / mongos / config servers</strong> 三部分组成，且每个 shard 必须是 replica set。<strong>分片</strong>切的是"哪段 key 归谁管"，解决容量与吞吐；<strong>复制</strong>是"同一份数据存几份"，解决冗余、可用性与读容量。要点：别把 <code>RF=3</code> 答成"切成 3 片"。回到正文：见「分片」「复制与可调一致性」与核心机制图。</p>
+  </details>
+
+  <details>
+    <summary>练习 2：从 3 个节点扩到 4 个，朴素取模与一致性哈希各要迁移多少 key？为什么差这么多？</summary>
+<pre><code>样本 key 数 = 1000
+朴素取模 3→4 需要迁移的 key = 754 (75.4%)
+一致性哈希 3→4 需要迁移的 key = 151 (15.1%)</code></pre>
+    <p>要点：取模的分母从 3 变 4，<strong>几乎每个 key 的余数都会变</strong>（Cassandra 官方："adding a single node might invalidate almost all of the mappings"）；一致性哈希把节点映射到<strong>固定 token 环</strong>上，加节点只是插入新 token，只有落在新 token 负责区间的那一小段 key 要搬（官方："only has to move a small fraction of the keys"）。<strong>数字来自本地实跑的教学模型</strong>，不是真实集群迁移量。回到正文：见「分片」与机制模拟实跑输出。</p>
+  </details>
+
+  <details>
+    <summary>练习 3：<code>RF=3</code>，判断 <code>W=2,R=2</code> 与 <code>W=1,R=1</code> 能否保证读到刚写进去的值，并说出判据</summary>
+<pre><code>W=2, R=2, W+R=4 (&gt; RF=3): 任意读组合都能读到新值 = True
+W=1, R=1, W+R=2 (&lt;= RF=3): 任意读组合都能读到新值 = False
+W=1,R=1 时可能读到旧值的副本 = ['r2', 'r3']</code></pre>
+    <p>判据是 Cassandra 官方的 <strong><code>W + R &gt; RF</code></strong>：写集合与读集合必然有交集（quorum 重叠），于是至少有一个副本既参与了写又参与了读，已确认的写对后续读可见。W=1,R=1 时写只确认 r1，读若落到 r2 / r3 就拿到旧值。另补一个易错点：Cassandra 官方说<strong>写总是发给所有副本</strong>，W 只是"等几个响应"。回到正文：见「复制与可调一致性」与辨析 ③。</p>
+  </details>
+
+  <details>
+    <summary>练习 4：判断正误——「NoSQL 就是不要 SQL」「带 shard key 的查询和广播一样慢」「从 secondary 读一定拿到最新值」「NoSQL 可以替代 HDFS 做全量分析」</summary>
+    <p><strong>四句都错。</strong>① NoSQL 是 <strong>not only SQL / non-SQL</strong>，是一类数据库的统称，不少产品还提供类 SQL 查询语言；② MongoDB 官方说带 shard key（或复合键前缀）时 <code>mongos</code> 可<strong>定向</strong>到特定分片，比广播到所有分片更高效，后一类 scatter/gather 查询"可能长时间运行"；③ MongoDB 官方明确"<strong>异步复制意味着从 secondary 读可能返回不反映 primary 状态的数据</strong>"，本地模拟实跑也显示传播前读到 <code>v1</code>、传播后才是 <code>v2</code>；④ NoSQL 是在线 serving 层，全量扫描分析仍是 <a href="./hdfs.html">HDFS</a> + <a href="./mapreduce.html">MapReduce</a> / <a href="./spark.html">Spark</a> 的活儿。回到正文：见辨析 ①⑤ 与应用场景图。</p>
+  </details>
+
+  <h2>自检清单</h2>
+  <ol class="check">
+    <li>能说出 NoSQL 的官方含义（not only SQL / non-SQL），并说明它是"一类数据库"而非单个产品</li>
+    <li>能列出四类主要数据模型及各自典型场景，并说清选型要看什么</li>
+    <li>能用「书」的例子解释归一化多表与文档内嵌的差别，以及各自的代价</li>
+    <li>能区分纵向扩展与横向扩展，说清 shard key、chunk、mongos 的作用及广播查询的代价</li>
+    <li>能解释一致性哈希为什么比朴素取模更适合扩容，并说出 vnode 解决什么问题</li>
+    <li>能区分分片与复制，并说清 replica set 里 primary / secondary 与异步复制的后果</li>
+    <li>能用 <code>W + R &gt; RF</code> 判断一次读写能否保证读到最新值，并说出 QUORUM 的含义</li>
+    <li>能判断"NoSQL 没有一致性 / 没有事务 / 替代 HDFS"这类说法为什么不准确</li>
+    <li>能说出 NoSQL 与 <a href="./hdfs.html">HDFS</a> / <a href="./mapreduce.html">MapReduce</a> / <a href="./spark.html">Spark</a> 在整条数据链路上的分工</li>
+  </ol>
+
+  <hr>
+
+  <h2>可核查来源</h2>
+  <p>以下均为厂商官方文档（MongoDB / Apache Cassandra / Apache HBase / Redis）与 AWS 官方技术百科，链接已<strong>逐条 curl 验证返回 200</strong>，访问日期 <strong>2026-12-27</strong>。</p>
+  <table>
+    <thead><tr><th style="width:30%">来源</th><th style="width:44%">链接</th><th>支撑内容</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>AWS · What is a NoSQL Database?（官方技术百科）</td>
+        <td><a href="https://aws.amazon.com/nosql/">aws.amazon.com/nosql/</a></td>
+        <td>not only SQL 定义、出现动机、键值 / 文档 / 图 / 内存 / 搜索等类型、ACID 取舍、书例子与归一化对比、水平扩展与分区键</td>
+      </tr>
+      <tr>
+        <td>MongoDB Manual · Documents</td>
+        <td><a href="https://www.mongodb.com/docs/manual/core/document/">mongodb.com/docs/manual/core/document/</a></td>
+        <td>文档是基本单位、BSON、字段-值对、内嵌文档与数组、点号记法、<code>_id</code> 主键、16 MiB 文档大小上限</td>
+      </tr>
+      <tr>
+        <td>MongoDB Manual · Sharding</td>
+        <td><a href="https://www.mongodb.com/docs/manual/sharding/">mongodb.com/docs/manual/sharding/</a></td>
+        <td>分片定义、纵向 vs 横向扩展、shard / mongos / config servers、shard key、chunk、定向查询 vs scatter/gather、哈希与范围分片、"每个 shard 必须是 replica set"</td>
+      </tr>
+      <tr>
+        <td>MongoDB Manual · Replication</td>
+        <td><a href="https://www.mongodb.com/docs/manual/replication/">mongodb.com/docs/manual/replication/</a></td>
+        <td>replica set、primary / secondary、oplog 异步复制、选举与自动故障转移、从 secondary 读可能读到旧值、多文档事务</td>
+      </tr>
+      <tr>
+        <td>Apache Cassandra Documentation · Dynamo</td>
+        <td><a href="https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html">cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html</a></td>
+        <td>一致性哈希与 token ring、朴素取模加节点失效、RF 与复制策略、tunable consistency、<code>W + R &gt; RF</code>、ONE / QUORUM / ALL 等一致性级别、"写总是发给所有副本"、vnode</td>
+      </tr>
+      <tr>
+        <td>Apache Cassandra Documentation · Architecture Overview</td>
+        <td><a href="https://cassandra.apache.org/doc/latest/cassandra/architecture/overview.html">cassandra.apache.org/doc/latest/cassandra/architecture/overview.html</a></td>
+        <td>列族 / 宽列模型的官方架构概览入口</td>
+      </tr>
+      <tr>
+        <td>Apache HBase Reference Guide</td>
+        <td><a href="https://hbase.apache.org/book.html">hbase.apache.org/book.html</a></td>
+        <td>列族 / 宽列存储代表产品的官方文档入口</td>
+      </tr>
+      <tr>
+        <td>Redis Documentation</td>
+        <td><a href="https://redis.io/docs/latest/">redis.io/docs/latest/</a></td>
+        <td>键值 / 内存数据结构存储代表产品的官方文档入口</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <strong>两条如实说明：</strong>① CAP 定理的原始论文（Gilbert &amp; Lynch，ACM SIGACT News 2002）在本轮 curl 中 <code>dl.acm.org</code> 返回 <strong>403</strong>，<code>research.google</code> 返回 <strong>000</strong>，无法验证可达性，因此<strong>没有列入来源表</strong>；正文里关于一致性取舍的表述一律以 Cassandra / MongoDB / AWS 官方文档为准，辨析 ④ 也据此提醒"三选二"只是口号。② 上表最后三条（Cassandra 概览、HBase、Redis）本轮做了 curl 200 验证并用作<strong>数据模型类别与代表产品的官方文档入口</strong>，正文未引述其具体句子。宁可少引，不放未校验链接或不确定的转述。
+  </div>
+
+  <div class="tip">
+    <strong>本资料中所有数字与输出均来自本地 Python 3.13.12 实跑的「机制模拟脚本」</strong>（纯标准库，非真实数据库）：分片迁移 754/1000 vs 151/1000、quorum 五组对照（<code>W+R&gt;RF</code> 全 True，≤ 全 False，可能读到旧值的副本 <code>['r2','r3']</code>）、文档内嵌 1 次读取 vs 关系型 4 次读取且作者一致 True、异步复制传播前后读 secondary 为 <code>v1</code> → <code>v2</code>。<strong>这些是机制示意与教学计数模型，不是真实数据库运行结果或性能基准。</strong>
+  </div>
+
+  <p class="foot">
+    大数据四件套 ④ · 前接 <a href="./hdfs.html">hdfs.html</a>（存储层）、<a href="./mapreduce.html">mapreduce.html</a>（一次扫描的批处理）、<a href="./spark.html">spark.html</a>（内存复用的迭代与交互分析）·
+    四件套至此齐全，下一步建议用 <code>index.html</code> 目录页把全部概念资料串成概念网络 ·
+    学习资料由 AI 起草，<strong>请务必人工核查后再作为笔记定稿</strong>（核对事实、改写解释、补充自己的理解），核查记录建议写进 README。
+  </p>
+
+</div>
+</body>
+</html>
