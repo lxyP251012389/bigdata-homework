@@ -28,6 +28,22 @@ python src/run_eval.py
 > 复现环境：Python 3.12，scikit-learn 1.5.2，pandas 3.1.2，jieba，openpyxl；随机种子 42。
 > 数据集重建（可选，需要本地原始采集数据，含昵称的原始数据不随仓库公开）：`python src/build_dataset.py`。
 
+### 可运行的分类器：`src/predict.py`（单条预测）
+
+`run_eval.py` 负责「训练 + 评估 + 出结果表」；如果你想拿它**给一条新视频打分**，用 `src/predict.py`（内部训练的就是最终方案 M1，开发集 999 条拟合、阈值 0.45，与结果表完全一致）：
+
+```bash
+# 1）演示：用测试集 6 位博主最近 8 条里挑 4 种结果各 1 条（隐藏真实结果→用之前历史预测→再对照）
+python src/predict.py --demo
+
+# 2）给自己的账号用：准备 CSV（两列 publish_date, digg，按该账号历史作品逐条列出，建议 >= 25 条）
+python src/predict.py --history data/示例_账号历史_A10.csv
+python src/predict.py --history data/示例_账号历史_A10.csv --gap 3   # --gap：拟发布距上一条的天数
+```
+
+输出包含：模型概率 `P(相对倍率 ≥ 2)`、是否达到阈值 0.45（→ 是否进入人工复核清单）、贡献最大的 3 个特征（标准化值 × 系数），以及「只做初筛、不是立项依据」的边界提醒。
+`data/示例_账号历史_A10.csv` 是从脱敏表里取的 A10 账号历史（20 条），可直接用来试跑。
+
 ## 三、核心结果（锁死测试集 295 条，正例 72）
 
 | 方案 | 特征 | 阈值 | Precision | Recall | Macro-F1 | 命中（分子/分母） |
@@ -52,12 +68,14 @@ classifier-project/
 ├── src/
 │   ├── build_dataset.py          # 从原始采集数据构建脱敏数据集（观察窗、相对倍率标签、历史统计特征）
 │   ├── run_eval.py               # 一键复现：切分、三档对照、CV、分组审计、错例、结果表
+│   ├── predict.py                # 可运行的分类器：单条预测（--demo / --history 账号历史 CSV）
 │   ├── topics.py                 # 选题类型关键词规则（12 类，仅用文本，用于审计）
 │   └── blind_test_stats.py       # 20 条盲测记录统计（读 blind_test 导出的 JSON）
 ├── data/
 │   ├── dataset_anonymized.csv    # 脱敏分析表（1294 条，账号代号 A01–A25 / B01–B08）
 │   ├── dataset_anonymized.xlsx   # 同上 + 字段说明
-│   └── batch_b_600_anonymized.csv # 宋甜甜批 600 条脱敏原始表（B01–B08）
+│   ├── batch_b_600_anonymized.csv # 宋甜甜批 600 条脱敏原始表（B01–B08）
+│   └── 示例_账号历史_A10.csv      # predict.py --history 的示例输入（A10 账号 20 条历史）
 ├── results/
 │   ├── evaluation_results.xlsx   # 评估结果表（13 个 sheet）
 │   ├── run_meta.json             # 关键指标
