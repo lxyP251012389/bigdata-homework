@@ -1,0 +1,21 @@
+{
+ "n": 20,
+ "tester": "李欣妍",
+ "threshold": 0.45,
+ "human_accuracy": 0.75,
+ "assisted_accuracy": 0.75,
+ "model_accuracy": 0.6,
+ "human_avg_sec": 7.1,
+ "assisted_avg_sec": 2.9,
+ "human_total_sec": 142.4,
+ "assisted_total_sec": 58.5,
+ "rejudge_count": 2,
+ "blind_follow_count": 1,
+ "human_fix_count": 1,
+ "blind_follow_tids": [
+  "T03"
+ ],
+ "human_fix_tids": [
+  "T13"
+ ]
+}

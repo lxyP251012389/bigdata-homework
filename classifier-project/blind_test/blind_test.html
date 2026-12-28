@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>选题潜力盲测（20条）</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f4f6fa;color:#1f2937;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 6px} .sub{color:#6b7280;font-size:13px;line-height:1.7;margin-bottom:16px}
+.card{background:#fff;border-radius:12px;padding:22px 24px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:16px}
+.badge{display:inline-block;background:#eef2ff;color:#4338ca;font-size:13px;padding:2px 10px;border-radius:999px;margin-right:8px}
+.title{font-size:18px;line-height:1.6;margin:12px 0 6px;font-weight:600;word-break:break-word}
+.tags{color:#2563eb;font-size:13px;line-height:1.7;word-break:break-word}
+.ctx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
+.ctx div{background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:10px}
+.ctx b{display:block;font-size:16px;color:#111827} .ctx span{font-size:12px;color:#6b7280}
+.btns{display:flex;gap:12px;margin-top:18px}
+button{cursor:pointer;border:none;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600}
+.yes{background:#dc2626;color:#fff;flex:1} .no{background:#16a34a;color:#fff;flex:1}
+.keep{background:#64748b;color:#fff;flex:1} .model{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.7}
+.model b{color:#b91c1c}
+.bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;background:#4f46e5;width:0}
+.small{font-size:12px;color:#6b7280} .hidden{display:none}
+.export{background:#4f46e5;color:#fff;padding:14px 22px;font-size:16px;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+td,th{border-bottom:1px solid #e5e7eb;padding:7px 6px;text-align:left} th{color:#6b7280;font-weight:500}
+</style></head><body><div class="wrap">
+<h1>选题潜力盲测（20 条匿名样本）</h1>
+<div class="sub">任务：判断这条视频发布后，点赞数能否达到该账号<b>此前最近 20 条点赞中位数</b>的 <b>2 倍及以上</b>（即“高于账号常态、有潜力”）。<br>
+<b>第一阶段</b>只看发布前信息独立判断；<b>第二阶段</b>看模型建议后可改判。每条自动计时，完成后导出带时间戳的记录文件。<br>
+请按顺序作答、不要刷新页面；判断标准保持一致即可（对错不重要，重要的是真实记录）。</div>
+<div class="bar"><i id="bar"></i></div>
+<div id="stage1">
+  <div class="card">
+    <div><span class="badge" id="tid"></span><span class="small" id="prog"></span></div>
+    <div class="title" id="title"></div>
+    <div class="tags" id="tags"></div>
+    <div class="ctx">
+      <div><span>账号此前20条点赞中位数</span><b id="med"></b></div>
+      <div><span>历史爆款率（≥2倍比例）</span><b id="hit"></b></div>
+      <div><span>历史波动 IQR/中位数</span><b id="iqr"></b></div>
+      <div><span>距上一条 / 此前跨度（天）</span><b id="span"></b></div>
+    </div>
+    <div class="small">发布星期：周<span id="wd"></span>　匿名账号：<span id="acct"></span></div>
+    <div class="btns"><button class="yes" onclick="pick(1)">有潜力（≥2倍常态）</button><button class="no" onclick="pick(0)">接近常态（&lt;2倍）</button></div>
+  </div>
+</div>
+<div id="stage2" class="hidden">
+  <div class="card">
+    <div><span class="badge" id="tid2"></span><span class="small" id="prog2"></span></div>
+    <div class="title" id="title2"></div>
+    <div class="model" id="model"></div>
+    <div class="small" style="margin-top:10px">你第一阶段的判断：<b id="first"></b></div>
+    <div class="btns"><button class="keep" onclick="rejudge('keep')">坚持原判</button><button class="yes" onclick="rejudge(1)">改为：有潜力</button><button class="no" onclick="rejudge(0)">改为：接近常态</button></div>
+  </div>
+</div>
+<div id="done" class="hidden">
+  <div class="card">
+    <h1>全部完成 ✅</h1>
+    <div class="sub">请点击下方按钮导出记录文件（JSON），把它交给负责统计的同学用于汇总；也可同时截图本页留证。</div>
+    <button class="export" onclick="exportRec()">导出盲测记录</button>
+    <table id="tbl"></table>
+  </div>
+</div>
+<script>
+const DATA = [{"tid": "T01", "title": "押中！押中！连续5年押中！#四六级 #cassie四六级 #四级 #四六级考试", "hashtags": "#四六级 #cassie四六级 #四级 #四六级考试", "weekday": "六", "acct": "账号6", "prior_median": 2540, "prior_hit_rate": 0.05, "prior_iqr": 1.19, "days_since_prev": 3, "prior_span": 796, "model_prob": 0.229}, {"tid": "T02", "title": "Vet Wagina(兽医瓦吉娜)的独舞 #英语 #听力", "hashtags": "#英语 #听力", "weekday": "三", "acct": "账号5", "prior_median": 4773, "prior_hit_rate": 0.0, "prior_iqr": 0.68, "days_since_prev": 1, "prior_span": 11, "model_prob": 0.322}, {"tid": "T03", "title": "作为一名老师的骄傲🦚#我是老师 #老师辛苦了 @抖音小助手 @抖音公益", "hashtags": "#我是老师 #老师辛苦了", "weekday": "三", "acct": "账号3", "prior_median": 7573, "prior_hit_rate": 0.35, "prior_iqr": 1.39, "days_since_prev": 1, "prior_span": 64, "model_prob": 0.457}, {"tid": "T04", "title": "不知道她们collide的痛不痛？#甄嬛传 #甄嬛传十级观众 #英语 #四六级 #考研", "hashtags": "#甄嬛传 #甄嬛传十级观众 #英语 #四六级 #考研", "weekday": "六", "acct": "账号6", "prior_median": 5898, "prior_hit_rate": 0.44, "prior_iqr": 1.57, "days_since_prev": 1, "prior_span": 20, "model_prob": 0.53}, {"tid": "T05", "title": "做阅读真题时精翻，需要每句话都会翻译吗？ #考研英语 #唐迟英语 #27考研 #考研 #阅读", "hashtags": "#考研英语 #唐迟英语 #27考研 #考研 #阅读", "weekday": "三", "acct": "账号2", "prior_median": 207, "prior_hit_rate": 0.33, "prior_iqr": 3.35, "days_since_prev": 1, "prior_span": 7, "model_prob": 0.732}, {"tid": "T06", "title": "跟着西游学英语，有趣又简单，。#英语动画 #英语", "hashtags": "#英语动画 #英语", "weekday": "一", "acct": "账号1", "prior_median": 279, "prior_hit_rate": 0.53, "prior_iqr": 1.79, "days_since_prev": 1, "prior_span": 17, "model_prob": 0.643}, {"tid": "T07", "title": "有粉丝问我是不是凉了？@抖音小助手", "hashtags": "", "weekday": "三", "acct": "账号3", "prior_median": 7574, "prior_hit_rate": 0.2, "prior_iqr": 0.77, "days_since_prev": 13, "prior_span": 118, "model_prob": 0.494}, {"tid": "T08", "title": "今日份来跟着容嬷嬷记prick吧！#还珠格格 #容嬷嬷 #英语 #四六级 #考研", "hashtags": "#还珠格格 #容嬷嬷 #英语 #四六级 #考研", "weekday": "四", "acct": "账号6", "prior_median": 4956, "prior_hit_rate": 1.0, "prior_iqr": 0.57, "days_since_prev": 1, "prior_span": 4, "model_prob": 0.517}, {"tid": "T09", "title": "90%的白领都会读错的英文，你中招儿了吗？#英语 #英语口语 @抖音小助手", "hashtags": "#英语 #英语口语", "weekday": "三", "acct": "账号3", "prior_median": 5795, "prior_hit_rate": 0.25, "prior_iqr": 0.57, "days_since_prev": 2, "prior_span": 39, "model_prob": 0.395}, {"tid": "T10", "title": "#考研 #27考研 #考研英语 #唐迟老师", "hashtags": "#考研 #27考研 #考研英语 #唐迟老师", "weekday": "五", "acct": "账号2", "prior_median": 268, "prior_hit_rate": 0.25, "prior_iqr": 0.86, "days_since_prev": 6, "prior_span": 58, "model_prob": 0.566}, {"tid": "T11", "title": "把祝福的话都换成英语 把祝福的话都换成英语#英语 #英语口语", "hashtags": "#英语 #英语口语", "weekday": "三", "acct": "账号4", "prior_median": 491, "prior_hit_rate": 0.67, "prior_iqr": 0.8, "days_since_prev": 1, "prior_span": 1, "model_prob": 0.624}, {"tid": "T12", "title": "小课堂限时回归！ #英语 #小课堂", "hashtags": "#英语 #小课堂", "weekday": "日", "acct": "账号5", "prior_median": 4546, "prior_hit_rate": 0.2, "prior_iqr": 0.54, "days_since_prev": 4, "prior_span": 26, "model_prob": 0.377}, {"tid": "T13", "title": "苹果发布会还能学英语？#英语 #英语口语 @龟龟龟叔 @抖音小助手", "hashtags": "#英语 #英语口语", "weekday": "三", "acct": "账号3", "prior_median": 8140, "prior_hit_rate": 0.35, "prior_iqr": 1.31, "days_since_prev": 1, "prior_span": 68, "model_prob": 0.44}, {"tid": "T14", "title": "每个人都爱小猪比纳斯 #AI #英语", "hashtags": "#ai #英语", "weekday": "六", "acct": "账号5", "prior_median": 4773, "prior_hit_rate": 0.17, "prior_iqr": 0.51, "days_since_prev": 2, "prior_span": 13, "model_prob": 0.365}, {"tid": "T15", "title": "研究生的英语是啥水平？#英语 #研究生 #给生活找点乐子 @抖音小助手", "hashtags": "#英语 #研究生 #给生活找点乐子", "weekday": "三", "acct": "账号3", "prior_median": 5917, "prior_hit_rate": 0.0, "prior_iqr": 0.8, "days_since_prev": 1, "prior_span": 227, "model_prob": 0.186}, {"tid": "T16", "title": "跟着西游写英语，轻松掌握2000词。#英语磨耳朵 #西游记 #英语动画", "hashtags": "#英语磨耳朵 #西游记 #英语动画", "weekday": "二", "acct": "账号1", "prior_median": 134, "prior_hit_rate": 0.38, "prior_iqr": 1.29, "days_since_prev": 1, "prior_span": 11, "model_prob": 0.603}, {"tid": "T17", "title": "Cassie老师掐指一算，24号就是你要过级！记得来Cassie老师直播间分享你的好消息哟～#四六级 #四六级成绩 #四六级查分 #cassie四六级", "hashtags": "#四六级 #四六级成绩 #四六级查分 #cassie四六级", "weekday": "六", "acct": "账号6", "prior_median": 1179, "prior_hit_rate": 0.0, "prior_iqr": 1.05, "days_since_prev": 1, "prior_span": 615, "model_prob": 0.186}, {"tid": "T18", "title": "孩子用豆包抄答案？别急，我教你让豆包变家庭私教。#豆包 #英语课堂 #0基础英语", "hashtags": "#豆包 #英语课堂 #0基础英语", "weekday": "三", "acct": "账号1", "prior_median": 137, "prior_hit_rate": 0.43, "prior_iqr": 1.24, "days_since_prev": 1, "prior_span": 12, "model_prob": 0.643}, {"tid": "T19", "title": "同一套阅读方法论，为什么英一和英二学法不一样？ #考研英语 #唐迟英语 #27考研 #考研 #单词", "hashtags": "#考研英语 #唐迟英语 #27考研 #考研 #单词", "weekday": "五", "acct": "账号2", "prior_median": 208, "prior_hit_rate": 0.4, "prior_iqr": 2.83, "days_since_prev": 0, "prior_span": 3, "model_prob": 0.703}, {"tid": "T20", "title": "27考研217h极简全程班｜唐迟阅读+刘琦三小门+帅老师作文 同学们好，我是唐迟老师！ 27考研英语专属全程班即将封班啦！217小时全模块精讲课，直播加录播，一站式搞定词汇、阅读、三小门、写作、逻辑重难点。 阅读我来讲——基础友好版，基础薄弱的同学也跟得上，2010年至今全部阅读真题，一篇不落。 完形、新题型、翻译，交给刘琦老师；小众作文，帅老师专项带练。术业专攻，各顶各的。 配套每日单词直播带背，全年六轮滚动，背到考前一天；双师答疑，老师加助教驻群，有问题随时艾特。 备考27考研的同学，别错过这套完整学习课程～ #考研 #考研英语 #唐迟 #唐迟阅读 #考研上岸", "hashtags": "#考研 #考研英语 #唐迟 #唐迟阅读 #考研上岸", "weekday": "五", "acct": "账号2", "prior_median": 219, "prior_hit_rate": 0.3, "prior_iqr": 1.43, "days_since_prev": 1, "prior_span": 34, "model_prob": 0.599}];
+let phase=1, idx=0, t0=0, rec=[];
+function $(id){return document.getElementById(id)}
+function show(){
+  if(phase===1){
+    if(idx>=DATA.length){phase=2;idx=0;render2();return}
+    const d=DATA[idx]; t0=performance.now();
+    $('tid').textContent=d.tid; $('prog').textContent=`第 ${idx+1} / ${DATA.length} 条（第一阶段：纯人工判断）`;
+    $('title').textContent=d.title||'（无标题文案）'; $('tags').textContent=d.hashtags||'';
+    $('med').textContent=d.prior_median.toLocaleString(); $('hit').textContent=(d.prior_hit_rate*100).toFixed(0)+'%';
+    $('iqr').textContent=d.prior_iqr.toFixed(2); $('span').textContent=d.days_since_prev+' / '+d.prior_span;
+    $('wd').textContent=d.weekday; $('acct').textContent=d.acct;
+    $('bar').style.width=(idx/DATA.length*50)+'%';
+  } else if(phase===2){
+    if(idx>=DATA.length){phase=3;renderDone();return}
+    render2();
+  }
+}
+function pick(v){
+  const d=DATA[idx]; const ms=Math.round(performance.now()-t0);
+  rec.push({tid:d.tid, first:v, first_ms:ms, model_prob:d.model_prob, final:v, rejudged:false, second_ms:0,
+            ts:new Date().toISOString()});
+  idx++; show();
+}
+function render2(){
+  $('stage1').classList.add('hidden'); $('stage2').classList.remove('hidden'); $('done').classList.add('hidden');
+  const d=DATA[idx]; const r=rec.find(x=>x.tid===d.tid); t0=performance.now();
+  $('tid2').textContent=d.tid; $('prog2').textContent=`第 ${idx+1} / ${DATA.length} 条（第二阶段：看模型建议后可改判）`;
+  $('title2').textContent=d.title||'（无标题文案）';
+  const yes=d.model_prob>=0.45;
+  $('model').innerHTML=`模型建议：<b>${yes?'有潜力':'接近常态'}</b>（模型给出的“有潜力”概率：<b>${(d.model_prob*100).toFixed(0)}%</b>，判定阈值 ${0.45}）。<br>模型只看到了与你相同的发布前信息（账号历史统计），它也可能判错，请独立判断后决定是否改判。`;
+  $('first').textContent=r.first===1?'有潜力':'接近常态';
+  $('bar').style.width=(50+idx/DATA.length*50)+'%';
+}
+function rejudge(v){
+  const d=DATA[idx]; const r=rec.find(x=>x.tid===d.tid); const ms=Math.round(performance.now()-t0);
+  const final=(v==='keep')?r.first:v;
+  r.final=final; r.rejudged=(final!==r.first); r.second_ms=ms; r.ts2=new Date().toISOString();
+  idx++; show();
+}
+function renderDone(){
+  $('stage1').classList.add('hidden'); $('stage2').classList.add('hidden'); $('done').classList.remove('hidden');
+  $('bar').style.width='100%';
+  let h='<tr><th>编号</th><th>第一阶段</th><th>人工耗时</th><th>模型概率</th><th>最终判断</th><th>是否改判</th><th>第二阶段耗时</th></tr>';
+  rec.forEach(r=>{h+=`<tr><td>${r.tid}</td><td>${r.first?'有潜力':'接近常态'}</td><td>${(r.first_ms/1000).toFixed(1)}s</td><td>${(r.model_prob*100).toFixed(0)}%</td><td>${r.final?'有潜力':'接近常态'}</td><td>${r.rejudged?'改判':'坚持'}</td><td>${(r.second_ms/1000).toFixed(1)}s</td></tr>`});
+  $('tbl').innerHTML=h;
+}
+function exportRec(){
+  const out={tester:"\u674e\u6b23\u598d", started:rec.length?rec[0].ts:null, finished:new Date().toISOString(),
+             n:rec.length, records:rec, note:'第一阶段纯人工判断（仅发布前信息），第二阶段展示模型建议后重判'};
+  const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  const ts=new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
+  a.download=`盲测记录_${"\u674e\u6b23\u598d"}_${ts}.json`; a.click();
+}
+show();
+</script></div></body></html>

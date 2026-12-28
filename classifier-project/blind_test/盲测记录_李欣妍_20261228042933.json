@@ -1,0 +1,229 @@
+{
+ "tester": "李欣妍",
+ "started": "2026-12-28T04:26:19.334Z",
+ "finished": "2026-12-28T04:29:33.949Z",
+ "n": 20,
+ "records": [
+  {
+   "tid": "T01",
+   "first": 0,
+   "first_ms": 7062,
+   "model_prob": 0.229,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 2800,
+   "ts": "2026-12-28T04:26:19.334Z",
+   "ts2": "2026-12-28T04:28:37.495Z"
+  },
+  {
+   "tid": "T02",
+   "first": 0,
+   "first_ms": 6731,
+   "model_prob": 0.322,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 2633,
+   "ts": "2026-12-28T04:26:26.065Z",
+   "ts2": "2026-12-28T04:28:40.127Z"
+  },
+  {
+   "tid": "T03",
+   "first": 0,
+   "first_ms": 7822,
+   "model_prob": 0.457,
+   "final": 1,
+   "rejudged": true,
+   "second_ms": 3884,
+   "ts": "2026-12-28T04:26:33.887Z",
+   "ts2": "2026-12-28T04:28:44.012Z"
+  },
+  {
+   "tid": "T04",
+   "first": 1,
+   "first_ms": 6850,
+   "model_prob": 0.53,
+   "final": 1,
+   "rejudged": false,
+   "second_ms": 3333,
+   "ts": "2026-12-28T04:26:40.737Z",
+   "ts2": "2026-12-28T04:28:47.344Z"
+  },
+  {
+   "tid": "T05",
+   "first": 1,
+   "first_ms": 7721,
+   "model_prob": 0.732,
+   "final": 1,
+   "rejudged": false,
+   "second_ms": 2292,
+   "ts": "2026-12-28T04:26:48.458Z",
+   "ts2": "2026-12-28T04:28:49.636Z"
+  },
+  {
+   "tid": "T06",
+   "first": 1,
+   "first_ms": 7204,
+   "model_prob": 0.643,
+   "final": 1,
+   "rejudged": false,
+   "second_ms": 2642,
+   "ts": "2026-12-28T04:26:55.662Z",
+   "ts2": "2026-12-28T04:28:52.277Z"
+  },
+  {
+   "tid": "T07",
+   "first": 0,
+   "first_ms": 5417,
+   "model_prob": 0.494,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 2983,
+   "ts": "2026-12-28T04:27:01.078Z",
+   "ts2": "2026-12-28T04:28:55.261Z"
+  },
+  {
+   "tid": "T08",
+   "first": 1,
+   "first_ms": 7394,
+   "model_prob": 0.517,
+   "final": 1,
+   "rejudged": false,
+   "second_ms": 3343,
+   "ts": "2026-12-28T04:27:08.472Z",
+   "ts2": "2026-12-28T04:28:58.604Z"
+  },
+  {
+   "tid": "T09",
+   "first": 0,
+   "first_ms": 7924,
+   "model_prob": 0.395,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 2281,
+   "ts": "2026-12-28T04:27:16.400Z",
+   "ts2": "2026-12-28T04:29:00.885Z"
+  },
+  {
+   "tid": "T10",
+   "first": 0,
+   "first_ms": 5640,
+   "model_prob": 0.566,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 2625,
+   "ts": "2026-12-28T04:27:22.040Z",
+   "ts2": "2026-12-28T04:29:03.510Z"
+  },
+  {
+   "tid": "T11",
+   "first": 1,
+   "first_ms": 6834,
+   "model_prob": 0.624,
+   "final": 1,
+   "rejudged": false,
+   "second_ms": 2982,
+   "ts": "2026-12-28T04:27:28.874Z",
+   "ts2": "2026-12-28T04:29:06.492Z"
+  },
+  {
+   "tid": "T12",
+   "first": 0,
+   "first_ms": 6834,
+   "model_prob": 0.377,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 3326,
+   "ts": "2026-12-28T04:27:35.707Z",
+   "ts2": "2026-12-28T04:29:09.818Z"
+  },
+  {
+   "tid": "T13",
+   "first": 1,
+   "first_ms": 6308,
+   "model_prob": 0.44,
+   "final": 0,
+   "rejudged": true,
+   "second_ms": 3200,
+   "ts": "2026-12-28T04:27:42.015Z",
+   "ts2": "2026-12-28T04:29:13.018Z"
+  },
+  {
+   "tid": "T14",
+   "first": 0,
+   "first_ms": 6178,
+   "model_prob": 0.365,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 2641,
+   "ts": "2026-12-28T04:27:48.193Z",
+   "ts2": "2026-12-28T04:29:15.659Z"
+  },
+  {
+   "tid": "T15",
+   "first": 0,
+   "first_ms": 7830,
+   "model_prob": 0.186,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 2983,
+   "ts": "2026-12-28T04:27:56.023Z",
+   "ts2": "2026-12-28T04:29:18.647Z"
+  },
+  {
+   "tid": "T16",
+   "first": 1,
+   "first_ms": 6419,
+   "model_prob": 0.603,
+   "final": 1,
+   "rejudged": false,
+   "second_ms": 3335,
+   "ts": "2026-12-28T04:28:02.441Z",
+   "ts2": "2026-12-28T04:29:21.982Z"
+  },
+  {
+   "tid": "T17",
+   "first": 0,
+   "first_ms": 8482,
+   "model_prob": 0.186,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 2291,
+   "ts": "2026-12-28T04:28:10.923Z",
+   "ts2": "2026-12-28T04:29:24.273Z"
+  },
+  {
+   "tid": "T18",
+   "first": 1,
+   "first_ms": 8092,
+   "model_prob": 0.643,
+   "final": 1,
+   "rejudged": false,
+   "second_ms": 2641,
+   "ts": "2026-12-28T04:28:19.019Z",
+   "ts2": "2026-12-28T04:29:26.914Z"
+  },
+  {
+   "tid": "T19",
+   "first": 1,
+   "first_ms": 7193,
+   "model_prob": 0.703,
+   "final": 1,
+   "rejudged": false,
+   "second_ms": 2991,
+   "ts": "2026-12-28T04:28:26.212Z",
+   "ts2": "2026-12-28T04:29:29.905Z"
+  },
+  {
+   "tid": "T20",
+   "first": 0,
+   "first_ms": 8482,
+   "model_prob": 0.599,
+   "final": 0,
+   "rejudged": false,
+   "second_ms": 3333,
+   "ts": "2026-12-28T04:28:34.694Z",
+   "ts2": "2026-12-28T04:29:33.238Z"
+  }
+ ],
+ "note": "第一阶段纯人工判断（仅发布前信息），第二阶段展示模型建议后重判"
+}
