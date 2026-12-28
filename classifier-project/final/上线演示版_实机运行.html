@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>选题潜力初筛 · 上线演示版（实机运行）</title>
+<style>
+:root{
+  --navy:#1F3A5F; --navy2:#274a78; --ink:#1c2430; --muted:#5A6678; --bg:#f4f1ea; --card:#fff;
+  --line:#e3ded3; --orange:#D9733A; --teal:#2A9D8F; --blue:#3B6EA5; --red:#B03A2E;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{width:1280px; height:720px; overflow:hidden}
+body{background:var(--bg); color:var(--ink); font-family:"Microsoft YaHei","PingFang SC",sans-serif; font-size:13px; line-height:1.5}
+#stage{position:relative; width:1280px; height:720px; display:flex; flex-direction:column}
+
+/* header */
+header#bar{height:46px; flex:none; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 18px}
+.brand{display:flex; align-items:baseline; gap:10px}
+.logo{font-size:17px; font-weight:800; letter-spacing:.5px}
+.ver{font-size:11.5px; color:#F2B38C; font-weight:700}
+.tags{display:flex; gap:7px}
+.tg{font-size:11px; padding:3px 9px; border-radius:99px; background:rgba(255,255,255,.14); color:#e8eef6}
+.tg.o{background:#D9733A; color:#fff; font-weight:700}
+
+/* main */
+main{flex:1 1 auto; display:flex; gap:14px; padding:12px 16px 8px; min-height:0}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:13px 15px; display:flex; flex-direction:column; min-height:0}
+.left{width:512px; flex:none}
+.right{flex:1 1 auto; min-width:0; overflow:hidden}
+.ph{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:var(--navy); margin-bottom:10px}
+.ph .num{width:20px; height:20px; border-radius:50%; background:var(--navy); color:#fff; font-size:11.5px; display:inline-flex; align-items:center; justify-content:center}
+
+/* tabs */
+.tabs{display:flex; gap:8px; margin-bottom:10px}
+.tabs button{flex:1; text-align:left; border:1px solid var(--line); background:#faf8f3; border-radius:9px; padding:7px 9px; cursor:pointer; font:inherit; color:var(--ink); transition:all .15s}
+.tabs button b{display:block; font-size:12.5px; font-weight:700}
+.tabs button span{display:block; font-size:10.5px; color:var(--muted); margin-top:1px}
+.tabs button.on{border-color:var(--navy); background:#eef3f9; box-shadow:inset 0 0 0 1px var(--navy)}
+
+.meta{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px; min-height:26px}
+.chip{font-size:11px; padding:2.5px 8px; border-radius:6px; background:#f1f4f8; border:1px solid #e1e8f0; color:#33445c}
+.chip b{color:var(--navy)}
+
+.chartbox{border:1px solid var(--line); border-radius:9px; padding:8px 10px 8px; background:#fcfbf8; margin-bottom:9px; flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+.clabel{font-size:10.5px; color:var(--muted); margin-bottom:4px; display:flex; justify-content:space-between}
+.chart{flex:1 1 auto; min-height:60px; display:flex; align-items:flex-end; gap:4px; padding-top:15px}
+.chart .b{flex:1; background:linear-gradient(180deg,#9db4cf,#5b7fa8); border-radius:3px 3px 0 0; position:relative; min-height:3px}
+.chart .b.hi{background:linear-gradient(180deg,#f0a878,#D9733A)}
+.chart .b i{position:absolute; top:-15px; left:50%; transform:translateX(-50%); font-style:normal; font-size:9px; color:var(--muted); white-space:nowrap; opacity:0}
+.chart .b.hi i{opacity:1}
+
+.cand{border:1px dashed #d8cfbe; border-radius:9px; padding:8px 10px; background:#fffdf8; margin-bottom:10px; display:flex; gap:8px; align-items:flex-start; min-height:50px}
+.cand .ck{flex:none; font-size:10.5px; font-weight:700; color:#fff; background:var(--orange); padding:1.5px 7px; border-radius:5px; margin-top:1px}
+.cand .ct{font-size:12.5px; line-height:1.45; font-weight:700}
+.cand .cs{display:block; font-size:10.5px; color:var(--muted); font-weight:400; margin-top:2px}
+
+#run{margin-top:auto; width:100%; padding:10px; border:0; border-radius:9px; background:var(--navy); color:#fff; font:inherit; font-size:14.5px; font-weight:700; letter-spacing:1.5px; cursor:pointer; transition:background .15s}
+#run:hover{background:var(--navy2)}
+#run.busy{background:#8ea3bd}
+.hint{font-size:10.5px; color:var(--muted); min-height:16px; margin-top:5px}
+
+/* right result */
+.empty{flex:1; display:flex; align-items:center; justify-content:center; color:#8b96a6; font-size:13.5px}
+.rhead{display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px; color:var(--muted); margin-bottom:4px}
+.pnum{font-size:72px; font-weight:800; color:var(--navy); line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-1px}
+.pnum small{font-size:28px; font-weight:700; margin-left:2px}
+.pnum.warn{color:#b0791d}
+.pnum.low{color:#5b7fa8}
+.pbar{position:relative; height:18px; background:#ece8df; border-radius:99px; margin:14px 0 24px}
+.pbar .grey{position:absolute; top:0; bottom:0; left:35%; width:20%; background:rgba(217,115,58,.16); border-left:1px dashed rgba(217,115,58,.5); border-right:1px dashed rgba(217,115,58,.5); border-radius:0}
+.pbar .fill{position:absolute; top:0; bottom:0; left:0; border-radius:99px; background:linear-gradient(90deg,#8aa7c7,var(--navy)); width:0}
+.pbar .fill.warn{background:linear-gradient(90deg,#e7b36a,#c8862a)}
+.pbar .fill.low{background:linear-gradient(90deg,#b9c7d8,#7d97b5)}
+.pbar .thr{position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--orange); left:45%}
+.pbar .thr span{position:absolute; top:19px; left:50%; transform:translateX(-50%); font-size:10px; font-weight:700; color:var(--orange); white-space:nowrap}
+.pbar .gz{position:absolute; top:19px; left:45%; transform:translateX(-50%); font-size:10px; color:#a8733f; white-space:nowrap}
+
+.verdict{display:inline-block; padding:8px 14px; border-radius:8px; font-size:15.5px; font-weight:800; margin-bottom:12px}
+.v-yes{background:#fdeee4; color:#a24c1c; border:1px solid #f3c7aa}
+.v-mid{background:#fbf5d9; color:#7c6412; border:1px solid #e8d98a}
+.v-no{background:#eef2f6; color:#3f5b7a; border:1px solid #cfdbe7}
+
+.rgrid{display:flex; gap:14px; min-height:0}
+.rcol{flex:1; min-width:0}
+.risk{border:1px solid #f0d6bf; background:#fdf6f0; border-radius:9px; padding:10px 12px}
+.risk .rt{font-size:12.5px; font-weight:800; color:#8A4A22; margin-bottom:5px; display:flex; justify-content:space-between}
+.risk .rt em{font-style:normal; font-weight:400; color:#a8733f; font-size:10.5px}
+.risk .ri{display:flex; gap:6px; padding:5px 0; border-top:1px dashed #efd9c7}
+.risk .ri:first-of-type{border-top:0}
+.risk .ri .lv{flex:none; font-size:10px; font-weight:800; color:#fff; background:var(--red); border-radius:4px; padding:1px 5px; height:16px; margin-top:1px}
+.risk .ri .lv.info{background:#b98a4a}
+.risk .ri .lv.warn{background:#c8862a}
+.risk .ri .t{font-size:12.5px; font-weight:700; color:#5a2f14; line-height:1.35}
+.risk .ri .d{font-size:11px; color:#7a5a3e; line-height:1.35}
+.risk .none{font-size:11px; color:#7a5a3e}
+
+.ctitle{font-size:12.5px; font-weight:800; color:var(--navy); margin-bottom:8px}
+.crow{display:grid; grid-template-columns:100px 1fr 48px; align-items:center; gap:7px; margin-bottom:8px}
+.crow .nm{font-size:11.5px; color:#33445c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.crow .track{position:relative; height:14px; background:#f4f1ea; border-radius:4px}
+.crow .track::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:#d6cfbf}
+.crow .bar{position:absolute; top:2px; bottom:2px; border-radius:2px}
+.crow .bar.pos{left:50%; background:var(--orange)}
+.crow .bar.neg{right:50%; background:var(--blue)}
+.crow .val{font-size:11.5px; text-align:right; color:#33445c; font-variant-numeric:tabular-nums}
+.rnote{font-size:10.5px; color:var(--muted); line-height:1.5; margin-top:7px}
+.runlog{margin-top:12px; border-top:1px dashed var(--line); padding-top:8px; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums}
+.runlog b{color:var(--navy)}
+.nextstep{margin-top:10px; border:1px solid #d6e3ef; background:#f4f8fc; border-radius:9px; padding:9px 12px}
+.nextstep .nt{font-size:11.5px; font-weight:800; color:var(--navy); margin-bottom:4px}
+.nextstep .ni{font-size:11.5px; color:#2a3b52; line-height:1.55}
+.nextstep .ni b{color:#8A4A22}
+
+/* caption */
+footer#cap{height:46px; flex:none; background:#16283f; color:#fff; display:flex; align-items:center; padding:0 20px; font-size:14px; letter-spacing:.3px}
+#capt{transition:opacity .2s}
+#capt b{color:#F7C7A3}
+#capt .k{color:#8fd3c8; font-weight:700}
+
+/* overlay */
+#overlay{position:absolute; inset:0; background:#1F3A5F; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; transition:opacity .5s; z-index:20; padding:0 80px}
+#overlay.hide{opacity:0; pointer-events:none}
+#overlay .k{font-size:12.5px; letter-spacing:3px; color:#F2B38C; font-weight:700}
+#overlay h1{font-size:38px; font-weight:800; margin:12px 0 10px; letter-spacing:1px}
+#overlay h1 span{color:#F7C7A3}
+#overlay p{font-size:15px; color:#C9D6E6; line-height:1.7}
+#overlay .nums{display:flex; gap:26px; margin-top:26px}
+#overlay .nums div{background:rgba(255,255,255,.08); border-radius:10px; padding:12px 20px; min-width:150px}
+#overlay .nums b{display:block; font-size:24px; color:#fff}
+#overlay .nums span{font-size:11.5px; color:#C9D6E6}
+#overlay .foot{margin-top:24px; font-size:12.5px; color:#9fb3c9}
+#overlay .foot b{color:#fff}
+
+/* fake cursor */
+#cursor{position:absolute; z-index:30; width:22px; height:22px; pointer-events:none; transition:left .55s cubic-bezier(.4,.1,.3,1), top .55s cubic-bezier(.4,.1,.3,1); left:640px; top:360px}
+#cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#cursor .ring{position:absolute; left:-9px; top:-9px; width:40px; height:40px; border-radius:50%; border:2px solid rgba(217,115,58,.85); opacity:0; transform:scale(.4)}
+#cursor.click .ring{animation:rip .45s ease-out}
+@keyframes rip{0%{opacity:.9; transform:scale(.35)} 100%{opacity:0; transform:scale(1.1)}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <header id="bar">
+    <div class="brand"><span class="logo">选题潜力初筛</span><span class="ver">上线演示版 v1.0 · 实机运行</span></div>
+    <div class="tags"><span class="tg o">仅限小范围试用</span><span class="tg">阈值 0.45</span><span class="tg">模型 M1 · 逻辑回归</span><span class="tg">7 项发布前特征</span></div>
+  </header>
+
+  <main>
+    <section class="panel left">
+      <div class="ph"><span class="num">1</span>输入：账号历史 + 一条拟发布选题</div>
+      <div class="tabs" id="tabs"></div>
+      <div class="meta" id="meta"></div>
+      <div class="chartbox">
+        <div class="clabel"><span>最近 20 条作品点赞（橙色 = 达到账号常态 2 倍以上）</span><span id="range"></span></div>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="cand"><span class="ck">拟发布</span><div><span class="ct" id="cand"></span><span class="cs" id="cands"></span></div></div>
+      <button id="run">运 行 初 筛</button>
+      <div class="hint" id="hint">3 条均为测试集留出账号，未参与训练；选题为拟发布、尚无结果</div>
+    </section>
+
+    <section class="panel right" id="out">
+      <div class="empty">← 选一条陌生选题，点「运行初筛」</div>
+    </section>
+  </main>
+
+  <footer id="cap"><span id="capt">准备开始…</span></footer>
+
+  <div id="overlay">
+    <div class="k">上 线 演 示 · 实 机 运 行</div>
+    <h1>选题潜力初筛分类器 <span>v1.0</span></h1>
+    <p>输入账号最近 20 条历史 + 一条拟发布选题 → 输出「值不值得送编辑复核」<br>全部在浏览器本地计算，与 <b>predict.py</b> 同一组系数、同一口径</p>
+    <div class="nums" id="ovnums"></div>
+    <div class="foot">结论：<b>仅限小范围试用</b>　·　模型只排序，编辑保留否决权　·　github.com/lxyP251012389/bigdata-homework</div>
+  </div>
+
+  <div id="cursor"><div class="ring"></div><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 2 L3 17 L7.2 13.2 L10 19.5 L12.6 18.4 L9.9 12.2 L15.5 12 Z" fill="#fff" stroke="#1F3A5F" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+</div>
+
+<script>
+const M = {"cols": ["prior_median_digg", "prior_hit_rate", "prior_mean_ratio", "prior_iqr_ratio", "prior_max_ratio", "days_since_prev", "prior_span_days"], "log_cols": ["prior_median_digg", "prior_iqr_ratio", "prior_max_ratio", "days_since_prev", "prior_span_days"], "mean": [2.8812027913946485, 0.2766238238238239, 3.1904145145145146, 0.31911911088989225, 0.9575721871320952, 0.46880239915332844, 1.3483868730279958], "std": [1.1883727636913204, 0.18621795362238242, 3.6699888855515965, 0.1892847453484998, 0.476882543321196, 0.3897561763637874, 0.6165788728952495], "coef": [-0.23375566417624688, 0.1095506488082199, -0.03163157572188934, 0.4217592608387613, 0.18804571934697892, 0.3096088981145959, -0.39536444787003294], "intercept": -0.0625527162984444, "threshold": 0.45, "meta": {"n_train": 999, "n_accounts": 27, "test_accounts": ["A10", "A13", "A20", "B01", "B03", "B04"], "threshold": 0.45, "dev_oof": {"precision": 0.325, "recall": 0.703, "macro_f1": 0.523}}, "cases": [{"kind": "hit", "code": "A10", "prob": 0.6372, "flag": true, "truth": 1, "rel": 3.69, "date": "2026-12-08", "digg": 1421, "title": "平时斗嘴，关键时刻才见兄弟情！#英文动画 #英语磨耳朵 #AI #英语动画片", "hashtags": "#英文动画 #英语磨耳朵 #AI #英语动画片", "gap": 1, "hist": [["2026-11-30", 245], ["2026-12-01", 6515], ["2026-12-01", 1207], ["2026-12-02", 185], ["2026-12-02", 284], ["2026-12-03", 151], ["2026-12-03", 128], ["2026-12-04", 143], ["2026-12-04", 412], ["2026-12-05", 2647], ["2026-12-05", 697], ["2026-12-06", 972], ["2026-12-06", 198], ["2026-12-07", 291], ["2026-12-07", 195], ["2026-12-08", 458]]}, {"kind": "tn", "code": "A20", "prob": 0.3915, "flag": false, "truth": 0, "rel": 0.02, "date": "2026-12-01", "digg": 81, "title": "六级作文超级模板 #四六级作文万能句 #四六级考试", "hashtags": "#四六级作文万能句 #四六级考试", "gap": 1, "hist": [["2026-09-11", 2342], ["2026-09-17", 4155], ["2026-09-19", 1950], ["2026-09-22", 5270], ["2026-09-23", 4546], ["2026-09-24", 16496], ["2026-09-26", 2677], ["2026-09-30", 4060], ["2026-10-02", 17495], ["2026-10-07", 1901], ["2026-10-11", 6857], ["2026-10-17", 5758], ["2026-10-23", 1461], ["2026-10-24", 3205], ["2026-10-25", 1701], ["2026-10-27", 10358], ["2026-10-29", 3772], ["2026-10-31", 6844], ["2026-11-02", 23298], ["2026-11-03", 4954], ["2026-11-04", 1472], ["2026-11-05", 16087], ["2026-11-06", 640], ["2026-11-07", 2929], ["2026-11-09", 4957], ["2026-11-11", 6388], ["2026-11-13", 2158], ["2026-11-15", 5279], ["2026-11-19", 1133], ["2026-11-21", 5487], ["2026-11-24", 1339], ["2026-11-26", 339], ["2026-11-28", 987], ["2026-11-29", 505]]}, {"kind": "fp", "code": "A10", "prob": 0.7232, "flag": true, "truth": 0, "rel": 0.76, "date": "2026-12-07", "digg": 291, "title": "刷完这5部动画片，轻松打好英语基础。#英文动画 #英语磨耳朵 #英语学习 #英语启蒙 #英语发音", "hashtags": "#英文动画 #英语磨耳朵 #英语学习 #英语启蒙 #英语发音", "gap": 1, "hist": [["2026-11-30", 245], ["2026-12-01", 6515], ["2026-12-01", 1207], ["2026-12-02", 185], ["2026-12-02", 284], ["2026-12-03", 151], ["2026-12-03", 128], ["2026-12-04", 143], ["2026-12-04", 412], ["2026-12-05", 2647], ["2026-12-05", 697], ["2026-12-06", 972], ["2026-12-06", 198]]}, {"kind": "fn", "code": "B01", "prob": 0.2382, "flag": false, "truth": 1, "rel": 15.17, "date": "2026-08-23", "digg": 15400, "title": "四六级上岸来电！你接不接！别忘了明早来直播间报喜~#四六级 #cassie四六级 #四六级成绩查询 #四六级查分", "hashtags": "#四六级 #cassie四六级 #四六级成绩查询 #四六级查分", "gap": 1, "hist": [["2023-09-16", 5888], ["2023-09-18", 55559], ["2023-09-20", 13614], ["2023-09-21", 64940], ["2023-09-22", 39899], ["2023-09-23", 2223], ["2023-09-24", 9921], ["2023-09-25", 3433], ["2023-09-26", 6480], ["2023-09-27", 32256], ["2023-09-28", 2979], ["2023-09-29", 4613], ["2023-09-30", 4595], ["2023-10-01", 163536], ["2023-10-02", 5909], ["2023-10-04", 3562], ["2023-10-05", 3862], ["2023-10-06", 10674], ["2023-10-07", 6901], ["2023-10-09", 3998], ["2023-10-10", 2979], ["2023-10-11", 1984], ["2023-10-13", 4237], ["2023-10-18", 3016], ["2023-10-29", 7229], ["2024-11-29", 994], ["2024-12-11", 8778], ["2024-12-12", 2225], ["2024-12-12", 935], ["2024-12-12", 1216], ["2024-12-13", 5257], ["2024-12-13", 1393], ["2024-12-14", 316], ["2025-06-13", 2320], ["2025-12-09", 1595], ["2025-12-10", 2760], ["2025-12-10", 325], ["2025-12-13", 1108], ["2025-12-31", 369], ["2026-02-23", 2977], ["2026-02-25", 1845], ["2026-02-26", 1795], ["2026-05-30", 516], ["2026-06-01", 551], ["2026-06-09", 726], ["2026-06-10", 739], ["2026-06-12", 568], ["2026-06-12", 920], ["2026-08-12", 1629], ["2026-08-14", 1722], ["2026-08-19", 1250], ["2026-08-21", 1808], ["2026-08-22", 1431], ["2026-08-22", 888], ["2026-08-23", 732]]}], "coef_table": [["prior_median_digg", -0.2338], ["prior_hit_rate", 0.1096], ["prior_mean_ratio", -0.0316], ["prior_iqr_ratio", 0.4218], ["prior_max_ratio", 0.188], ["days_since_prev", 0.3096], ["prior_span_days", -0.3954]]};
+const SAMPLES = [{"code": "B03", "title": "考研英语阅读｜主旨题总选错？3 步定位法（拟发布）", "topic": "四六级考研", "prob": 0.77, "flag": true, "median_digg": 368, "hit_rate": 0.4, "n_hist": 65, "hist": [["2026-09-20", 215], ["2026-09-21", 13830], ["2026-09-26", 2120], ["2026-09-30", 183], ["2026-10-03", 21], ["2026-10-04", 382], ["2026-10-08", 28435], ["2026-10-09", 39], ["2026-10-11", 1628], ["2026-10-17", 211], ["2026-10-23", 227], ["2026-10-27", 1601], ["2026-10-30", 387], ["2026-11-01", 332], ["2026-11-09", 6720], ["2026-11-13", 666], ["2026-11-17", 164], ["2026-11-25", 353], ["2026-11-26", 3425], ["2026-12-03", 62]], "hist_all": [["2026-06-16", 60], ["2026-06-16", 824], ["2026-06-17", 2572], ["2026-06-18", 209], ["2026-06-19", 216], ["2026-06-19", 115], ["2026-06-20", 278], ["2026-06-21", 163], ["2026-06-22", 106], ["2026-06-22", 821], ["2026-06-23", 56], ["2026-06-23", 1956], ["2026-06-24", 178], ["2026-06-25", 91], ["2026-06-25", 210], ["2026-06-26", 222], ["2026-06-26", 243], ["2026-06-27", 131], ["2026-06-28", 282], ["2026-06-29", 575], ["2026-07-02", 52014], ["2026-07-08", 7063], ["2026-07-20", 172], ["2026-07-23", 445], ["2026-07-24", 54], ["2026-07-28", 7854], ["2026-08-05", 114], ["2026-08-06", 11], ["2026-08-06", 6], ["2026-08-08", 611], ["2026-08-09", 4755], ["2026-08-13", 222], ["2026-08-15", 55541], ["2026-08-19", 8357], ["2026-08-20", 52], ["2026-08-20", 299], ["2026-08-21", 400], ["2026-08-26", 168], ["2026-09-02", 237], ["2026-09-09", 178], ["2026-09-10", 326], ["2026-09-11", 25], ["2026-09-13", 24], ["2026-09-15", 17434], ["2026-09-18", 322], ["2026-09-20", 215], ["2026-09-21", 13830], ["2026-09-26", 2120], ["2026-09-30", 183], ["2026-10-03", 21], ["2026-10-04", 382], ["2026-10-08", 28435], ["2026-10-09", 39], ["2026-10-11", 1628], ["2026-10-17", 211], ["2026-10-23", 227], ["2026-10-27", 1601], ["2026-10-30", 387], ["2026-11-01", 332], ["2026-11-09", 6720], ["2026-11-13", 666], ["2026-11-17", 164], ["2026-11-25", 353], ["2026-11-26", 3425], ["2026-12-03", 62]], "window": ["2026-09-20", "2026-12-03"], "last_date": "2026-12-03", "gap_used": 7}, {"code": "A20", "title": "日常口语｜咖啡店点单 8 句就够（拟发布）", "topic": "其他英语", "prob": 0.5066, "flag": true, "median_digg": 994, "hit_rate": 0.0, "n_hist": 42, "hist": [["2026-11-06", 640], ["2026-11-07", 2929], ["2026-11-09", 4957], ["2026-11-11", 6388], ["2026-11-13", 2158], ["2026-11-15", 5279], ["2026-11-19", 1133], ["2026-11-21", 5487], ["2026-11-24", 1339], ["2026-11-26", 339], ["2026-11-28", 987], ["2026-11-29", 505], ["2026-12-01", 81], ["2026-12-01", 2391], ["2026-12-03", 235], ["2026-12-04", 238], ["2026-12-05", 46], ["2026-12-07", 1001], ["2026-12-08", 219], ["2026-12-10", 104]], "hist_all": [["2026-09-11", 2342], ["2026-09-17", 4155], ["2026-09-19", 1950], ["2026-09-22", 5270], ["2026-09-23", 4546], ["2026-09-24", 16496], ["2026-09-26", 2677], ["2026-09-30", 4060], ["2026-10-02", 17495], ["2026-10-07", 1901], ["2026-10-11", 6857], ["2026-10-17", 5758], ["2026-10-23", 1461], ["2026-10-24", 3205], ["2026-10-25", 1701], ["2026-10-27", 10358], ["2026-10-29", 3772], ["2026-10-31", 6844], ["2026-11-02", 23298], ["2026-11-03", 4954], ["2026-11-04", 1472], ["2026-11-05", 16087], ["2026-11-06", 640], ["2026-11-07", 2929], ["2026-11-09", 4957], ["2026-11-11", 6388], ["2026-11-13", 2158], ["2026-11-15", 5279], ["2026-11-19", 1133], ["2026-11-21", 5487], ["2026-11-24", 1339], ["2026-11-26", 339], ["2026-11-28", 987], ["2026-11-29", 505], ["2026-12-01", 81], ["2026-12-01", 2391], ["2026-12-03", 235], ["2026-12-04", 238], ["2026-12-05", 46], ["2026-12-07", 1001], ["2026-12-08", 219], ["2026-12-10", 104]], "window": ["2026-11-06", "2026-12-10"], "last_date": "2026-12-10", "gap_used": 2}, {"code": "B04", "title": "发音纠音｜th 和 s 分不清怎么办（拟发布）", "topic": "口语发音", "prob": 0.1944, "flag": false, "median_digg": 3728, "hit_rate": 0.05, "n_hist": 71, "hist": [["2020-11-16", 9403], ["2020-12-02", 4520], ["2020-12-04", 2477], ["2020-12-09", 2263], ["2020-12-10", 6192], ["2020-12-23", 8031], ["2021-01-04", 3156], ["2021-04-15", 3686], ["2021-04-17", 1227], ["2021-04-20", 7276], ["2021-04-21", 4567], ["2021-04-22", 4856], ["2021-04-27", 3907], ["2021-05-07", 57220], ["2022-01-16", 1649], ["2022-01-19", 3770], ["2024-10-24", 402], ["2024-10-26", 484], ["2024-11-01", 217], ["2024-11-03", 616]], "hist_all": [["2020-06-08", 5304], ["2020-06-09", 4176], ["2020-06-10", 67401], ["2020-06-11", 5122], ["2020-06-12", 7425], ["2020-06-13", 20807], ["2020-06-15", 8485], ["2020-06-16", 5276], ["2020-06-17", 9265], ["2020-06-18", 3497], ["2020-06-19", 3459], ["2020-06-22", 2164], ["2020-06-24", 3528], ["2020-06-25", 3695], ["2020-06-26", 39424], ["2020-06-27", 4897], ["2020-06-28", 3628], ["2020-06-28", 5664], ["2020-06-29", 7476], ["2020-06-30", 2045], ["2020-07-01", 4157], ["2020-07-02", 11745], ["2020-07-03", 5432], ["2020-07-06", 6216], ["2020-07-07", 5926], ["2020-07-08", 6236], ["2020-07-09", 234113], ["2020-07-11", 5200], ["2020-07-13", 3866], ["2020-07-15", 4918], ["2020-07-18", 18922], ["2020-07-24", 18713], ["2020-08-03", 6683], ["2020-08-05", 6606], ["2020-08-07", 7860], ["2020-08-11", 5828], ["2020-08-14", 61640], ["2020-08-16", 16459], ["2020-08-26", 10365], ["2020-08-31", 686848], ["2020-09-03", 16074], ["2020-09-05", 8419], ["2020-09-08", 7287], ["2020-09-09", 3201], ["2020-09-10", 13791], ["2020-09-15", 7861], ["2020-09-16", 5642], ["2020-09-21", 5125], ["2020-09-26", 3039], ["2020-10-14", 7894], ["2020-10-23", 6733], ["2020-11-16", 9403], ["2020-12-02", 4520], ["2020-12-04", 2477], ["2020-12-09", 2263], ["2020-12-10", 6192], ["2020-12-23", 8031], ["2021-01-04", 3156], ["2021-04-15", 3686], ["2021-04-17", 1227], ["2021-04-20", 7276], ["2021-04-21", 4567], ["2021-04-22", 4856], ["2021-04-27", 3907], ["2021-05-07", 57220], ["2022-01-16", 1649], ["2022-01-19", 3770], ["2024-10-24", 402], ["2024-10-26", 484], ["2024-11-01", 217], ["2024-11-03", 616]], "window": ["2020-11-16", "2024-11-03"], "last_date": "2024-11-03", "gap_used": 2}];
+const COLS = M.cols, LOGS = new Set(M.log_cols);
+const NAME = {
+  prior_median_digg:"历史中位点赞", prior_hit_rate:"历史爆款率", prior_mean_ratio:"历史均值倍率",
+  prior_iqr_ratio:"历史波动", prior_max_ratio:"历史最大/中位", days_since_prev:"距上条天数", prior_span_days:"窗口跨度"
+};
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let active = null, playing = false;
+
+function median(a){ const s=a.slice().sort((x,y)=>x-y), n=s.length; return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; }
+function dayNum(d){ const [y,m,dd]=d.split("-").map(Number); return Math.round(Date.UTC(y,m-1,dd)/86400000); }
+function featuresFromHistory(rows, gap){
+  const K = rows.length, diggs = rows.map(r=>r.digg), dates = rows.map(r=>dayNum(r.date));
+  const rels = [];
+  for(let k=0;k<K;k++){
+    const lo = Math.max(0,k-20), prior = diggs.slice(lo,k);
+    rels.push(prior.length ? (diggs[k]+1)/(median(prior)+1) : 1.0);
+  }
+  const lo = Math.max(0,K-20);
+  const hd = diggs.slice(lo,K).slice().sort((a,b)=>a-b), hr = rels.slice(lo,K), hdt = dates.slice(lo,K);
+  const med = median(hd), q1 = hd[Math.trunc(0.25*(hd.length-1))], q3 = hd[Math.trunc(0.75*(hd.length-1))];
+  const gapUsed = (gap===null||gap===undefined||gap==="") ? Math.max(1, dates[K-1]-dates[K-2]) : Number(gap);
+  return {feat:{prior_median_digg:med, prior_hit_rate:hr.filter(x=>x>=2).length/hr.length,
+    prior_mean_ratio:hr.reduce((a,b)=>a+b,0)/hr.length, prior_iqr_ratio:(q3-q1)/(med+1),
+    prior_max_ratio:Math.max.apply(null,hd)/(med+1), days_since_prev:gapUsed,
+    prior_span_days:Math.max(0, dates[K-1]-hdt[0])},
+    note:{n:K, window:hd.length, gapUsed}};
+}
+function predict(feat){
+  const contrib = []; let logit = M.intercept;
+  COLS.forEach((c,j)=>{
+    let x = feat[c]; if(LOGS.has(c)) x = Math.log10(x+1);
+    const zz = (x - M.mean[j]) / M.std[j];
+    const cc = M.coef[j] * zz;
+    contrib.push({col:c, raw:feat[c], z:zz, contrib:cc}); logit += cc;
+  });
+  contrib.sort((a,b)=>Math.abs(b.contrib)-Math.abs(a.contrib));
+  return {prob: 1/(1+Math.exp(-logit)), contrib};
+}
+
+/* ---------- 风险规则（来自上线评估路演第 4 页止损 SOP） ---------- */
+function risks(feat, prob, s){
+  const r = [];
+  if(prob >= 0.35 && prob <= 0.55)
+    r.push({lv:"warn", t:"灰区 0.35–0.55：不自动改判", d:"必须回到账号基线人工判断，或标「待定」"});
+  if(feat.prior_median_digg >= 4000)
+    r.push({lv:"stop", t:"高热度账号（历史中位 " + Math.round(feat.prior_median_digg) + " ≥ 4,000）：不得自动放行", d:"高热度组漏报率 0.507，全部人工过一遍"});
+  else if(feat.prior_median_digg >= 3000)
+    r.push({lv:"info", t:"接近高热度线（历史中位 " + Math.round(feat.prior_median_digg) + "）：漏报风险偏高", d:"高热度组漏报率 0.507；归档仅供参考，编辑可自行复核"});
+  if(s.topic === "四六级考研")
+    r.push({lv:"stop", t:"四六级考研垂类：强制人工抽检 ≥20%", d:"该垂类误报率 0.705，模型结果不得直接放行"});
+  if(feat.prior_hit_rate >= 0.30)
+    r.push({lv:"info", t:"高爆款率账号（历史爆款率 " + Math.round(feat.prior_hit_rate*100) + "%）：误报偏高", d:"此类账号 FPR 0.665，概率需结合账号基线看"});
+  return r;
+}
+
+/* ---------- 左侧渲染 ---------- */
+function renderTabs(){
+  SAMPLES.forEach((s,i)=>{
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "tab" + i;
+    b.innerHTML = "<b>陌生新选题 " + "①②③"[i] + "</b><span>账号 " + s.code + " · " + s.topic + "</span>";
+    b.onclick = ()=>{ if(!playing) selectSample(i); };
+    $("tabs").appendChild(b);
+  });
+}
+function selectSample(i){
+  active = i;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));
+  $("tab"+i).classList.add("on");
+  const s = SAMPLES[i];
+  $("meta").innerHTML =
+    '<span class="chip">账号 <b>' + s.code + '</b>（测试集留出）</span>' +
+    '<span class="chip">历史 <b>' + s.n_hist + '</b> 条</span>' +
+    '<span class="chip">历史中位点赞 <b>' + s.median_digg.toLocaleString() + '</b></span>' +
+    '<span class="chip">历史爆款率 <b>' + Math.round(s.hit_rate*100) + '%</b></span>' +
+    '<span class="chip">主要垂类 <b>' + s.topic + '</b></span>';
+  const max = Math.max.apply(null, s.hist.map(h=>h[1]));
+  const med = s.median_digg;
+  $("chart").innerHTML = s.hist.map(h=>{
+    const pct = Math.max(8, Math.round(Math.sqrt(h[1]/max)*100));
+    const hi = h[1] >= 2*med;
+    return '<div class="b' + (hi?" hi":"") + '" style="height:' + pct + '%"><i>' + h[1].toLocaleString() + '</i></div>';
+  }).join("");
+  $("range").textContent = s.window[0] + " ~ " + s.window[1];
+  $("cand").textContent = s.title;
+  $("cands").textContent = "拟发布，距上条 " + s.gap_used + " 天 ｜ 尚未发布、没有真实结果";
+  $("hint").textContent = "已载入账号 " + s.code + " 最近 20 条历史；点「运行初筛」";
+  $("out").innerHTML = '<div class="empty">已载入输入，等待运行…</div>';
+}
+
+/* ---------- 右侧结果 ---------- */
+function renderResult(res, note, s){
+  const thr = M.threshold, prob = res.prob, pct = prob*100;
+  const grey = prob >= 0.35 && prob <= 0.55;
+  const cls = prob >= thr ? (grey ? "v-mid" : "v-yes") : (grey ? "v-mid" : "v-no");
+  const txt = prob >= 0.55 ? "✅ 建议送编辑复核（高概率）"
+            : grey ? "🟡 灰区：送复核，但不得自动改判"
+            : prob >= thr ? "✅ 送编辑复核"
+            : "⬜ 暂不进入复核清单 → 归档";
+  const pcls = prob >= 0.55 ? "" : (grey ? "warn" : "low");
+  const maxAbs = Math.max.apply(null, res.contrib.map(c=>Math.abs(c.contrib))) || 1e-9;
+  const rs = risks(res.feat, prob, s);
+  const riskHtml = rs.length
+    ? rs.map(r=>'<div class="ri"><span class="lv ' + r.lv + '">' + (r.lv==="stop"?"红线":(r.lv==="warn"?"灰区":"注意")) + '</span><div><div class="t">' + r.t + '</div><div class="d">' + r.d + '</div></div></div>').join("")
+    : '<div class="none">未触发止损规则；仍只作排序参考，立项与核查由编辑拍板。</div>';
+  let next;
+  if(prob >= 0.55) next = '进入人工复核清单（按概率从高到低排）→ 编辑按账号基线核对知识点、事实与版权 → 选题会拍板是否立项';
+  else if(grey) next = '标「<b>待定</b>」，不自动改判 → 回到账号基线人工判断（近期中位 ' + s.median_digg.toLocaleString() + '）→ 编辑给出结论';
+  else if(prob >= thr) next = '进入人工复核清单 → 编辑复核后决定是否立项';
+  else next = '归档，不占选题会名额；编辑如对高基线账号有疑问可自行复核';
+  const bars = res.contrib.slice(0,4).map(c=>{
+    const w = Math.max(3, Math.abs(c.contrib)/maxAbs*50), sign = c.contrib >= 0;
+    return '<div class="crow"><span class="nm">' + NAME[c.col] + '</span><span class="track"><span class="bar ' + (sign?"pos":"neg") + '" style="width:' + w.toFixed(1) + '%"></span></span><span class="val">' + (sign?"+":"−") + Math.abs(c.contrib).toFixed(3) + '</span></div>';
+  }).join("");
+
+  $("out").innerHTML =
+    '<div class="rhead"><span>模型预测 P(相对倍率 ≥ 2)　·　' + s.code + '　·　历史窗口 ' + note.window + ' 条（' + s.window[0] + ' ~ ' + s.window[1] + '）</span><span>模型 M1 · 阈值 ' + thr.toFixed(2) + '</span></div>' +
+    '<div class="pnum ' + pcls + '"><span id="pv">0.0</span><small>%</small></div>' +
+    '<div class="pbar"><div class="grey"></div><div class="fill ' + pcls + '" id="pf"></div><div class="thr"><span>阈值 ' + thr.toFixed(2) + '</span></div></div>' +
+    '<div class="verdict ' + cls + '">' + txt + '</div>' +
+    '<div class="rgrid"><div class="rcol">' +
+      '<div class="ctitle">主要依据（橙=推高概率，蓝=拉低概率）</div>' + bars +
+    '</div><div class="rcol" style="flex:1.25">' +
+      '<div class="risk"><div class="rt"><span>风险提示 · 止损规则</span><em>' + (rs.length ? "触发 " + rs.length + " 条" : "未触发") + '</em></div>' + riskHtml + '</div>' +
+      '<div class="rnote">提醒：模型只回答「要不要多看一眼」，不是爆款保证；立项、事实核查、版权与投流必须由编辑人工拍板。</div>' +
+    '</div></div>' +
+    '<div class="nextstep"><div class="nt">下一步（编辑动作）</div><div class="ni">' + next + '</div></div>' +
+    '<div class="runlog">本次运行：账号 <b>' + s.code + '</b> · 历史 <b>' + note.n + '</b> 条（窗口 ' + note.window + ' 条，' + s.window[0] + ' ~ ' + s.window[1] + '）· 距上条 ' + note.gapUsed + ' 天 → P = <b>' + prob.toFixed(3) + '</b> → ' + (prob >= thr ? '送复核' : '归档') + '　｜　判定耗时 &lt; 0.1 s · 本地 CPU · 零外部调用</div>';
+
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{
+    $("pf").style.transition = "width .9s ease"; $("pf").style.width = Math.min(100, pct).toFixed(1) + "%";
+  });});
+  const t0 = performance.now(), dur = 900;
+  (function tick(t){
+    const k = Math.min(1, (t - t0)/dur), e = 1-Math.pow(1-k,3);
+    const el = $("pv"); if(el) el.textContent = (pct*e).toFixed(1);
+    if(k < 1) requestAnimationFrame(tick);
+  })(t0);
+  return res;
+}
+
+function run(){
+  if(active === null) return;
+  const s = SAMPLES[active];
+  const rows = s.hist_all.map(h=>({date:h[0], digg:h[1]}));
+  const {feat, note} = featuresFromHistory(rows, null);
+  const res = predict(feat);
+  res.feat = feat;
+  renderResult(res, note, s);
+  $("hint").textContent = "已用 " + note.n + " 条历史（窗口 " + note.window + " 条），距上条 " + note.gapUsed + " 天；耗时 < 0.1 s";
+  return res;
+}
+
+/* ---------- 自动演示时间线 ---------- */
+function cap(html){ $("capt").style.opacity = 0; setTimeout(()=>{ $("capt").innerHTML = html; $("capt").style.opacity = 1; }, 120); }
+function moveCursor(x, y){ $("cursor").style.left = x + "px"; $("cursor").style.top = y + "px"; }
+function centerOf(el){ const r = el.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }
+async function clickTab(i){
+  await clickEl($("tab" + i));
+  selectSample(i);
+  await sleep(300);
+}
+async function clickRun(){
+  await clickEl($("run"));
+  $("run").classList.add("busy"); $("run").textContent = "计 算 中…";
+  await sleep(420);
+  run();
+  $("run").classList.remove("busy"); $("run").textContent = "运 行 初 筛";
+  await sleep(1700);
+}
+async function clickEl(el){
+  const [x,y] = centerOf(el); moveCursor(x-2, y-2); await sleep(620);
+  $("cursor").classList.add("click"); await sleep(60); $("cursor").classList.remove("click");
+  el.click(); await sleep(220);
+}
+
+async function autoplay(){
+  playing = true;
+  $("ovnums").innerHTML =
+    '<div><b>0.736</b><span>查全率 Recall（测试集 295 条）</span></div>' +
+    '<div><b>−38.6%</b><span>人工初筛量（每 100 条送 61 条）</span></div>' +
+    '<div><b>0.1 s</b><span>单条预测（本地 CPU，零成本）</span></div>';
+  moveCursor(1180, 560);
+  await sleep(6000);
+  $("overlay").classList.add("hide");
+  cap("用一条<b>没参与训练的陌生选题</b>走完整流程：输入账号历史 → 模型初筛 → 风险提示");
+  await sleep(3200);
+
+  /* 样本 1：B03 四六级考研，高概率 */
+  cap("① 载入账号 <span class='k'>B03</span> 最近 20 条历史 + 一条拟发布选题");
+  await clickTab(0); await sleep(2200);
+  cap("只用到<b>发布前可得</b>的 7 项账号历史特征；点赞 / 评论 / 转发不进特征");
+  await clickRun();
+  cap("概率 <b>0.77</b> ≥ 阈值 0.45 → 建议送编辑复核；主要依据是历史爆款率与历史最大/中位");
+  await sleep(3000);
+  cap("但风险提示同时亮<span class='k'>红线</span>：四六级考研误报率 0.705 → 强制人工抽检 ≥20%，不得自动放行");
+  await sleep(4800);
+
+  /* 样本 2：A20 灰区 */
+  cap("② 换一条：账号 <span class='k'>A20</span>，日常口语，历史中位数 994");
+  await clickTab(1); await sleep(1800);
+  await clickRun();
+  cap("概率 <b>0.51</b> 落在 0.35–0.55 灰区 → <span class='k'>不自动改判</span>：回账号基线人工判断或标「待定」");
+  await sleep(4200);
+
+  /* 样本 3：B04 归档 */
+  cap("③ 第三条：账号 <span class='k'>B04</span>，发音纠音，历史中位数 3,728（高基线账号）");
+  await clickTab(2); await sleep(1800);
+  await clickRun();
+  cap("概率 <b>0.19</b> → 暂不进入复核清单；但它接近高热度线，<span class='k'>漏报率 0.507</span>，归档仅供参考");
+  await sleep(4600);
+
+  /* 收尾 */
+  cap("三条看完：<b>模型只负责排序，编辑保留一票否决</b>；上线结论 = 仅限小范围试用");
+  await sleep(1400);
+  $("overlay").classList.remove("hide");
+  $("overlay").innerHTML =
+    '<div class="k">上 线 演 示 · 小 结</div>' +
+    '<h1>模型只排序，<span>编辑保留否决权</span></h1>' +
+    '<p>查全能到 0.736、每 100 条省 39 条初筛；但查准 0.293，四六级考研误报率 0.705、高热度账号漏报率 0.507<br>所以只在少儿英语启蒙、词汇记忆两个垂类做发布前初筛，灰区不自动改判。</p>' +
+    '<div class="nums">' +
+      '<div><b>0.736</b><span>查全率 Recall</span></div>' +
+      '<div><b>0.293</b><span>查准率 Precision</span></div>' +
+      '<div><b>2.9 s</b><span>辅助判断每条（纯人工 7.1 s）</span></div>' +
+    '</div>' +
+    '<div class="foot">结论：<b>仅限小范围试用</b>　·　可复现代码与报告：<b>github.com/lxyP251012389/bigdata-homework</b></div>';
+  await sleep(6400);
+  window.__done = true;
+}
+
+/* ---------- 手动模式 ---------- */
+renderTabs();
+$("run").onclick = ()=>{ if(!playing && active !== null){ $("run").classList.add("busy"); $("run").textContent = "计 算 中…"; setTimeout(()=>{ run(); $("run").classList.remove("busy"); $("run").textContent = "运 行 初 筛"; }, 380); } };
+if(location.search.indexOf("autoplay") >= 0){ setTimeout(autoplay, 300); }
+else { $("overlay").classList.add("hide"); cap("手动模式：选一条陌生选题，点「运行初筛」"); }
+</script>
+</body>
+</html>
