@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选题潜力初筛 · 交互演示（模型 M1）</title>
+<style>
+:root{
+  --navy:#1F3A5F; --ink:#1f2937; --muted:#6b7280; --bg:#f5f3ee; --card:#fff;
+  --line:#e3ded3; --orange:#D9733A; --teal:#2A9D8F; --blue:#3B6EA5; --red:#B84A3E;
+  --soft:#faf8f3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;
+  font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:26px 22px 40px}
+header.top{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px}
+header.top h1{margin:0; font-size:25px; letter-spacing:.3px; color:var(--navy); font-weight:800}
+header.top h1 small{display:block; font-size:13px; font-weight:500; color:var(--muted); letter-spacing:.2px; margin-top:5px}
+.badge{background:var(--navy); color:#fff; font-size:12.5px; padding:5px 11px; border-radius:999px; white-space:nowrap}
+.grid{display:grid; grid-template-columns:minmax(360px,430px) 1fr; gap:18px; align-items:start}
+@media (max-width:900px){ .grid{grid-template-columns:1fr} }
+.panel{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px 20px; box-shadow:0 1px 0 rgba(31,58,95,.04)}
+.panel h2{margin:0 0 12px; font-size:14px; color:var(--navy); letter-spacing:.5px; font-weight:700; display:flex; align-items:center; gap:8px}
+.panel h2 i{display:inline-flex; width:20px; height:20px; border-radius:50%; background:var(--navy); color:#fff; font-style:normal; font-size:12px; align-items:center; justify-content:center; font-weight:700}
+.sub{font-size:12.5px; color:var(--muted); margin:-4px 0 12px}
+.cases{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px}
+.cases button{
+  text-align:left; border:1px solid var(--line); background:var(--soft); border-radius:10px;
+  padding:9px 11px; cursor:pointer; font:inherit; color:var(--ink); transition:all .12s;
+}
+.cases button:hover{border-color:var(--navy); background:#fff}
+.cases button.on{border-color:var(--navy); background:#eef3f9; box-shadow:inset 0 0 0 1px var(--navy)}
+.cases button b{display:block; font-size:13px; font-weight:700}
+.cases button span{display:block; font-size:11.5px; color:var(--muted); margin-top:1px}
+label.lbl{display:block; font-size:13px; font-weight:700; color:var(--navy); margin:0 0 6px}
+textarea#hist{
+  width:100%; height:264px; resize:vertical; border:1px solid var(--line); border-radius:10px;
+  padding:10px 11px; font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12.5px;
+  line-height:1.6; color:var(--ink); background:#fff; outline:none;
+}
+textarea#hist:focus{border-color:var(--navy)}
+.row{display:flex; align-items:center; gap:10px; margin:12px 0 14px}
+.row label{font-size:13px; color:var(--ink); flex:1}
+.row input{width:150px; padding:7px 10px; border:1px solid var(--line); border-radius:9px; font:inherit; font-size:13px; outline:none}
+.row input:focus{border-color:var(--navy)}
+#go{
+  width:100%; padding:11px 14px; border:0; border-radius:10px; background:var(--navy); color:#fff;
+  font:inherit; font-size:15px; font-weight:700; letter-spacing:1px; cursor:pointer; transition:background .12s;
+}
+#go:hover{background:#274a78}
+#go:active{transform:translateY(1px)}
+.hint{margin-top:10px; font-size:12.5px; color:var(--muted); min-height:20px}
+.hint.err{color:var(--red)}
+/* ---- 右侧结果 ---- */
+.prob-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.plabel{font-size:13px; color:var(--muted)}
+.pnum{font-size:46px; font-weight:800; color:var(--navy); line-height:1; font-variant-numeric:tabular-nums}
+.pnum .pct{font-size:22px; font-weight:700; margin-left:2px}
+.pbar{position:relative; height:16px; background:#ece8df; border-radius:99px; margin:14px 0 8px; overflow:visible}
+.pbar .fill{height:100%; border-radius:99px; background:linear-gradient(90deg,#8aa7c7,var(--navy)); transition:width .35s ease}
+.pbar .thr{position:absolute; top:-5px; bottom:-5px; width:2px; background:var(--orange)}
+.pbar .thr span{position:absolute; top:22px; left:50%; transform:translateX(-50%); font-size:11px; color:var(--orange); white-space:nowrap; font-weight:700}
+.verdict{display:inline-block; margin-top:26px; padding:6px 12px; border-radius:9px; font-size:14px; font-weight:700}
+.v-yes{background:#fdeee4; color:#a24c1c; border:1px solid #f3c7aa}
+.v-mid{background:#fbf5d9; color:#7c6412; border:1px solid #e8d98a}
+.v-no{background:#eef2f6; color:#3f5b7a; border:1px solid #cfdbe7}
+.truth{margin-top:14px; padding:10px 12px; border-radius:10px; background:var(--soft); border:1px dashed var(--line); font-size:13px}
+.truth b{font-weight:700}
+.truth .ok{color:#1e7a6d; font-weight:700}
+.truth .bad{color:var(--red); font-weight:700}
+.truth .title{display:block; margin-top:4px; color:var(--muted); font-size:12.5px}
+hr.sep{border:0; border-top:1px solid var(--line); margin:18px 0 14px}
+h3.blk{font-size:13px; color:var(--navy); margin:0 0 10px; font-weight:700; letter-spacing:.3px}
+.contribs{display:flex; flex-direction:column; gap:7px}
+.crow{display:grid; grid-template-columns:132px 1fr 78px; align-items:center; gap:10px; font-size:13px}
+.crow .nm{color:var(--ink); font-family:ui-monospace,Consolas,monospace; font-size:12px}
+.crow .track{position:relative; height:18px; background:var(--soft); border-radius:5px}
+.crow .track::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:1px; background:#cfc8b8}
+.crow .bar{position:absolute; top:3px; bottom:3px; border-radius:3px}
+.crow .bar.pos{left:50%; background:var(--orange)}
+.crow .bar.neg{right:50%; background:var(--blue)}
+.crow .val{text-align:right; font-family:ui-monospace,Consolas,monospace; font-size:12px; color:var(--ink)}
+table.feats{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:2px}
+table.feats th{text-align:left; font-weight:700; color:var(--muted); border-bottom:1px solid var(--line); padding:6px 6px; font-size:12px}
+table.feats td{padding:6px 6px; border-bottom:1px solid #f1ede4; font-family:ui-monospace,Consolas,monospace; font-size:12px}
+table.feats td:first-child{font-family:inherit; color:var(--ink)}
+table.feats td:last-child, table.feats th:last-child{text-align:right}
+table.feats td:nth-child(2), table.feats th:nth-child(2),
+table.feats td:nth-child(3), table.feats th:nth-child(3){text-align:right}
+.empty{padding:28px 8px; text-align:center; color:var(--muted); font-size:14px}
+footer{margin-top:20px; font-size:12.5px; color:var(--muted); line-height:1.8}
+footer code{background:#eae6dc; padding:1px 5px; border-radius:4px; font-size:12px}
+.note{background:#fff8ee; border:1px solid #f0dcc0; border-radius:10px; padding:10px 12px; font-size:12.5px; color:#7a5a2e; margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>抖音英语博主 · 选题潜力初筛演示
+      <small>模型 M1（逻辑回归）· 7 项发布前账号历史特征 · 阈值 0.45 · 训练集 = 开发集 999 条 / 27 位博主</small>
+    </h1>
+    <span class="badge">可交互演示 · 离线单文件</span>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2><i>1</i>输入：账号历史作品</h2>
+      <div class="sub">点下面任一案例会自动填入真实账号历史；也可以自己改数字，或粘贴自己的账号历史。</div>
+      <div class="cases" id="cases"></div>
+      <label class="lbl" for="hist">历史作品（每行一条：<code>日期,点赞数</code>）</label>
+      <textarea id="hist" spellcheck="false" placeholder="2025-01-05, 1280&#10;2025-01-12, 960&#10;..."></textarea>
+      <div class="row">
+        <label for="gap">拟发布视频距上一条的天数（留空 = 沿用最近一次间隔）</label>
+        <input id="gap" type="number" min="1" step="1" placeholder="自动">
+      </div>
+      <button id="go">开始预测</button>
+      <div class="hint" id="hint"></div>
+    </section>
+
+    <section class="panel" id="out">
+      <div class="empty">← 选一个案例或填入历史后，点「开始预测」</div>
+    </section>
+  </div>
+
+  <footer>
+    <b>口径说明：</b>特征全部来自「发布前可得」的账号历史（最近 20 条点赞中位数、历史爆款率、均值倍率、IQR/中位、最大/中位、距上条天数、窗口跨度），点赞/评论/收藏等发布后指标只用于打标，不进特征；标准化统计量只在开发集拟合。
+    本页数值与 <code>src/predict.py</code>、<code>src/run_eval.py</code> 完全同口径（种子 42，同一组系数）。<br>
+    <b>定位：</b>只回答「这条要不要进人工复核清单」，不是爆款保证，也不能替代对选题价值、事实与知识点准确性的人工判断。
+  </footer>
+</div>
+
+<script>
+const M = {"cols": ["prior_median_digg", "prior_hit_rate", "prior_mean_ratio", "prior_iqr_ratio", "prior_max_ratio", "days_since_prev", "prior_span_days"], "log_cols": ["prior_median_digg", "prior_iqr_ratio", "prior_max_ratio", "days_since_prev", "prior_span_days"], "mean": [2.8812027913946485, 0.2766238238238239, 3.1904145145145146, 0.31911911088989225, 0.9575721871320952, 0.46880239915332844, 1.3483868730279958], "std": [1.1883727636913204, 0.18621795362238242, 3.6699888855515965, 0.1892847453484998, 0.476882543321196, 0.3897561763637874, 0.6165788728952495], "coef": [-0.23375566417624688, 0.1095506488082199, -0.03163157572188934, 0.4217592608387613, 0.18804571934697892, 0.3096088981145959, -0.39536444787003294], "intercept": -0.0625527162984444, "threshold": 0.45, "meta": {"n_train": 999, "n_accounts": 27, "test_accounts": ["A10", "A13", "A20", "B01", "B03", "B04"], "threshold": 0.45, "dev_oof": {"precision": 0.325, "recall": 0.703, "macro_f1": 0.523}}, "cases": [{"kind": "hit", "code": "A10", "prob": 0.6372, "flag": true, "truth": 1, "rel": 3.69, "date": "2026-12-08", "digg": 1421, "title": "平时斗嘴，关键时刻才见兄弟情！#英文动画 #英语磨耳朵 #AI #英语动画片", "hashtags": "#英文动画 #英语磨耳朵 #AI #英语动画片", "gap": 1, "hist": [["2026-11-30", 245], ["2026-12-01", 6515], ["2026-12-01", 1207], ["2026-12-02", 185], ["2026-12-02", 284], ["2026-12-03", 151], ["2026-12-03", 128], ["2026-12-04", 143], ["2026-12-04", 412], ["2026-12-05", 2647], ["2026-12-05", 697], ["2026-12-06", 972], ["2026-12-06", 198], ["2026-12-07", 291], ["2026-12-07", 195], ["2026-12-08", 458]]}, {"kind": "tn", "code": "A20", "prob": 0.3915, "flag": false, "truth": 0, "rel": 0.02, "date": "2026-12-01", "digg": 81, "title": "六级作文超级模板 #四六级作文万能句 #四六级考试", "hashtags": "#四六级作文万能句 #四六级考试", "gap": 1, "hist": [["2026-09-11", 2342], ["2026-09-17", 4155], ["2026-09-19", 1950], ["2026-09-22", 5270], ["2026-09-23", 4546], ["2026-09-24", 16496], ["2026-09-26", 2677], ["2026-09-30", 4060], ["2026-10-02", 17495], ["2026-10-07", 1901], ["2026-10-11", 6857], ["2026-10-17", 5758], ["2026-10-23", 1461], ["2026-10-24", 3205], ["2026-10-25", 1701], ["2026-10-27", 10358], ["2026-10-29", 3772], ["2026-10-31", 6844], ["2026-11-02", 23298], ["2026-11-03", 4954], ["2026-11-04", 1472], ["2026-11-05", 16087], ["2026-11-06", 640], ["2026-11-07", 2929], ["2026-11-09", 4957], ["2026-11-11", 6388], ["2026-11-13", 2158], ["2026-11-15", 5279], ["2026-11-19", 1133], ["2026-11-21", 5487], ["2026-11-24", 1339], ["2026-11-26", 339], ["2026-11-28", 987], ["2026-11-29", 505]]}, {"kind": "fp", "code": "A10", "prob": 0.7232, "flag": true, "truth": 0, "rel": 0.76, "date": "2026-12-07", "digg": 291, "title": "刷完这5部动画片，轻松打好英语基础。#英文动画 #英语磨耳朵 #英语学习 #英语启蒙 #英语发音", "hashtags": "#英文动画 #英语磨耳朵 #英语学习 #英语启蒙 #英语发音", "gap": 1, "hist": [["2026-11-30", 245], ["2026-12-01", 6515], ["2026-12-01", 1207], ["2026-12-02", 185], ["2026-12-02", 284], ["2026-12-03", 151], ["2026-12-03", 128], ["2026-12-04", 143], ["2026-12-04", 412], ["2026-12-05", 2647], ["2026-12-05", 697], ["2026-12-06", 972], ["2026-12-06", 198]]}, {"kind": "fn", "code": "B01", "prob": 0.2382, "flag": false, "truth": 1, "rel": 15.17, "date": "2026-08-23", "digg": 15400, "title": "四六级上岸来电！你接不接！别忘了明早来直播间报喜~#四六级 #cassie四六级 #四六级成绩查询 #四六级查分", "hashtags": "#四六级 #cassie四六级 #四六级成绩查询 #四六级查分", "gap": 1, "hist": [["2023-09-16", 5888], ["2023-09-18", 55559], ["2023-09-20", 13614], ["2023-09-21", 64940], ["2023-09-22", 39899], ["2023-09-23", 2223], ["2023-09-24", 9921], ["2023-09-25", 3433], ["2023-09-26", 6480], ["2023-09-27", 32256], ["2023-09-28", 2979], ["2023-09-29", 4613], ["2023-09-30", 4595], ["2023-10-01", 163536], ["2023-10-02", 5909], ["2023-10-04", 3562], ["2023-10-05", 3862], ["2023-10-06", 10674], ["2023-10-07", 6901], ["2023-10-09", 3998], ["2023-10-10", 2979], ["2023-10-11", 1984], ["2023-10-13", 4237], ["2023-10-18", 3016], ["2023-10-29", 7229], ["2024-11-29", 994], ["2024-12-11", 8778], ["2024-12-12", 2225], ["2024-12-12", 935], ["2024-12-12", 1216], ["2024-12-13", 5257], ["2024-12-13", 1393], ["2024-12-14", 316], ["2025-06-13", 2320], ["2025-12-09", 1595], ["2025-12-10", 2760], ["2025-12-10", 325], ["2025-12-13", 1108], ["2025-12-31", 369], ["2026-02-23", 2977], ["2026-02-25", 1845], ["2026-02-26", 1795], ["2026-05-30", 516], ["2026-06-01", 551], ["2026-06-09", 726], ["2026-06-10", 739], ["2026-06-12", 568], ["2026-06-12", 920], ["2026-08-12", 1629], ["2026-08-14", 1722], ["2026-08-19", 1250], ["2026-08-21", 1808], ["2026-08-22", 1431], ["2026-08-22", 888], ["2026-08-23", 732]]}], "coef_table": [["prior_median_digg", -0.2338], ["prior_hit_rate", 0.1096], ["prior_mean_ratio", -0.0316], ["prior_iqr_ratio", 0.4218], ["prior_max_ratio", 0.188], ["days_since_prev", 0.3096], ["prior_span_days", -0.3954]]};
+const COLS = M.cols, LOGS = new Set(M.log_cols);
+const NAME = {
+  prior_median_digg:"历史中位点赞", prior_hit_rate:"历史爆款率", prior_mean_ratio:"历史均值倍率",
+  prior_iqr_ratio:"历史波动 IQR/中位", prior_max_ratio:"历史最大/中位", days_since_prev:"距上条天数",
+  prior_span_days:"窗口跨度（天）"
+};
+const CASES = M.cases;
+const KIND_LABEL = {hit:"正确命中正例", tn:"正确放行负例", fp:"误报（模型说看，实际不是）", fn:"漏报（模型放行，实际是）"};
+const KIND_SUB = {hit:"模型≥阈值，真实 rel≥2", tn:"模型<阈值，真实 rel<2", fp:"模型≥阈值，真实 rel<2", fn:"模型<阈值，真实 rel≥2"};
+
+/* ---------- 与 python 同口径的特征计算 ---------- */
+function median(a){
+  const s = a.slice().sort((x,y)=>x-y), n = s.length;
+  return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2;
+}
+function dayNum(dstr){
+  const [y,m,d] = dstr.split("-").map(Number);
+  return Math.round(Date.UTC(y, m-1, d) / 86400000);
+}
+function parseHist(text){
+  const rows = [];
+  text.split(/\r?\n/).forEach((ln, i)=>{
+    const s = ln.trim();
+    if(!s) return;
+    const parts = s.split(/[,，\t]+/).map(x=>x.trim());
+    if(parts.length < 2) throw new Error("第 "+(i+1)+" 行格式不对，应为：日期,点赞数");
+    const date = parts[0], digg = Number(parts[1]);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("第 "+(i+1)+" 行日期应为 YYYY-MM-DD：" + date);
+    if(!isFinite(digg) || digg < 0) throw new Error("第 "+(i+1)+" 行点赞数不是数字：" + parts[1]);
+    rows.push({date, digg});
+  });
+  rows.sort((a,b)=> a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
+  return rows;
+}
+function featuresFromHistory(rows, gap){
+  if(rows.length < 5) throw new Error("历史作品不足 5 条，无法计算账号历史统计（标签规则要求此前至少 5 条）。");
+  const K = rows.length;
+  const diggs = rows.map(r=>r.digg), dates = rows.map(r=>dayNum(r.date));
+  const rels = [];
+  for(let k=0;k<K;k++){
+    const lo = Math.max(0, k-20);
+    const prior = diggs.slice(lo, k);
+    if(!prior.length){ rels.push(1.0); continue; }
+    rels.push((diggs[k]+1)/(median(prior)+1));
+  }
+  const lo = Math.max(0, K-20);
+  const hd = diggs.slice(lo, K).slice().sort((a,b)=>a-b);
+  const hr = rels.slice(lo, K), hdt = dates.slice(lo, K);
+  const med = median(hd);
+  const q1 = hd[Math.trunc(0.25*(hd.length-1))];
+  const q3 = hd[Math.trunc(0.75*(hd.length-1))];
+  const gapUsed = (gap === null || gap === undefined || gap === "") ? Math.max(1, dates[K-1]-dates[K-2]) : Number(gap);
+  const feat = {
+    prior_median_digg: med,
+    prior_hit_rate: hr.filter(x=>x>=2).length / hr.length,
+    prior_mean_ratio: hr.reduce((a,b)=>a+b,0) / hr.length,
+    prior_iqr_ratio: (q3-q1)/(med+1),
+    prior_max_ratio: Math.max.apply(null, hd)/(med+1),
+    days_since_prev: gapUsed,
+    prior_span_days: Math.max(0, dates[K-1]-hdt[0])
+  };
+  return {feat, note:{n:K, window:hd.length, from:rows[lo].date, to:rows[K-1].date, gapUsed}};
+}
+function predict(feat){
+  const z = {}, contrib = [];
+  let logit = M.intercept;
+  COLS.forEach((c, j)=>{
+    let x = feat[c];
+    if(LOGS.has(c)) x = Math.log10(x + 1);
+    const zz = (x - M.mean[j]) / M.std[j];
+    z[c] = zz;
+    const cc = M.coef[j] * zz;
+    contrib.push({col:c, z:zz, raw:feat[c], contrib:cc});
+    logit += cc;
+  });
+  const prob = 1/(1+Math.exp(-logit));
+  contrib.sort((a,b)=> Math.abs(b.contrib)-Math.abs(a.contrib));
+  return {prob, z, contrib};
+}
+
+/* ---------- 渲染 ---------- */
+let activeCase = null;
+const $ = id => document.getElementById(id);
+
+function fmt(v, c){
+  if(c === "prior_hit_rate") return (v*100).toFixed(1) + "%";
+  if(c === "prior_median_digg") return v.toFixed(0);
+  if(c === "days_since_prev" || c === "prior_span_days") return v.toFixed(0) + " 天";
+  return v.toFixed(3);
+}
+
+function renderCases(){
+  const box = $("cases");
+  CASES.forEach((c, i)=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = "<b>" + KIND_LABEL[c.kind] + "</b><span>" + KIND_SUB[c.kind] + "</span>";
+    b.onclick = ()=>{
+      activeCase = c;
+      document.querySelectorAll("#cases button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+      $("hist").value = c.hist.map(r=> r[0] + ", " + r[1]).join("\n");
+      $("gap").value = "";
+      $("hint").className = "hint";
+      $("hint").textContent = "已填入账号 " + c.code + " 的真实历史（" + c.hist.length + " 条），真实结果已隐藏——点「开始预测」看模型怎么说。";
+      $("out").innerHTML = '<div class="empty">已载入案例，点「开始预测」</div>';
+    };
+    box.appendChild(b);
+  });
+}
+
+function renderResult(res, note, caseObj){
+  const thr = M.threshold, prob = res.prob, pct = prob*100;
+  const cls = prob >= thr ? "v-yes" : (prob >= thr-0.08 ? "v-mid" : "v-no");
+  const txt = prob >= thr ? "✅ 进入人工复核清单（有潜力）" : (prob >= thr-0.08 ? "🟡 边界样本，建议顺手人工看一眼" : "⬜ 暂不进入复核清单");
+  const maxAbs = Math.max.apply(null, res.contrib.map(c=>Math.abs(c.contrib))) || 1e-9;
+
+  let truthHtml = "";
+  if(caseObj){
+    const consistent = (caseObj.flag === (caseObj.truth === 1));
+    truthHtml = '<div class="truth"><b>真实结果对照：</b>rel = ' + caseObj.rel.toFixed(2) +
+      '（' + (caseObj.truth ? "≥ 2，正例" : "< 2，负例") + '） → <span class="' + (consistent ? "ok" : "bad") + '">' +
+      (consistent ? "✔ 与模型判定一致（" : "✘ 与模型判定不一致（") + KIND_LABEL[caseObj.kind] + "）</span>" +
+      '<span class="title">' + caseObj.date + " ｜ " + (caseObj.title || "（无标题）") + " ｜ 点赞 " + caseObj.digg + "</span></div>";
+  }
+
+  const bars = res.contrib.map(c=>{
+    const w = Math.max(2, Math.abs(c.contrib)/maxAbs*50);
+    const sign = c.contrib >= 0;
+    return '<div class="crow"><span class="nm">' + NAME[c.col] + '</span>' +
+      '<span class="track"><span class="bar ' + (sign ? "pos" : "neg") + '" style="width:' + w.toFixed(1) + '%"></span></span>' +
+      '<span class="val">' + (sign ? "+" : "−") + Math.abs(c.contrib).toFixed(3) + "</span></div>";
+  }).join("");
+
+  const rows = COLS.map(c=>{
+    const it = res.contrib.find(x=>x.col===c);
+    return "<tr><td>" + NAME[c] + "</td><td>" + fmt(it.raw, c) + "</td><td>" + (it.z>=0?"+":"") + it.z.toFixed(2) +
+      "</td><td>" + (it.contrib>=0?"+":"−") + Math.abs(it.contrib).toFixed(3) + "</td></tr>";
+  }).join("");
+
+  $("out").innerHTML =
+    '<div class="prob-head"><span class="plabel">模型预测 P(相对倍率 ≥ 2)　·　历史窗口 ' + note.window + ' 条（' + note.from + ' ~ ' + note.to + '）</span></div>' +
+    '<div class="pnum">' + pct.toFixed(1) + '<span class="pct">%</span></div>' +
+    '<div class="pbar"><div class="fill" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div>' +
+      '<div class="thr" style="left:' + (thr*100).toFixed(0) + '%"><span>阈值 ' + thr.toFixed(2) + '</span></div></div>' +
+    '<div class="verdict ' + cls + '">' + txt + '</div>' + truthHtml +
+    '<hr class="sep">' +
+    '<h3 class="blk">主要依据（标准化特征值 × 系数；橙=推高概率，蓝=拉低概率）</h3>' +
+    '<div class="contribs">' + bars + '</div>' +
+    '<hr class="sep">' +
+    '<h3 class="blk">7 项特征明细</h3>' +
+    '<table class="feats"><thead><tr><th>特征</th><th>原始值</th><th>z（标准化）</th><th>贡献</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="note">提醒：模型只做「是否多看一眼」的初筛，概率不是立项依据，也不能替代对选题价值、事实与知识点准确性的人工判断。</div>';
+}
+
+function run(){
+  try{
+    const rows = parseHist($("hist").value);
+    const gapRaw = $("gap").value.trim();
+    const {feat, note} = featuresFromHistory(rows, gapRaw === "" ? null : gapRaw);
+    const res = predict(feat);
+    let caseObj = null;
+    if(activeCase && rows.length === activeCase.hist.length &&
+       rows.every((r,i)=> r.date === activeCase.hist[i][0] && r.digg === activeCase.hist[i][1]) &&
+       gapRaw === ""){
+      caseObj = activeCase;
+    }
+    $("hint").className = "hint";
+    $("hint").textContent = "已用 " + note.n + " 条历史（窗口 " + note.window + " 条），距上条 " + note.gapUsed + " 天。";
+    renderResult(res, note, caseObj);
+  }catch(e){
+    $("hint").className = "hint err";
+    $("hint").textContent = "⚠ " + e.message;
+  }
+}
+
+renderCases();
+$("go").onclick = run;
+$("hist").addEventListener("input", ()=>{ activeCase = null; document.querySelectorAll("#cases button").forEach(x=>x.classList.remove("on")); });
+</script>
+</body>
+</html>
