@@ -9,9 +9,9 @@
   --line:#e3ded3; --orange:#D9733A; --teal:#2A9D8F; --blue:#3B6EA5; --red:#B03A2E;
 }
 *{box-sizing:border-box; margin:0; padding:0}
-html,body{width:1280px; height:720px; overflow:hidden}
+html,body{width:1280px; height:720px; overflow:hidden; margin:0}
 body{background:var(--bg); color:var(--ink); font-family:"Microsoft YaHei","PingFang SC",sans-serif; font-size:13px; line-height:1.5}
-#stage{position:relative; width:1280px; height:720px; display:flex; flex-direction:column}
+#stage{position:relative; width:1280px; height:720px; display:flex; flex-direction:column; transform-origin:top left}
 
 /* header */
 header#bar{height:46px; flex:none; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 18px}
@@ -412,6 +412,22 @@ async function autoplay(){
   await sleep(6400);
   window.__done = true;
 }
+
+
+/* ---------- 自适应缩放：任何屏幕/投影仪都能完整显示（16:9 舞台等比缩放居中） ---------- */
+function fitStage(){
+  var st = document.getElementById("stage");
+  if(!st) return;
+  var vw = window.innerWidth || 1280, vh = window.innerHeight || 720;
+  var k = Math.min(vw/1280, vh/720);
+  st.style.transform = "scale(" + k + ")";
+  document.body.style.width = Math.max(vw, 1280*k) + "px";
+  document.body.style.height = Math.max(vh, 720*k) + "px";
+  st.style.marginLeft = Math.max(0, (vw - 1280*k)/2) + "px";
+  st.style.marginTop = Math.max(0, (vh - 720*k)/2) + "px";
+}
+fitStage();
+window.addEventListener("resize", fitStage);
 
 /* ---------- 手动模式 ---------- */
 renderTabs();
