@@ -320,7 +320,7 @@ code { background:#F1F4F8; padding:1px 5px; border-radius:3px; font-family:Conso
   <li><b>抽样</b>：从锁死测试集按账号条数比例分层随机抽 20 条（seed=2026，最大余数法），覆盖全部 6 位测试博主，匿名化为 T01–T20、账号显示为「账号 1–6」；其中真实正例 4 条（20%）。</li>
   <li><b>第一阶段（纯人工）</b>：测试者只看到发布前信息——标题/话题标签、账号此前 20 条点赞中位数、历史爆款率、历史波动（IQR/中位数）、距上条天数、此前跨度、发布星期——逐条独立判断「有潜力 / 接近常态」，页面用 <code>performance.now()</code> 自动记录每条耗时。</li>
   <li><b>第二阶段（模型辅助）</b>：20 条完成后，页面显示模型 M1 概率与阈值 0.45 的判定建议，测试者可「坚持原判 / 改为有潜力 / 改为接近常态」，同样记录耗时与是否改判。</li>
-  <li><b>凭证</b>：完成后导出带时间戳的 JSON（<code>盲测记录_李欣妍_20261228042933.json</code>），由 <code>src/blind_test_stats.py</code> 汇总；原始记录随仓库保留。</li>
+  <li><b>凭证</b>：任务单要求「原始打分凭证（Excel/表单时间戳截图或手写拍照）」防事后补编。现有 <code>盲测记录_李欣妍_20261228042933.json</code> 是 AI 助手代点的草稿（<code>"source": "ai_assistant"</code>，<code>tester</code> 为旧版页面硬编码），<b>不作为原始凭证</b>；成员本人重做后，把导出的 <code>盲测记录_&lt;本人姓名&gt;_&lt;时间戳&gt;.json</code> 与现场照片/截图放入 <code>blind_test/原始凭证/</code>，由 <code>src/blind_test_stats.py</code> 汇总覆盖。</li>
 </ul>
 <h3>8.2 结果</h3>
 
@@ -341,7 +341,7 @@ code { background:#F1F4F8; padding:1px 5px; border-radius:3px; font-family:Conso
       <tr><td><b>盲信偏差</b><br><span class="small">原判对 → 改判后错</span></td><td class="c">T03</td><td>人工原判「接近常态」正确——账号基线 7573、历史爆款率 0.35、IQR 1.39，属「老师情感类」内容，真实 rel 0.42 未达 2 倍。第二阶段模型给 45.7%（刚越过阈值 0.45）建议「有潜力」，人工改为「有潜力」→ 判错。教训：概率刚好压线时，人最容易被「模型也这么想」带走，压线样本应坚持账号基线判断或标为待定。</td></tr>
       <tr><td><b>人工纠偏</b><br><span class="small">原判错 → 最终对</span></td><td class="c">T13</td><td>人工原判「有潜力」（苹果发布会热点 + 爆款率 0.35、IQR 1.31），第二阶段模型给 44.0%（略低于阈值）建议「接近常态」，人工复核大号基线 8140、2 倍门槛高，改判「接近常态」→ 正确（真实 rel 0.69）。教训：模型概率能提示「账号基线过高」这类被热点盖过的因素。</td></tr>
     </table>
-    <p class="small">原始记录：<code>blind_test/blind_test_results.xlsx</code>「改判与分歧案例」sheet 与 <code>MODEL_CARD.md</code> 第 5 节。执行说明：本次盲测由 AI 助手在本地盲测页按两阶段流程代为点击（第一阶段仅依据页面展示的发布前信息作答，未接触真实标签），页面自动计时并导出带时间戳 JSON；成员可在答辩前重做覆盖。</p>
+    <p class="small">原始记录：<code>blind_test/blind_test_results.xlsx</code>「改判与分歧案例」sheet 与 <code>MODEL_CARD.md</code> 第 5 节。执行说明：现有结果为 AI 助手在本地盲测页代为点击的草稿（记录已标 <code>source=ai_assistant</code>），只作参考、不算原始打分凭证；答辩前成员本人重做（填本人姓名 → 作答时拍屏幕照片/截图 → 导出 JSON → 放 <code>blind_test/原始凭证/</code> → 运行 <code>src/blind_test_stats.py</code>），本表数字以成员重做后的统计为准。</p>
     
 <h3>8.3 盲测样本一览（答案与模型判定）</h3>
 <table class="t">

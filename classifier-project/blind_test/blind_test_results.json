@@ -1,6 +1,8 @@
 {
  "n": 20,
  "tester": "李欣妍",
+ "source": "ai_assistant",
+ "evidence_file": "盲测记录_李欣妍_20261228042933.json",
  "threshold": 0.45,
  "human_accuracy": 0.75,
  "assisted_accuracy": 0.75,

@@ -28,6 +28,8 @@ td,th{border-bottom:1px solid #e5e7eb;padding:7px 6px;text-align:left} th{color:
 <div class="sub">任务：判断这条视频发布后，点赞数能否达到该账号<b>此前最近 20 条点赞中位数</b>的 <b>2 倍及以上</b>（即“高于账号常态、有潜力”）。<br>
 <b>第一阶段</b>只看发布前信息独立判断；<b>第二阶段</b>看模型建议后可改判。每条自动计时，完成后导出带时间戳的记录文件。<br>
 请按顺序作答、不要刷新页面；判断标准保持一致即可（对错不重要，重要的是真实记录）。</div>
+<div class="small" style="margin:6px 0 4px">测试者（必填，只填本人真实姓名，会写入记录文件名）：<input id="tester" placeholder="例如：李欣妍" style="font-size:14px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;width:160px;margin-left:6px"></div>
+<div class="small" style="margin-bottom:10px">请用<b>本人手机或电脑</b>作答；作答全程<b>不要刷新页面</b>。答题时可以顺手用手机拍一张屏幕照片（或电脑截图），作为现场原始凭证；完成后还会导出带时间戳的记录文件。</div>
 <div class="bar"><i id="bar"></i></div>
 <div id="stage1">
   <div class="card">
@@ -56,14 +58,14 @@ td,th{border-bottom:1px solid #e5e7eb;padding:7px 6px;text-align:left} th{color:
 <div id="done" class="hidden">
   <div class="card">
     <h1>全部完成 ✅</h1>
-    <div class="sub">请点击下方按钮导出记录文件（JSON），把它交给负责统计的同学用于汇总；也可同时截图本页留证。</div>
+    <div class="sub">请点击下方按钮导出记录文件（JSON，文件名带你的姓名和时间戳），把它交给负责统计的同学用于汇总；<b>同时截图本页</b>（或拍一张屏幕照片）一起放进 blind_test/原始凭证/ 留证。</div>
     <button class="export" onclick="exportRec()">导出盲测记录</button>
     <table id="tbl"></table>
   </div>
 </div>
 <script>
 const DATA = [{"tid": "T01", "title": "押中！押中！连续5年押中！#四六级 #cassie四六级 #四级 #四六级考试", "hashtags": "#四六级 #cassie四六级 #四级 #四六级考试", "weekday": "六", "acct": "账号6", "prior_median": 2540, "prior_hit_rate": 0.05, "prior_iqr": 1.19, "days_since_prev": 3, "prior_span": 796, "model_prob": 0.229}, {"tid": "T02", "title": "Vet Wagina(兽医瓦吉娜)的独舞 #英语 #听力", "hashtags": "#英语 #听力", "weekday": "三", "acct": "账号5", "prior_median": 4773, "prior_hit_rate": 0.0, "prior_iqr": 0.68, "days_since_prev": 1, "prior_span": 11, "model_prob": 0.322}, {"tid": "T03", "title": "作为一名老师的骄傲🦚#我是老师 #老师辛苦了 @抖音小助手 @抖音公益", "hashtags": "#我是老师 #老师辛苦了", "weekday": "三", "acct": "账号3", "prior_median": 7573, "prior_hit_rate": 0.35, "prior_iqr": 1.39, "days_since_prev": 1, "prior_span": 64, "model_prob": 0.457}, {"tid": "T04", "title": "不知道她们collide的痛不痛？#甄嬛传 #甄嬛传十级观众 #英语 #四六级 #考研", "hashtags": "#甄嬛传 #甄嬛传十级观众 #英语 #四六级 #考研", "weekday": "六", "acct": "账号6", "prior_median": 5898, "prior_hit_rate": 0.44, "prior_iqr": 1.57, "days_since_prev": 1, "prior_span": 20, "model_prob": 0.53}, {"tid": "T05", "title": "做阅读真题时精翻，需要每句话都会翻译吗？ #考研英语 #唐迟英语 #27考研 #考研 #阅读", "hashtags": "#考研英语 #唐迟英语 #27考研 #考研 #阅读", "weekday": "三", "acct": "账号2", "prior_median": 207, "prior_hit_rate": 0.33, "prior_iqr": 3.35, "days_since_prev": 1, "prior_span": 7, "model_prob": 0.732}, {"tid": "T06", "title": "跟着西游学英语，有趣又简单，。#英语动画 #英语", "hashtags": "#英语动画 #英语", "weekday": "一", "acct": "账号1", "prior_median": 279, "prior_hit_rate": 0.53, "prior_iqr": 1.79, "days_since_prev": 1, "prior_span": 17, "model_prob": 0.643}, {"tid": "T07", "title": "有粉丝问我是不是凉了？@抖音小助手", "hashtags": "", "weekday": "三", "acct": "账号3", "prior_median": 7574, "prior_hit_rate": 0.2, "prior_iqr": 0.77, "days_since_prev": 13, "prior_span": 118, "model_prob": 0.494}, {"tid": "T08", "title": "今日份来跟着容嬷嬷记prick吧！#还珠格格 #容嬷嬷 #英语 #四六级 #考研", "hashtags": "#还珠格格 #容嬷嬷 #英语 #四六级 #考研", "weekday": "四", "acct": "账号6", "prior_median": 4956, "prior_hit_rate": 1.0, "prior_iqr": 0.57, "days_since_prev": 1, "prior_span": 4, "model_prob": 0.517}, {"tid": "T09", "title": "90%的白领都会读错的英文，你中招儿了吗？#英语 #英语口语 @抖音小助手", "hashtags": "#英语 #英语口语", "weekday": "三", "acct": "账号3", "prior_median": 5795, "prior_hit_rate": 0.25, "prior_iqr": 0.57, "days_since_prev": 2, "prior_span": 39, "model_prob": 0.395}, {"tid": "T10", "title": "#考研 #27考研 #考研英语 #唐迟老师", "hashtags": "#考研 #27考研 #考研英语 #唐迟老师", "weekday": "五", "acct": "账号2", "prior_median": 268, "prior_hit_rate": 0.25, "prior_iqr": 0.86, "days_since_prev": 6, "prior_span": 58, "model_prob": 0.566}, {"tid": "T11", "title": "把祝福的话都换成英语 把祝福的话都换成英语#英语 #英语口语", "hashtags": "#英语 #英语口语", "weekday": "三", "acct": "账号4", "prior_median": 491, "prior_hit_rate": 0.67, "prior_iqr": 0.8, "days_since_prev": 1, "prior_span": 1, "model_prob": 0.624}, {"tid": "T12", "title": "小课堂限时回归！ #英语 #小课堂", "hashtags": "#英语 #小课堂", "weekday": "日", "acct": "账号5", "prior_median": 4546, "prior_hit_rate": 0.2, "prior_iqr": 0.54, "days_since_prev": 4, "prior_span": 26, "model_prob": 0.377}, {"tid": "T13", "title": "苹果发布会还能学英语？#英语 #英语口语 @龟龟龟叔 @抖音小助手", "hashtags": "#英语 #英语口语", "weekday": "三", "acct": "账号3", "prior_median": 8140, "prior_hit_rate": 0.35, "prior_iqr": 1.31, "days_since_prev": 1, "prior_span": 68, "model_prob": 0.44}, {"tid": "T14", "title": "每个人都爱小猪比纳斯 #AI #英语", "hashtags": "#ai #英语", "weekday": "六", "acct": "账号5", "prior_median": 4773, "prior_hit_rate": 0.17, "prior_iqr": 0.51, "days_since_prev": 2, "prior_span": 13, "model_prob": 0.365}, {"tid": "T15", "title": "研究生的英语是啥水平？#英语 #研究生 #给生活找点乐子 @抖音小助手", "hashtags": "#英语 #研究生 #给生活找点乐子", "weekday": "三", "acct": "账号3", "prior_median": 5917, "prior_hit_rate": 0.0, "prior_iqr": 0.8, "days_since_prev": 1, "prior_span": 227, "model_prob": 0.186}, {"tid": "T16", "title": "跟着西游写英语，轻松掌握2000词。#英语磨耳朵 #西游记 #英语动画", "hashtags": "#英语磨耳朵 #西游记 #英语动画", "weekday": "二", "acct": "账号1", "prior_median": 134, "prior_hit_rate": 0.38, "prior_iqr": 1.29, "days_since_prev": 1, "prior_span": 11, "model_prob": 0.603}, {"tid": "T17", "title": "Cassie老师掐指一算，24号就是你要过级！记得来Cassie老师直播间分享你的好消息哟～#四六级 #四六级成绩 #四六级查分 #cassie四六级", "hashtags": "#四六级 #四六级成绩 #四六级查分 #cassie四六级", "weekday": "六", "acct": "账号6", "prior_median": 1179, "prior_hit_rate": 0.0, "prior_iqr": 1.05, "days_since_prev": 1, "prior_span": 615, "model_prob": 0.186}, {"tid": "T18", "title": "孩子用豆包抄答案？别急，我教你让豆包变家庭私教。#豆包 #英语课堂 #0基础英语", "hashtags": "#豆包 #英语课堂 #0基础英语", "weekday": "三", "acct": "账号1", "prior_median": 137, "prior_hit_rate": 0.43, "prior_iqr": 1.24, "days_since_prev": 1, "prior_span": 12, "model_prob": 0.643}, {"tid": "T19", "title": "同一套阅读方法论，为什么英一和英二学法不一样？ #考研英语 #唐迟英语 #27考研 #考研 #单词", "hashtags": "#考研英语 #唐迟英语 #27考研 #考研 #单词", "weekday": "五", "acct": "账号2", "prior_median": 208, "prior_hit_rate": 0.4, "prior_iqr": 2.83, "days_since_prev": 0, "prior_span": 3, "model_prob": 0.703}, {"tid": "T20", "title": "27考研217h极简全程班｜唐迟阅读+刘琦三小门+帅老师作文 同学们好，我是唐迟老师！ 27考研英语专属全程班即将封班啦！217小时全模块精讲课，直播加录播，一站式搞定词汇、阅读、三小门、写作、逻辑重难点。 阅读我来讲——基础友好版，基础薄弱的同学也跟得上，2010年至今全部阅读真题，一篇不落。 完形、新题型、翻译，交给刘琦老师；小众作文，帅老师专项带练。术业专攻，各顶各的。 配套每日单词直播带背，全年六轮滚动，背到考前一天；双师答疑，老师加助教驻群，有问题随时艾特。 备考27考研的同学，别错过这套完整学习课程～ #考研 #考研英语 #唐迟 #唐迟阅读 #考研上岸", "hashtags": "#考研 #考研英语 #唐迟 #唐迟阅读 #考研上岸", "weekday": "五", "acct": "账号2", "prior_median": 219, "prior_hit_rate": 0.3, "prior_iqr": 1.43, "days_since_prev": 1, "prior_span": 34, "model_prob": 0.599}];
-let phase=1, idx=0, t0=0, rec=[];
+let phase=1, idx=0, t0=0, rec=[], startedAt=null;
 function $(id){return document.getElementById(id)}
 function show(){
   if(phase===1){
@@ -81,6 +83,7 @@ function show(){
   }
 }
 function pick(v){
+  if(!startedAt) startedAt=new Date().toISOString();
   const d=DATA[idx]; const ms=Math.round(performance.now()-t0);
   rec.push({tid:d.tid, first:v, first_ms:ms, model_prob:d.model_prob, final:v, rejudged:false, second_ms:0,
             ts:new Date().toISOString()});
@@ -110,12 +113,16 @@ function renderDone(){
   $('tbl').innerHTML=h;
 }
 function exportRec(){
-  const out={tester:"\u674e\u6b23\u598d", started:rec.length?rec[0].ts:null, finished:new Date().toISOString(),
+  const tester=($('tester')?.value||'').trim();
+  if(!tester){ alert('请先在页面最上方「测试者」里填上你的真实姓名，再导出（文件名和记录里会写你的名字）。'); $('tester')?.focus(); return; }
+  if(tester.length>20){ alert('测试者姓名太长，请填本人真实姓名即可。'); return; }
+  const out={tester:tester, started:startedAt||(rec.length?rec[0].ts:null), finished:new Date().toISOString(),
              n:rec.length, records:rec, note:'第一阶段纯人工判断（仅发布前信息），第二阶段展示模型建议后重判'};
   const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   const ts=new Date().toISOString().replace(/[-:T]/g,'').slice(0,14);
-  a.download=`盲测记录_${"\u674e\u6b23\u598d"}_${ts}.json`; a.click();
+  const safe=tester.replace(/[\\/:*?"<>|\s]/g,'_');
+  a.download=`盲测记录_${safe}_${ts}.json`; a.click();
 }
 show();
 </script></div></body></html>
