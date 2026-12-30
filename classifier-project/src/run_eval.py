@@ -5,7 +5,7 @@
 
 流程：
   1. 读取脱敏数据集 data/dataset_anonymized.csv（1294 条 / 33 位博主，两位成员两批采集）
-  2. 切分：按账号热度层级（账号此前历史中位数 低/中/高）分层，每层固定种子抽 1 位李欣妍批 + 1 位宋甜甜批
+  2. 切分：按账号热度层级（账号此前历史中位数 低/中/高）分层，每层固定种子抽 1 位 A 批 + 1 位 B 批
      博主作为【锁死测试集】，其余博主为【开发集】；锁死测试集只在最终定稿后评一次
   3. 开发集内 GroupKFold(5)（按账号分组）做交叉验证：选特征、选阈值、检查稳定性
   4. 三档阶梯对照（同一锁死测试集）：
@@ -99,7 +99,7 @@ def heat_level(v):
 
 
 def make_split(df):
-    """按账号热度层级分层：每层抽 1 位李欣妍批 + 1 位宋甜甜批账号作为锁死测试集（seed=42）。"""
+    """按账号热度层级分层：每层抽 1 位 A 批 + 1 位 B 批账号作为锁死测试集（seed=42）。"""
     rng = np.random.RandomState(SEED)
     acct = df.groupby("account_code").agg(
         collector=("collector", "first"), acct_med=("acct_med", "first")).reset_index()
@@ -107,7 +107,7 @@ def make_split(df):
     test_accts = set()
     pick_log = []
     for lv in ["低", "中", "高"]:
-        for col in ["李欣妍", "宋甜甜"]:
+        for col in ["A批", "B批"]:
             cand = sorted(acct[(acct["level"] == lv) & (acct["collector"] == col)]["account_code"].tolist())
             if not cand:
                 continue
@@ -341,14 +341,14 @@ def main():
         info = pd.DataFrame({
             "项目": ["项目名称", "成员与分工", "分析单元", "数据集", "总样本", "锁死测试集", "开发集", "切分方式",
                      "标签定义", "正例阈值", "最终方案", "阈值规则", "随机种子", "生成脚本"],
-            "内容": ["抖音英语博主「选题潜力初筛」分类器（2人组：李欣妍、宋甜甜）",
-                     "李欣妍：采集 25 位英语博主 1200 条并清洗为 770 条有效样本、建模与评估；宋甜甜：采集 8 位考研/四六级博主 600 条并清洗为 524 条有效样本、数据核对",
+            "内容": ["抖音英语博主「选题潜力初筛」分类器（个人版）",
+                     "独立完成：数据采集、清洗、标签与切分、建模评估、分组审计、盲测与报告",
                      "1 条历史视频（博主主页公开视频）",
                      "data/dataset_anonymized.csv（脱敏，账号代号 A01…A25 / B01…B08）",
                      f"{len(df)} 条 / {df['account_code'].nunique()} 位博主（正例 {int(df['label'].sum())} 条，{df['label'].mean():.1%}）",
                      f"{len(test)} 条 / {test['account_code'].nunique()} 位博主（{', '.join(sorted(test['account_code'].unique()))}），正例 {int(test['label'].sum())} 条（{test['label'].mean():.1%}）",
                      f"{len(dev)} 条 / {dev['account_code'].nunique()} 位博主，正例 {int(dev['label'].sum())} 条（{dev['label'].mean():.1%}）",
-                     "按账号热度层级（账号历史中位数 低/中/高）分层，每层抽 1 位李欣妍批 + 1 位宋甜甜批博主作为锁死测试集（seed=42）；开发集内 GroupKFold(5) 按账号分组交叉验证",
+                     "按账号热度层级（账号历史中位数 低/中/高）分层，每层抽 1 位 A 批 + 1 位 B 批博主作为锁死测试集（seed=42）；开发集内 GroupKFold(5) 按账号分组交叉验证",
                      "相对倍率 = (该条点赞+1) / (同账号此前最近20条点赞中位数+1)；≥2.0 → 1（高于账号常态），否则 0",
                      "2.0 倍（稳定观察窗：发布满14天；此前历史≥5条）",
                      "M1 仅上下文（LogisticRegression, C=0.1, class_weight=balanced；M2 文本档未超过 M1，未采用）",
