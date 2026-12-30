@@ -110,7 +110,7 @@ code { background:#F1F4F8; padding:1px 5px; border-radius:3px; font-family:Conso
 
 <div class="page">
 <h2 class="sec"><span class="num">目</span>目录</h2>
-<div class="toc"><div class="item"><div class="n">1</div><div class="t">岗位与决策场景</div><div class="p" id="toc-1">4</div></div><div class="item"><div class="n">2</div><div class="t">数据：来源、清洗、标签与脱敏</div><div class="p" id="toc-2">5</div></div><div class="item"><div class="n">3</div><div class="t">防目标泄漏与分组切分</div><div class="p" id="toc-3">7</div></div><div class="item"><div class="n">4</div><div class="t">三档阶梯对照与完整指标</div><div class="p" id="toc-4">9</div></div><div class="item"><div class="n">5</div><div class="t">阈值选择与业务代价</div><div class="p" id="toc-5">11</div></div><div class="item"><div class="n">6</div><div class="t">分组算法审计</div><div class="p" id="toc-6">12</div></div><div class="item"><div class="n">7</div><div class="t">典型误判归因与未观测混杂</div><div class="p" id="toc-7">13</div></div><div class="item"><div class="n">8</div><div class="t">纯人工 vs 模型辅助盲测</div><div class="p" id="toc-8">15</div></div><div class="item"><div class="n">9</div><div class="t">局限、公平性与禁止用途</div><div class="p" id="toc-9">16</div></div><div class="item"><div class="n">10</div><div class="t">REFORMS 精简自查对照</div><div class="p" id="toc-10">18</div></div><div class="item"><div class="n">11</div><div class="t">加分项：可交互演示页</div><div class="p" id="toc-11">19</div></div><div class="item"><div class="n">A</div><div class="t">附录：复现与文件清单</div><div class="p" id="toc-A">20</div></div></div>
+<div class="toc"><div class="item"><div class="n">1</div><div class="t">岗位与决策场景</div><div class="p" id="toc-1">4</div></div><div class="item"><div class="n">2</div><div class="t">数据：来源、清洗、标签与脱敏</div><div class="p" id="toc-2">5</div></div><div class="item"><div class="n">3</div><div class="t">防目标泄漏与分组切分</div><div class="p" id="toc-3">7</div></div><div class="item"><div class="n">4</div><div class="t">三档阶梯对照与完整指标</div><div class="p" id="toc-4">9</div></div><div class="item"><div class="n">5</div><div class="t">阈值选择与业务代价</div><div class="p" id="toc-5">11</div></div><div class="item"><div class="n">6</div><div class="t">分组算法审计</div><div class="p" id="toc-6">12</div></div><div class="item"><div class="n">7</div><div class="t">典型误判归因与未观测混杂</div><div class="p" id="toc-7">13</div></div><div class="item"><div class="n">8</div><div class="t">纯人工 vs 模型辅助盲测</div><div class="p" id="toc-8">15</div></div><div class="item"><div class="n">9</div><div class="t">局限、公平性与禁止用途</div><div class="p" id="toc-9">17</div></div><div class="item"><div class="n">10</div><div class="t">REFORMS 精简自查对照</div><div class="p" id="toc-10">18</div></div><div class="item"><div class="n">11</div><div class="t">加分项：可交互演示页</div><div class="p" id="toc-11">19</div></div><div class="item"><div class="n">A</div><div class="t">附录：复现与文件清单</div><div class="p" id="toc-A">20</div></div></div>
 <div class="note" style="margin-top:22px"><b>阅读提示：</b>本报告与 <code>DATA_CARD.md</code>（数据说明卡）、<code>MODEL_CARD.md</code>（模型说明卡）、<code>REFORMS精简自查清单.md</code>（10 项自查）、<code>results/evaluation_results.xlsx</code>（13 个结果表）配套阅读；所有数字均可由 <code>python src/run_eval.py</code> 一键复算（随机种子 42）。报告中的账号均为代号（A01–A25 / B01–B08），不含真实昵称、链接与作品 ID。</div>
 </div>
 
@@ -320,28 +320,30 @@ code { background:#F1F4F8; padding:1px 5px; border-radius:3px; font-family:Conso
   <li><b>抽样</b>：从锁死测试集按账号条数比例分层随机抽 20 条（seed=2026，最大余数法），覆盖全部 6 位测试博主，匿名化为 T01–T20、账号显示为「账号 1–6」；其中真实正例 4 条（20%）。</li>
   <li><b>第一阶段（纯人工）</b>：测试者只看到发布前信息——标题/话题标签、账号此前 20 条点赞中位数、历史爆款率、历史波动（IQR/中位数）、距上条天数、此前跨度、发布星期——逐条独立判断「有潜力 / 接近常态」，页面用 <code>performance.now()</code> 自动记录每条耗时。</li>
   <li><b>第二阶段（模型辅助）</b>：20 条完成后，页面显示模型 M1 概率与阈值 0.45 的判定建议，测试者可「坚持原判 / 改为有潜力 / 改为接近常态」，同样记录耗时与是否改判。</li>
-  <li><b>凭证</b>：任务单要求「原始打分凭证（Excel/表单时间戳截图或手写拍照）」防事后补编。现有 <code>盲测记录_李欣妍_20261228042933.json</code> 是 AI 助手代点的草稿（<code>"source": "ai_assistant"</code>，<code>tester</code> 为旧版页面硬编码），<b>不作为原始凭证</b>；成员本人重做后，把导出的 <code>盲测记录_&lt;本人姓名&gt;_&lt;时间戳&gt;.json</code> 与现场照片/截图放入 <code>blind_test/原始凭证/</code>，由 <code>src/blind_test_stats.py</code> 汇总覆盖。</li>
+  <li><b>凭证</b>：任务单要求「原始打分凭证（Excel/表单时间戳截图或手写拍照）」防事后补编。本次由成员本人（李欣妍）于 2026-12-30 17:47–17:50 在本地盲测页完成，页面导出 <code>盲测记录_李欣妍_20261230095027.json</code>（<code>source=member</code>，带每条时间戳），作答时截屏 3 张存于 <code>blind_test/原始凭证/</code>（第一阶段 T12、第二阶段 T02、完成页），由 <code>src/blind_test_stats.py</code> 汇总。此前 AI 助手代点的 <code>盲测记录_李欣妍_20261228042933.json</code> 已标 <code>"source": "ai_assistant"</code>，保留作草稿、不作为凭证。</li>
 </ul>
 <h3>8.2 结果</h3>
 
     <table class="t">
       <tr><th>指标</th><th class="r">纯人工（第一阶段）</th><th class="r">模型辅助后（最终）</th><th class="r">模型单独</th></tr>
-      <tr><td>准确率（20 条）</td><td class="r">75.0%</td><td class="r">75.0%</td><td class="r">60.0%</td></tr>
-      <tr><td>平均每条耗时（秒）</td><td class="r">7.1</td><td class="r">2.9</td><td class="r">—</td></tr>
-      <tr><td>改判条数</td><td class="r">—</td><td class="r">2</td><td class="r">—</td></tr>
-      <tr><td>盲信偏差（原判对→改判后错）</td><td class="r">—</td><td class="r">1 条：T03</td><td class="r">—</td></tr>
-      <tr><td>人工纠偏（原判错→最终对）</td><td class="r">—</td><td class="r">1 条：T13</td><td class="r">—</td></tr>
+      <tr><td>准确率（20 条）</td><td class="r">45.0%</td><td class="r">20.0%</td><td class="r">60.0%</td></tr>
+      <tr><td>平均每条耗时（秒）</td><td class="r">6.1</td><td class="r">1.3</td><td class="r">—</td></tr>
+      <tr><td>改判条数</td><td class="r">—</td><td class="r">11</td><td class="r">—</td></tr>
+      <tr><td>盲信偏差（原判对→改判后错）</td><td class="r">—</td><td class="r">8 条：T02, T03, T04, T05, T10, T11, T19, T20</td><td class="r">—</td></tr>
+      <tr><td>人工纠偏（原判错→最终对）</td><td class="r">—</td><td class="r">3 条：T06, T08, T16</td><td class="r">—</td></tr>
     </table>
     
 
-    <div class="good"><b>结果解读：</b>模型辅助后准确率<b>没有净提升</b>——改判的 2 条一正一负相互抵消（T13 人工纠偏 +1、T03 盲信偏差 −1）。纯人工 75.0% 高于模型单独 60.0%，说明在这 20 条上人工结合标题语境优于只用账号历史统计的模型；但人工每条耗时 7.1 s，约为模型辅助阶段（2.9 s）的 2.4 倍。模型的作用主要是<b>把复核时间压下来</b>，而不是把准确率拉上去。</div>
-    <h4>典型案例（至少 1 例盲信偏差或人工纠偏，本次两类各有 1 例）</h4>
+    <div class="good"><b>结果解读：</b>模型辅助后准确率<b>不升反降</b>（45.0% → 20.0%）：看模型建议后共改判 11 条，其中 8 条是盲信偏差（原判对→改判后错），3 条是人工纠偏（原判错→最终对）。纯人工 45.0% 也低于模型单独 60.0%。耗时方面：人工每条 6.1 s（合计 121.6 s），模型辅助后 1.3 s（合计 25.8 s），约快 4.7 倍——模型主要作用是<b>把复核时间压下来</b>，而不是把准确率拉上去；看到模型概率后，人容易顺着「有潜力」的提示一路改判。</div>
+    <h4>典型案例（本次盲信偏差 8 例、人工纠偏 3 例，各举 2 例）</h4>
     <table class="t">
       <tr><th style="width:16%">类型</th><th style="width:9%" class="c">编号</th><th>经过与原因</th></tr>
+      <tr><td><b>盲信偏差</b><br><span class="small">原判对 → 改判后错</span></td><td class="c">T02</td><td>人工原判「接近常态」正确——账号基线 4773、历史爆款率 0.0、IQR 0.68，真实 rel 0.95 未达 2 倍。第二阶段模型给 32.2%（低于阈值 0.45）建议「接近常态」，但测试者改判为「有潜力」→ 判错。教训：模型概率低于阈值时，人不应反向改判。</td></tr>
       <tr><td><b>盲信偏差</b><br><span class="small">原判对 → 改判后错</span></td><td class="c">T03</td><td>人工原判「接近常态」正确——账号基线 7573、历史爆款率 0.35、IQR 1.39，属「老师情感类」内容，真实 rel 0.42 未达 2 倍。第二阶段模型给 45.7%（刚越过阈值 0.45）建议「有潜力」，人工改为「有潜力」→ 判错。教训：概率刚好压线时，人最容易被「模型也这么想」带走，压线样本应坚持账号基线判断或标为待定。</td></tr>
-      <tr><td><b>人工纠偏</b><br><span class="small">原判错 → 最终对</span></td><td class="c">T13</td><td>人工原判「有潜力」（苹果发布会热点 + 爆款率 0.35、IQR 1.31），第二阶段模型给 44.0%（略低于阈值）建议「接近常态」，人工复核大号基线 8140、2 倍门槛高，改判「接近常态」→ 正确（真实 rel 0.69）。教训：模型概率能提示「账号基线过高」这类被热点盖过的因素。</td></tr>
+      <tr><td><b>人工纠偏</b><br><span class="small">原判错 → 最终对</span></td><td class="c">T06</td><td>人工原判「接近常态」错误——账号基线 279、爆款率 0.53、IQR 1.79，属高波动小号，真实 rel 达 2 倍以上（正例）。第二阶段模型给 64.3% 建议「有潜力」，人工改判「有潜力」→ 正确。教训：小号爆款率高、波动大时，不能只按「接近常态」放行。</td></tr>
+      <tr><td><b>人工纠偏</b><br><span class="small">原判错 → 最终对</span></td><td class="c">T16</td><td>人工原判「接近常态」错误——账号基线 134、爆款率 0.38、IQR 1.29，真实 rel 达 2 倍以上（正例）。第二阶段模型给 60.3% 建议「有潜力」，人工改判「有潜力」→ 正确。教训：小号的历史中位数低，单条涨到 2 倍并不罕见。</td></tr>
     </table>
-    <p class="small">原始记录：<code>blind_test/blind_test_results.xlsx</code>「改判与分歧案例」sheet 与 <code>MODEL_CARD.md</code> 第 5 节。执行说明：现有结果为 AI 助手在本地盲测页代为点击的草稿（记录已标 <code>source=ai_assistant</code>），只作参考、不算原始打分凭证；答辩前成员本人重做（填本人姓名 → 作答时拍屏幕照片/截图 → 导出 JSON → 放 <code>blind_test/原始凭证/</code> → 运行 <code>src/blind_test_stats.py</code>），本表数字以成员重做后的统计为准。</p>
+    <p class="small">原始记录：<code>blind_test/blind_test_results.xlsx</code>「改判与分歧案例」sheet 与 <code>MODEL_CARD.md</code> 第 5 节。执行说明：以上为成员本人（李欣妍）在本地盲测页（<code>blind_test/blind_test.html</code>，最上方填本人姓名）完成的两阶段盲测，导出记录 <code>blind_test/盲测记录_李欣妍_20261230095027.json</code>（<code>source=member</code>），作答时截屏存于 <code>blind_test/原始凭证/</code>；此前 AI 助手代点的草稿 <code>盲测记录_李欣妍_20261228042933.json</code> 仍保留在仓库中但已标 <code>source=ai_assistant</code>，不作为凭证。</p>
     
 <h3>8.3 盲测样本一览（答案与模型判定）</h3>
 <table class="t">
