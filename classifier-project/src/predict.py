@@ -149,6 +149,12 @@ def run_history(path, gap, top):
           f"阈值 {thr:.2f}（开发集 OOF P={meta['dev_oof']['precision']} R={meta['dev_oof']['recall']} "
           f"MacroF1={meta['dev_oof']['macro_f1']}）\n")
     hist = pd.read_csv(path)
+    # 列名宽容：支持中文列名（日期/点赞数…）或只有两列且无表头
+    ren = {"日期": "publish_date", "发布时间": "publish_date", "date": "publish_date",
+           "点赞": "digg", "点赞数": "digg", "赞": "digg", "likes": "digg"}
+    hist = hist.rename(columns=lambda c: ren.get(str(c).strip(), str(c).strip()))
+    if not {"publish_date", "digg"} <= set(hist.columns) and hist.shape[1] == 2:
+        hist.columns = ["publish_date", "digg"]
     missing = {"publish_date", "digg"} - set(hist.columns)
     if missing:
         raise SystemExit(f"CSV 缺少列：{sorted(missing)}（需要 publish_date, digg）")
