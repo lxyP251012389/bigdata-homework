@@ -1,0 +1,33 @@
+{
+ "tester": "宋甜甜",
+ "n": 20,
+ "human_acc": 0.7,
+ "assisted_acc": 0.8,
+ "model_acc": 0.6,
+ "human_avg": 4.8,
+ "assisted_avg": 3.2,
+ "rejudge": 2,
+ "blind_follow": 0,
+ "human_fix": 2,
+ "bf_tids": [],
+ "hf_tids": [
+  "T01",
+  "T15"
+ ],
+ "rej_detail": [
+  [
+   "T01",
+   1,
+   0,
+   0,
+   0
+  ],
+  [
+   "T15",
+   1,
+   0,
+   0,
+   0
+  ]
+ ]
+}
